@@ -906,3 +906,12 @@ body.devon .tvp{top:0}
   background:#C2410C;color:#fff;font:700 11.5px/1 Archivo,system-ui,sans-serif;letter-spacing:.04em;padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap}
 @media (min-width:900px){ .amb-teste body::after{bottom:14px} }
 .side-foot .side-ver{display:block;margin-top:8px;font-weight:700;color:var(--accent);text-decoration:none}
+/* Dias anteriores na Linha do dia */
+.dias-nav .dias-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dias-nav .dias-row.sub{justify-content:flex-start;margin-top:10px}
+.dias-nav .dias-c{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1 1 160px}
+.dias-nav .dias-c b{font-size:17px}
+.dias-nav.passado{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.dias-kpi{margin-bottom:14px}
+.dias-kpi{display:grid;gap:12px}
+.dias-nav .dias-row:not(.sub){display:grid;grid-template-columns:auto minmax(0,1fr) auto} .dias-nav .dias-c{flex:none;min-width:0}

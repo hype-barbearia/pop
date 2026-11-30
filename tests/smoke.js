@@ -77,6 +77,14 @@ async function testar(who){
     ver('ocorrencias-reposicao', `S.ui.view='ocorrencias'`, 'Álcool 70%');
     ver('rotina-editor', `S.ui.view='rotina'; S.ui.rotEdit='AMB'`, 'foto de referência');
     ver('pop-editor', `S.ui.rotEdit=null; S.ui.view='pops'; S.ui.pop='POP-07'; S.ui.popEdit='POP-07'`);
+    // Dias anteriores: carrega um dia passado e mostra como dia encerrado, com o checklist aberto em janela
+    await r(`carregarDia(pulaDomingo(isoMais(TODAY_ISO, -1), -1))`);
+    ver('dia-passado', `S.ui.pop=null; S.ui.popEdit=null; S.ui.rotEdit=null; S.ui.view='hoje'; S.ui.diaVer=pulaDomingo(isoMais(TODAY_ISO, -1), -1)`, 'Dia encerrado');
+    ok(r(`document.querySelector('#app').innerHTML.includes('Não feitos')`), `${who}/dia-passado: faltou o resumo do dia`);
+    ver('dia-passado-checklist', `S.ui.open = DIAS[S.ui.diaVer].inst.find(i => Object.keys(i.checks).length).id`);
+    ok(r(`document.querySelector('#modal').innerHTML.includes('Feito às')`), `${who}/dia-passado: o checklist do dia passado não abriu com os itens`);
+    ok(r(`S.inst.every(i => !i.passado)`), `${who}/dia-passado: o dia passado ficou no lugar de hoje`);
+    ver('dia-volta-hoje', `S.ui.open=null; A.diaIr({v:''})`, 'Em andamento');
     ver('rotina-tipos', `S.ui.pop=null; S.ui.popEdit=null; S.ui.view='rotina'; S.ui.rotEdit=null`, 'Tipos de atividade');
     ver('info-padroes', `S.ui.view='info'`, 'Padrões de comportamento');
     ver('equipe-cultura', `S.ui.view='equipe'; S.ui.selP='breno'`, 'Recebeu o cliente pelo nome');
