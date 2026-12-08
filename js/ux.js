@@ -27,13 +27,13 @@ function instCard(i, o = {}){ return tlItem(i, {who:o.who !== false}); }
 
 /* ---------- Casca do app no celular ---------- */
 function renderPhone(p){
-  const isG = p.role === 'gerente', tabs = TABS[isG ? 'gerente' : 'equipe'];
+  const isG = p.role === 'gerente', tabs = typeof abasSA === 'function' ? abasSA(p, TABS[isG ? 'gerente' : 'equipe']) : TABS[isG ? 'gerente' : 'equipe'];
   let body;
   if (S.ui.open && inst(S.ui.open)) body = scInst(p);
   else if (S.ui.lote && isG) body = scLote(p);
   else if (S.ui.pop && pop(S.ui.pop)) body = scPop(p);
   else {
-    const fn = ({agora:gAgora, equipe:gEquipe, ocorrencias:gOcc, pops:mPops, hoje:eHoje, hist:eHist, perfil:mPerfil}[S.ui.tab] || (isG ? gAgora : eHoje));
+    const fn = ({agora:gAgora, equipe:gEquipe, ocorrencias:gOcc, pops:mPops, hoje:eHoje, hist:eHist, perfil:mPerfil, ...(typeof SA_TELAS !== 'undefined' ? SA_TELAS : {})}[S.ui.tab] || (isG ? gAgora : eHoje));
     body = fn === gAgora || fn === eHoje ? fn(p) : paginaSimples(p, fn(p));
   }
   const feedN = isG ? gerenteFeed().filter(f => f.k === 'bad' || f.k === 'warn').length : 0, myReads = pendingReads(p.id).length;
