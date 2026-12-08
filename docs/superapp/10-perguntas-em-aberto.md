@@ -1,17 +1,17 @@
 # Perguntas em aberto
 
-Cada pergunta tem um código (P-xx), quem responde e, quando há, a minha recomendação. Respondida, ela sai daqui e vira uma linha em [decisoes.md](decisoes.md). Já respondidas: P-01 a P-06, P-19, P-22 e P-40 (D-01 a D-06, D-09 e D-10).
+Cada pergunta tem um código (P-xx), quem responde e, quando há, a minha recomendação. Respondida, ela sai daqui e vira uma linha em [decisoes.md](decisoes.md). Já respondidas: P-01 a P-06, P-09, P-19, P-22 e P-40 (D-01 a D-06, D-09 a D-11). Hipótese H-57 descartada (D-13); H-67 confirmada (D-20).
 
 ## O que precisa de resposta antes de desenvolver
 
 | Quando | Perguntas | Quem |
 |---|---|---|
-| Antes da fase 0 | P-20, P-27 (Celcoin), P-38 (n8n), exportação do Cashbarber | Luis |
-| Durante a fase 0 | P-10 (limites do plano), catálogo atual, P-35 (saldos no Cashbarber), P-41 e P-42 (dados de saúde, menores) | Dono |
-| Antes da fase 1 | P-09, P-21, P-24, P-25, P-26, P-28, P-29, P-31 e a tabela do pote, P-32, P-34, P-39, P-17 (suporte) | Dono e Luis |
-| Antes da fase 4 | P-43 (revisão trabalhista do Salão-Parceiro) | Dono |
+| Antes da fase 0 | P-20, P-27 (Celcoin), P-38 (n8n), P-44 (endereço), exportação do Cashbarber | Luis |
+| Durante a fase 0 | **Tabela do pote** e P-31, P-10 (limites do plano), catálogo atual, P-35 (saldos no Cashbarber), P-41 e P-42 (dados de saúde, menores) | Dono |
+| Antes da fase 1 | P-18 (texto de consentimento), P-21, P-24, P-25, P-26, P-28, P-29, P-32, P-34, P-39, P-17 (suporte) | Dono e Luis |
+| Antes da fase 1 também | P-43 (revisão trabalhista do Salão-Parceiro), P-45 (metas), P-46 (Robson como barbeiro) | Dono |
 
-As 70 hipóteses (H-01 a H-70) valem até alguém dizer o contrário. Vale uma leitura rápida da lista pelo dono antes da fase 1.
+As 73 hipóteses em aberto (H-01 a H-76, menos as descartadas) valem até alguém dizer o contrário. Vale uma leitura rápida da lista pelo dono antes da fase 1.
 
 ## Lote 2 — bloqueia a fase 1 (operação)
 
@@ -19,15 +19,15 @@ As 70 hipóteses (H-01 a H-70) valem até alguém dizer o contrário. Vale uma l
 |---|---|---|---|
 | P-20 | As assinaturas e os cartões atuais na Celcoin estão na conta da Hype ou numa conta do Cashbarber? O SuperApp consegue assumir essas assinaturas pela API, sem recadastro? | Luis (com a Celcoin) | Primeira coisa a perguntar; define se a migração é técnica ou uma campanha de reassinatura |
 | P-27 | O que a API da Celcoin oferece: assinatura recorrente, nova tentativa automática (e com que intervalo), Pix recorrente, link de pagamento, webhooks, validade do cartão, dados exigidos (CPF, e-mail)? | Luis (com a Celcoin) | — |
-| P-31 | O que o Cashbarber faz hoje para a comissão? Calcula o pote, ou só fornece os números para uma planilha? | Dono | Se calcula, o pote entra na fase 1; se é planilha, a fase 1 só entrega os números por barbeiro e a planilha continua até a fase 4 |
+| P-31 | O que o Cashbarber faz hoje para a comissão? Calcula o pote, ou só fornece os números para uma planilha? | Dono | O pote entra na fase 1 de qualquer forma (D-16); a resposta mostra de onde partir para configurar |
 | P-10 | Formato dos limites do plano: visitas por mês, serviços incluídos, dias ou horários restritos, outro? | Dono | — |
 | P-24 | Na fase 1 ainda não há WhatsApp API. Confirmação de agendamento e avisos de cobrança saem pela recepção, com um botão que abre o WhatsApp com o texto pronto? | Luis | Sim. Nenhuma integração nova; a fase 2 automatiza |
 | P-26 | Como o caixa recebe hoje: qual maquininha, Pix em que conta, aceita dinheiro? A maquininha tem extrato exportável ou API para a conciliação? | Dono | — |
-| P-09 | Na assinatura por link, o cliente conta como assinante ao assinar ou quando a primeira cobrança é aprovada? | Dono + Luis | Quando a primeira cobrança é aprovada |
 | P-28 | O cliente que cancela usa o plano até o fim do mês já pago, ou o cancelamento vale na hora? | Dono | Até o fim do mês pago |
 | P-29 | Troca de plano vale na hora (com diferença proporcional) ou na próxima cobrança? | Dono | Na próxima cobrança |
 | P-21 | Quando a gerente não está, a atendente também resolve troca de plano, cancelamento e clientes em risco, ou só registra e espera a gerente? | Dono | Só registra, e a gerente tem prazo |
 | P-25 | Tolerância de atraso antes de marcar falta? Cancelamento com menos de 1 hora conta como falta? | Dono | 15 minutos; cancelamento fora do prazo conta como falta no healthscore |
+| P-46 | Robson trabalha como barbeiro (D-19). Ele recebe comissão pelo pote, entra no ranking e emite nota como os demais parceiros? E, com a marca de sócio, deve ver a comissão dos colegas e as conversas (D-03, D-13), que os outros barbeiros não veem? | Dono | Sim às duas: como barbeiro, segue as regras dos colegas (H-73); como sócio, lê tudo pelo painel, e cada leitura de conversa fica registrada |
 | P-32 | A agenda trabalha em intervalos fixos (ex.: de 30 em 30 minutos) ou encaixa pela duração exata dos serviços? | Dono | Intervalos de 15 minutos com a duração do serviço |
 | P-34 | Assinatura suspensa vira cancelada depois de quanto tempo sem pagamento? | Dono | 30 dias depois da suspensão, com aviso |
 | P-35 | Existem pacotes, créditos, vales ou saldos de clientes no Cashbarber que precisam migrar? | Dono | — |
@@ -50,11 +50,13 @@ As 70 hipóteses (H-01 a H-70) valem até alguém dizer o contrário. Vale uma l
 | P-23 | O sócio (Robson) recebe os mesmos alertas e resumos do dono, ou só consulta? | Dono | — |
 | P-36 | Quem monta a escala do plantão da caixa de entrada, e a IA pode atender sozinha quando ninguém está de plantão? | Dono | A gerente monta junto com a grade semanal; a IA atende sempre e a fila espera o próximo plantão |
 | P-37 | Qual é a lista de benefícios da indicação e das parcerias ativas hoje? | Dono | — |
-| P-38 | O n8n roda na nuvem do n8n ou num servidor próprio, em nome da Hype? | Luis | Nuvem do n8n, para não ter servidor a manter |
+| P-38 | O n8n roda na nuvem do n8n ou num servidor próprio, em nome da Hype? | Luis | Nuvem do n8n, se o plano comportar as execuções com o envio em lotes (ADR-003); senão, servidor próprio |
+| P-45 | Quais são as metas dos barbeiros (atendimentos, assinaturas vendidas, Head Spa, produtos, nota) e o que acontece ao bater cada uma? | Dono | — |
+| P-44 | Endereço do app único: manter pop.hypebarbearia.com (ninguém reinstala) ou mudar uma vez para um endereço neutro, como app.hypebarbearia.com (equipe reinstala e reativa as notificações)? | Luis + dono | Mudar uma vez, na fase 0, enquanto a equipe é pequena e o POP é o único módulo em uso |
 | P-39 | Em que formato o contador quer receber o fechamento do mês? | Dono + contador | — |
 | P-41 | Alergia ou sensibilidade a produto (dado de saúde) pode ser registrada, por segurança no Head Spa? | Dono + advogado | Sim, num campo próprio, com consentimento específico e fora do brief geral |
 | P-42 | A Hype atende menores de idade? Dados de crianças e adolescentes têm regras próprias | Dono | — |
-| P-43 | Revisar com advogado trabalhista o que o sistema mostra e controla dos barbeiros parceiros (metas, ranking, checklists, agenda), para não caracterizar vínculo (risco L01) | Dono | Antes da fase 4 |
+| P-43 | Revisar com advogado trabalhista o que o sistema mostra e controla dos barbeiros parceiros (metas, ranking, checklists, agenda), para não caracterizar vínculo (risco L01) | Dono | Antes da fase 1, porque metas e ranking entram nela (D-16) |
 
 ## Hipóteses usadas
 
@@ -65,7 +67,7 @@ As 70 hipóteses (H-01 a H-70) valem até alguém dizer o contrário. Vale uma l
 | H-03 | Head Spa é um serviço do catálogo como os outros, com regras próprias de inclusão nos planos | Glossário |
 | H-04 | Atendentes não são parceiras MEI; a comissão delas, se houver, é folha e fica fora da nota do Salão-Parceiro | Glossário |
 | H-05 | A agência de tráfego não acessa o SuperApp; recebe relatórios do dono | Glossário |
-| H-06 | A grade da semana seguinte é publicada até quinta-feira; o sistema lembra a gerente | Processo 01 |
+| H-06 | A grade da semana seguinte é publicada até a segunda-feira da semana atual, para cobrir os 7 dias de antecedência; o sistema lembra a gerente no sábado | Processo 01 |
 | H-07 | O cliente pode ter mais de um agendamento futuro, em dias diferentes | Processo 01 |
 | H-08 | Fora do prazo de 1 hora, só a recepção remarca ou cancela, registrando o motivo | Processo 01 |
 | H-09 | Assinante que falta não perde a visita do limite do plano | Processo 01 |
@@ -116,7 +118,6 @@ As 70 hipóteses (H-01 a H-70) valem até alguém dizer o contrário. Vale uma l
 | H-54 | Atendente que substitui a gerente ganha os poderes de gerente só no POP, não em assinatura, caixa e financeiro | Permissões |
 | H-55 | A gerente edita só as listas operacionais (motivos, categorias); parâmetros, textos e fluxos são do dono | Permissões |
 | H-56 | O barbeiro vê o ranking de todos (posição e indicador), mas não a comissão dos colegas | Permissões |
-| H-57 | Sócio e consultor não leem o conteúdo das conversas, só os indicadores | Permissões |
 | H-58 | O barbeiro vê as próprias notas de NPS sem o nome do cliente | Permissões |
 | H-59 | O brief só abre para agendamentos do próprio barbeiro, no dia, a partir de 10 minutos antes | Permissões |
 | H-60 | Só o dono exporta listas com dados pessoais de clientes | Permissões |
@@ -126,7 +127,11 @@ As 70 hipóteses (H-01 a H-70) valem até alguém dizer o contrário. Vale uma l
 | H-64 | Conversões são enviadas a Meta e Google para todos os clientes vindos de anúncio, informadas no aviso de privacidade | Integrações |
 | H-65 | O banco marca o que deveria ter saído, para detectar falha do n8n | Integrações |
 | H-66 | O projeto Supabase de teste passa para um plano que não pausa | Arquitetura |
-| H-67 | Além dos backups do Supabase, uma exportação mensal fica com a Hype | Arquitetura |
 | H-68 | Cliente sem interação por 5 anos é anonimizado | Riscos e LGPD |
 | H-69 | Texto das conversas é guardado por 2 anos e mídias por 90 dias | Riscos e LGPD |
-| H-70 | A sessão de login vale no painel do SuperApp e no POP sem novo login | Backlog |
+| H-71 | "Possibilidades" é uma simulação de quanto o barbeiro recebe se fizer mais atendimentos, vendas ou Head Spa até o fim da quinzena | Processo 04 |
+| H-72 | Horário não confirmado só é liberado depois de tentativa de contato registrada, ou sem resposta até um prazo antes do horário | Processo 01 |
+| H-73 | Robson, como barbeiro, recebe comissão pelo pote, entra no ranking e emite nota como os demais parceiros | Permissões |
+| H-74 | A contagem do estoque é lançada pela atendente ou pela gerente, a gerente aprova, e o sistema lembra da contagem uma vez por mês (`{inventario_lembrete_dias}`) | Backlog |
+| H-75 | A cópia mensal vai para o Google Drive da conta da Hype, num arquivo protegido por senha, e cada cópia é guardada por 12 meses (`{copia_mensal_guarda_meses}`) | Arquitetura |
+| H-76 | Se o barbeiro esquecer de registrar no app, a atendente lança pelo que ele contou no balcão, e a comanda fica marcada "sem registro do barbeiro" | Processo 02 |

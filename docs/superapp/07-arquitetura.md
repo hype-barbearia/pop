@@ -1,8 +1,10 @@
 # Arquitetura técnica (etapa 8)
 
-7/12/2026. Como as três interfaces, o Supabase, as Edge Functions, o n8n e a hospedagem se encaixam. As decisões estão registradas como ADRs em [adr/](adr/README.md).
+7/12/2026. Como o app único (gestão, barbeiro, POP e, na fase 5, cliente), o Supabase, as Edge Functions, o n8n e a hospedagem se encaixam. As decisões estão registradas como ADRs em [adr/](adr/README.md).
 
 ## 1. Visão geral
+
+POP e SuperApp são um só app (D-14): um endereço, um login, telas conforme a função da pessoa.
 
 ```mermaid
 flowchart TB
@@ -11,13 +13,13 @@ flowchart TB
         BB[Barbeiros<br/>no celular]
         CL[Clientes<br/>WhatsApp, Instagram, App]
     end
-    subgraph Interfaces["Interfaces (apps web instaláveis)"]
-        PN[Painel de gestão]
-        AB[App do barbeiro]
-        AH[App Hype<br/>fase 5]
-        LP[Landing page]
-        POP[Hype POP<br/>já no ar]
+    subgraph App["Hype · um app web instalável"]
+        PN[Gestão: dono, sócio,<br/>consultor, gerente, atendentes]
+        AB[Barbeiro: agenda, quinzena,<br/>ranking, metas]
+        POP[POP: checklists, POPs,<br/>ocorrências]
+        AH[Cliente: App Hype<br/>fase 5]
     end
+    LP[Landing page]
     subgraph SB["Supabase (projeto Hype Barbearia)"]
         AU[Auth]
         PG[(Postgres<br/>tabelas, RLS, funções,<br/>eventos, pg_cron)]
@@ -39,9 +41,9 @@ flowchart TB
     CL --> AH
     CL --> LP
     CL <--> WA
-    PN & AB & AH & POP --> AU
-    PN & AB & AH & POP -- funções e leitura com RLS --> PG
-    RT --> PN & AB & POP
+    App --> AU
+    App -- funções e leitura com RLS --> PG
+    RT --> App
     LP -- lead e origem --> EF
     WA -- webhook --> EF
     CC -- webhook --> EF
@@ -49,7 +51,7 @@ flowchart TB
     EF <--> CA
     EF --> WA
     EF <--> CC
-    PG -- eventos --> N8
+    PG -- lotes de eventos --> N8
     N8 -- funções --> PG
     N8 -- enviar --> EF
     N8 <--> MG
@@ -59,11 +61,11 @@ flowchart TB
 
 | Peça | O que faz | Observação |
 |---|---|---|
-| **Painel de gestão** | Todos os módulos para dono, sócio, consultor, gerente e atendentes, conforme a função. Balcão (agenda, comanda, caixa), caixa de entrada, CRM, financeiro, configuração | Computador e celular. Tempo real na agenda e na caixa de entrada |
-| **App do barbeiro** | Agenda do dia, brief, ofertas, quinzena, ranking, metas | Celular, instalável. Na fase 1, a agenda do dia; o resto na fase 4 |
-| **App Hype** | Autoatendimento do cliente | Fase 5 |
+| **Gestão** (no app único) | Todos os módulos para dono, sócio, consultor, gerente e atendentes, conforme a função. Balcão (agenda, comanda, caixa), caixa de entrada, CRM, financeiro, configuração | Computador e celular. Tempo real na agenda e na caixa de entrada |
+| **Barbeiro** (no app único) | Agenda do dia, quinzena, ranking, metas, POPs; brief e ofertas | Celular. Agenda, quinzena, ranking e metas na fase 1 (D-16); brief na fase 4 |
+| **Cliente** (App Hype) | Autoatendimento do cliente, com entrada própria no mesmo sistema | Fase 5 |
 | **Landing page** | Captação com Pixel e tag do Google; grava a origem (UTM, `gclid`) e cria o lead | Fase 0 |
-| **Hype POP** | Continua como está, no mesmo banco | A tela pode ser absorvida pelo painel depois, sem pressa |
+| **POP** (no app único) | Continua funcionando como hoje, dentro do mesmo app | Telas migram para o padrão novo aos poucos (ADR-007) |
 | **Postgres** | Fonte única: tabelas, regras de acesso, funções que mudam estado e gravam eventos, tarefas agendadas (`pg_cron`) | Tudo o que é regra de negócio mora aqui |
 | **Edge Functions** | Webhooks (WhatsApp, Instagram, Celcoin), atendimento com IA, `enviar_whatsapp`, chamadas à Celcoin, entrada de leads da landing page | Código com segredo e acesso externo |
 | **Realtime** | Atualiza agenda, caixa de entrada e POP sem recarregar | Já usado no POP |
@@ -86,7 +88,7 @@ sequenceDiagram
     DB-->>P: ok
     DB-->>RT: mudança na agenda
     RT-->>P: outras telas atualizam
-    N->>DB: lê eventos novos (a cada minuto)
+    DB->>N: lote de eventos novos (a cada minuto, só se houver)
     N->>N: fluxo C4 (confirmação)
     N->>DB: enviar_whatsapp(C4, cliente, agendamento)
 ```
@@ -105,7 +107,7 @@ sequenceDiagram
     EF-->>C: 200
     EF->>DB: registrar_pagamento(cobrança)
     DB->>DB: cobrança aprovada, assinatura ativa, lançamento, evento
-    N->>DB: lê eventos novos
+    DB->>N: lote de eventos novos
     N->>DB: enviar_whatsapp(F1, comprovante)
 ```
 
@@ -134,9 +136,9 @@ sequenceDiagram
 
 | Tema | Proposta | ADR |
 |---|---|---|
-| Repositório | Este, com o POP na raiz como hoje e o SuperApp numa pasta própria | [ADR-001](adr/001-superapp-sobre-o-pop.md) |
-| Tecnologia das interfaces | Projeto com build (TypeScript e um framework leve), tipos gerados do banco, uma base de componentes para as três interfaces | [ADR-007](adr/007-interfaces-e-publicacao.md) |
-| Hospedagem | Cloudflare Pages para o SuperApp; POP continua no GitHub Pages até ser absorvido | [ADR-007](adr/007-interfaces-e-publicacao.md) |
+| Repositório | Este; POP e SuperApp publicados juntos como um app só | [ADR-001](adr/001-superapp-sobre-o-pop.md) |
+| Tecnologia | Projeto com build (TypeScript e um framework leve), tipos gerados do banco; as telas atuais do POP rodam dentro dele e migram aos poucos | [ADR-007](adr/007-interfaces-e-publicacao.md) |
+| Hospedagem | Cloudflare Pages para o app inteiro; endereço na P-44 | [ADR-007](adr/007-interfaces-e-publicacao.md) |
 | Banco | Migrações numeradas em `supabase/migrations/`, continuando a sequência do POP (026 em diante) | ADR-001 |
 | Fluxos do n8n | Exportados em JSON no repositório | — |
 | Testes | Testes das funções do banco (regras e transições), testes das telas principais e os testes atuais do POP | — |
@@ -171,9 +173,9 @@ O plano gratuito pausa o projeto de teste depois de 7 dias sem uso (README). Com
 | Erros das telas | `erros_app` (já existe) |
 | Integrações | Última chegada de cada webhook e fila de erros de envio, no painel técnico |
 | Tarefas agendadas | `pg_cron` com registro de execução; o painel técnico mostra a última de cada uma |
-| Fluxos do n8n | Painel mostra eventos não consumidos há mais de 5 minutos |
+| Fluxos do n8n | Painel mostra eventos não entregues ao n8n há mais de 5 minutos |
 | Custos | WhatsApp por envio, Claude por conversa, Supabase e n8n pelo plano |
-| Backup | Backups do Supabase conforme o plano; exportação mensal para a Hype `[HIPÓTESE H-67]` |
+| Backup | Backups do Supabase conforme o plano; cópia mensal automática guardada pela Hype (D-20); destino e guarda `[HIPÓTESE H-75]` |
 
 ## 8. Capacidade
 
@@ -185,10 +187,10 @@ Uma unidade, cerca de 1.300 atendimentos e 20 a 40 mil eventos por mês, 10 pess
 |---|---|---|
 | [001](adr/001-superapp-sobre-o-pop.md) | Construir o SuperApp sobre o banco e o repositório do POP | Aceito (D-01, D-02) |
 | [002](adr/002-celcoin-como-gateway.md) | Celcoin como gateway de cobrança | Aceito (D-06) |
-| [003](adr/003-eventos-para-o-n8n.md) | Eventos chegam ao n8n por tabela de saída | Aceito |
+| [003](adr/003-eventos-para-o-n8n.md) | O banco envia os eventos ao n8n em lotes | Aceito |
 | [004](adr/004-regras-de-envio-no-supabase.md) | Regras de envio de mensagens no Supabase | Aceito |
 | [005](adr/005-autonomia-da-ia.md) | Limites de autonomia da IA | Aceito |
 | [006](adr/006-migracao-do-cashbarber.md) | Migração do Cashbarber em virada única com ensaio | Aceito em parte (D-05) |
-| [007](adr/007-interfaces-e-publicacao.md) | Tecnologia das interfaces e hospedagem | Aceito |
+| [007](adr/007-interfaces-e-publicacao.md) | Um só app para POP e SuperApp | Aceito |
 | [008](adr/008-escrita-por-funcoes.md) | Toda escrita por funções do banco | Aceito |
 | [009](adr/009-tabela-unica-de-eventos.md) | Uma tabela de eventos para a linha do tempo e para o n8n | Aceito |

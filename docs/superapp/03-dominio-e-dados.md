@@ -9,11 +9,12 @@
 | 1 | **Um banco só**, o do POP (D-01). As tabelas do POP continuam; as novas se ligam a elas | Equipe, folgas, ausências, dias fechados e notas já existem |
 | 2 | **Estado em tabelas, história em eventos.** Cada entidade guarda o estado atual (o agendamento está "confirmado"); a tabela `eventos` guarda o que aconteceu, em ordem | Consultas rápidas para a operação e uma linha do tempo única para jornada, CS, brief e automações |
 | 3 | **Estado e evento são gravados juntos**, pela mesma função do banco, na mesma transação | Nunca existe um agendamento sem o evento, nem o contrário |
-| 4 | **Telefone é a chave do cliente**, normalizado no formato internacional (+55…) e único | Decisão de base do blueprint; é o que liga WhatsApp, Celcoin, balcão e importação |
-| 5 | **Nada é apagado** na operação: registros são cancelados, desativados ou arquivados | Histórico, comissão e auditoria. A exclusão real só acontece por pedido LGPD ou por prazo de retenção |
-| 6 | **Preço e regra ficam gravados no momento do uso.** O item da comanda guarda o preço cobrado; o fechamento guarda a versão do pote usada | Mudar o catálogo amanhã não muda o passado |
-| 7 | **Valores em `numeric(12,2)`**, datas em `timestamptz`, fuso `America/Recife` | Mesmo padrão do POP (`nf_valores`, `documentos_fiscais`) |
-| 8 | **Configuração é dado**, editado no painel, com registro de quem mudou | O dono configura tudo sem desenvolvedor (blueprint) |
+| 4 | **Origem em colunas** (canal, campanha, criativo, parceria, indicador), para os relatórios de custo por canal filtrarem direto; identificadores técnicos de clique num campo de detalhe (D-17). A campanha pode ficar vazia no cadastro e ser ligada depois, quando a busca diária da Meta e do Google trouxer a campanha | Relatórios simples e origem completa |
+| 5 | **Telefone é a chave do cliente**, normalizado no formato internacional (+55…) e único | Decisão de base do blueprint; é o que liga WhatsApp, Celcoin, balcão e importação |
+| 6 | **Nada é apagado** na operação: registros são cancelados, desativados ou arquivados | Histórico, comissão e auditoria. A exclusão real só acontece por pedido LGPD ou por prazo de retenção |
+| 7 | **Preço e regra ficam gravados no momento do uso.** O item da comanda guarda o preço cobrado; o fechamento guarda a versão do pote usada | Mudar o catálogo amanhã não muda o passado |
+| 8 | **Valores em `numeric(12,2)`**, datas em `timestamptz`, fuso `America/Recife` | Mesmo padrão do POP (`nf_valores`, `documentos_fiscais`) |
+| 9 | **Configuração é dado**, editado no painel, com registro de quem mudou | O dono configura tudo sem desenvolvedor (blueprint) |
 
 ## 2. Mapa de áreas
 
@@ -96,11 +97,14 @@ erDiagram
         text profissao
         text instagram_id
         text barbeiro_preferido_id FK
-        text situacao "saudavel, risco, inativo, cancelado"
+        text situacao "lead, saudavel, atencao, risco, inativo, cancelado"
         smallint healthscore
-        jsonb origem "canal, campanha, criativo, cupom, gclid, ctwa"
-        uuid indicador_id FK
+        text origem_canal "whatsapp, instagram, landing, balcao..."
+        uuid origem_campanha_id FK
+        text origem_criativo
         uuid parceria_id FK
+        uuid indicador_id FK
+        jsonb origem_detalhe "utm, gclid, clique de anuncio, cupom"
         jsonb preferencias "campos editáveis"
         text importado_de
     }
@@ -216,7 +220,7 @@ erDiagram
     }
     assinaturas {
         uuid id PK
-        text status "pendente, ativa, em_falha, suspensa, pausada, cancelada"
+        text status "pendente, ativa, em_falha, suspensa, pausada, cancelada, expirada"
         date data_adesao
         smallint dia_cobranca
         text celcoin_id
@@ -290,7 +294,7 @@ erDiagram
     conversas {
         uuid id PK
         text canal "whatsapp, instagram"
-        text estado "ia, humano, encerrada"
+        text estado "ia, aguardando_humano, humano, encerrada"
         text responsavel_id FK
         timestamptz ultima_msg_cliente "janela de 24 h"
         text motivo_passagem
@@ -376,11 +380,11 @@ As máquinas de estado completas são a etapa 5. Aqui, só onde cada estado mora
 
 | Entidade | Campo | Valores |
 |---|---|---|
-| Cliente | `situacao` | saudável, atenção, risco, inativo, cancelado (regra na P-07) |
+| Cliente | `situacao` | lead, saudável, atenção, risco, inativo, cancelado (regra na P-07) |
 | Oportunidade | `etapa` | etapas configuráveis do funil, mais "convertido" e "perdido" |
 | Agendamento | `status` | marcado, confirmado, em atendimento, concluído, faltou, cancelado |
-| Assinatura | `status` | pendente, ativa, em falha, suspensa, pausada, cancelada |
-| Cobrança | `status` | prevista, aprovada, falhou, estornada |
+| Assinatura | `status` | pendente, ativa, em falha, suspensa, pausada, cancelada, expirada |
+| Cobrança | `status` | prevista, aprovada, falhou, perdida, cancelada, estornada |
 | Conversa | `estado` | IA, aguardando humano, humano, encerrada |
 | Comanda | `status` | aberta, fechada, pendente, estornada |
 | Caixa do dia | `status` | aberto, fechado, conferido |
@@ -409,7 +413,7 @@ Regras:
 
 | Hoje | No SuperApp |
 |---|---|
-| `papel`: socio, gerente, barbeiro, atendente, dev; `socio` booleano | Seis funções (D-03): dono, sócio, gerente, consultor, atendente, barbeiro, mais o dev técnico. Victor passa a dono |
+| `papel`: socio, gerente, barbeiro, atendente, dev; `socio` booleano | Cinco funções (D-12, D-19): dono, consultor (o antigo dev), gerente, atendente, barbeiro. `socio` continua booleano: a marca que dá leitura de tudo (Robson, que é barbeiro). Victor passa a dono |
 | `parceiro` booleano | Mais dados do parceiro: CNPJ do MEI, contrato anexado, data de início e de saída |
 | `ativo` | Continua; saída de funcionário desativa (processo 11) |
 | `folga`, `ausencias` | Passam a valer para agenda e plantão |

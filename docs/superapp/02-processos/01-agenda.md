@@ -39,7 +39,7 @@ flowchart TD
 
 Regras:
 - A grade muda toda semana (questionário 5.6). Por isso ela nasce como cópia da anterior, para a gerente só mexer no que mudou.
-- Agendamento só até `{antecedencia_maxima_dias}` (7) dias. A grade da semana seguinte precisa estar publicada antes disso, ou o cliente não acha horário. `[HIPÓTESE H-06]`: publicar até quinta-feira a semana seguinte; o sistema lembra a gerente.
+- Agendamento só até `{antecedencia_maxima_dias}` (7) dias. A grade da semana seguinte precisa estar publicada antes disso, ou o cliente não acha horário. `[HIPÓTESE H-06]`: como o cliente pode agendar 7 dias à frente, a grade da semana seguinte precisa estar publicada **até a segunda-feira da semana atual** (numa segunda, o cliente já agenda a segunda seguinte). O sistema lembra a gerente no sábado anterior.
 - Folgas e ausências já existem no POP (`pessoas.folga`, `ausencias`). A agenda usa os mesmos dados, para não registrar folga em dois lugares.
 - Dias sem expediente já existem no POP (`dias_fechados`) e bloqueiam a agenda inteira.
 
@@ -75,7 +75,7 @@ Regras:
 
 ## 4. Confirmação e horário em risco
 
-Vem com o WhatsApp (fase 2): lembrete 24 horas antes (C5) e, se o cliente não confirmou, tarefa para a recepção 3 horas antes (C6). A recepção pode liberar o horário para encaixe. Antes da fase 2, a confirmação é feita pela recepção (P-24).
+Vem com o WhatsApp (fase 2): lembrete 24 horas antes (C5) e, se o cliente não confirmou, tarefa para a recepção 3 horas antes (C6). Como o cliente pode cancelar até 1 hora antes, a recepção **não libera o horário só pela falta de confirmação**: primeiro tenta contato e registra a tentativa; libera se o cliente cancelar ou se não houver resposta até `{prazo_liberacao_min}` antes do horário `[HIPÓTESE H-72]`. Antes da fase 2, a confirmação é feita pela recepção (P-24).
 
 ## 5. Falta
 

@@ -10,10 +10,11 @@ Assinar é simples no balcão e por link; a cobrança acontece sozinha na data d
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pendente: assinou por link
-    [*] --> Ativa: assinou no balcão e pagou
-    Pendente --> Ativa: 1ª cobrança aprovada
-    Pendente --> [*]: link abandonado
+    [*] --> Pendente: link aberto
+    [*] --> Ativa: assinou no balcão (dados de cobrança vinculados)
+    Pendente --> Ativa: dados de cobrança vinculados pelo link
+    Pendente --> Expirada: link não concluído no prazo
+    Expirada --> [*]
     Ativa --> Ativa: cobrança mensal aprovada
     Ativa --> EmFalha: cobrança falhou
     EmFalha --> Ativa: pagamento regularizado
@@ -34,9 +35,9 @@ A máquina de estados completa fica na etapa 5. Aqui está o processo.
 |---|---|---|
 | 1 | Recepção | Na ficha do cliente (ou na comanda), escolhe "Assinar" e o plano |
 | 2 | Recepção | Confere nome, telefone, CPF e e-mail, se a Celcoin exigir (P-27) |
-| 3 | Cliente | Paga a 1ª mensalidade: cartão de crédito cadastrado para recorrência, ou Pix `[HIPÓTESE H-14]` (renovação mensal por Pix depende da Celcoin) |
-| 4 | Sistema | Cria a assinatura na Celcoin com cobrança todo mês na data de hoje |
-| 5 | Sistema | Pagamento aprovado: assinatura **ativa**, consentimento perguntado (texto aprovado, P-18), boas-vindas (C11, fase 2) |
+| 3 | Cliente | Vincula os dados de cobrança: cartão de crédito para recorrência, ou Pix `[HIPÓTESE H-14]` (renovação mensal por Pix depende da Celcoin) |
+| 4 | Sistema | Dados vinculados: assinatura **ativa** e conversão registrada (D-11); cria a assinatura na Celcoin com cobrança todo mês na data de hoje |
+| 5 | Sistema | Consentimento perguntado (texto aprovado, P-18); boas-vindas (C11, fase 2). O resultado da 1ª cobrança segue a régua normal |
 
 ## 2. Assinar por link
 
@@ -45,10 +46,8 @@ A máquina de estados completa fica na etapa 5. Aqui está o processo.
 | 1 | Recepção ou IA (fase 2) | Gera o link de assinatura do plano para o cliente |
 | 2 | Cliente | Abre o link, preenche os dados e o cartão na página de pagamento |
 | 3 | Sistema | Link aberto e não concluído: lembra depois de 1 hora e de 24 horas (C10, fase 2) |
-| 4 | Celcoin | Aprova a 1ª cobrança e avisa por webhook |
-| 5 | Sistema | Assinatura ativa; recepção avisada; boas-vindas |
-
-Quando o cliente passa a contar como assinante: P-09 (recomendação: na 1ª cobrança aprovada).
+| 4 | Celcoin | Avisa que os dados de cobrança foram vinculados **(conferir se a Celcoin envia esse aviso, P-27)** |
+| 5 | Sistema | Assinatura ativa e conversão registrada (D-11); recepção avisada; boas-vindas. A 1ª cobrança segue a régua normal |
 
 ## 3. Cobrança mensal
 

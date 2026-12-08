@@ -1,6 +1,6 @@
 # 04 · Fechamento de caixa, conciliação e comissões
 
-Fase 1. O pote com todas as variáveis, o ranking e as metas completam-se na fase 4, mas o fechamento quinzenal precisa funcionar desde a fase 1, porque o Cashbarber sai e os barbeiros continuam recebendo e emitindo nota (D-05, D-08, P-31).
+Fase 1, inteiro: pote, metas e ranking entram junto com a virada (D-16), porque o Cashbarber sai, os barbeiros continuam recebendo e emitindo nota, e o time precisa ver comissão e metas o quanto antes (D-05, D-08, P-31).
 
 ## 1. Fechamento do caixa do dia
 
@@ -91,7 +91,8 @@ flowchart TD
 Regras:
 - **O pote não está definido.** O dono vai mandar a tabela com as variáveis (pendência do blueprint). Até lá o desenho só garante que o sistema guarda, para cada item, o que o pote costuma precisar: barbeiro, serviço, valor cobrado ou coberto pelo plano, produto, data, se é assinante.
 - Como a receita das assinaturas é dividida entre os barbeiros que atenderam o assinante é a parte central do pote (5.14).
-- O barbeiro vê valor acumulado, ranking e metas (5.15). Na fase 1, só o valor da quinzena; ranking e metas na fase 4.
+- O barbeiro vê valor acumulado, ranking, metas e possibilidades (5.15), todos na fase 1 (D-16). "Possibilidades" é uma simulação: quanto ele recebe se fizer mais atendimentos, vendas ou Head Spa até o fim da quinzena `[HIPÓTESE H-71]`.
+- Metas são definidas pelo dono por barbeiro e por período, num cadastro próprio (P-45).
 - Quinzena publicada não muda. Correção entra como ajuste na quinzena seguinte `[HIPÓTESE H-25]`.
 - Contestação do barbeiro: P-30.
 

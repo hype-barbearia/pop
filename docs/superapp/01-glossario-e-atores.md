@@ -42,7 +42,7 @@
 | **Oportunidade** | A entrada de um cliente num funil, com etapa, responsável e motivo de perda |
 | **Etapa** | Ponto do funil (ex.: novo, em conversa, agendou, compareceu, converteu, perdido). Lista final na etapa 3 |
 | **Motivo de perda** | Por que a oportunidade não converteu (ex.: sem resposta, preço) |
-| **Conversão** | Assinatura (contada no ato de assinar; ver P-09) ou compra avulsa |
+| **Conversão** | Assinatura, contada quando o cliente vincula os dados de cobrança (D-11), ou compra avulsa paga |
 | **Custo por assinante** | Gasto de mídia de um canal ou campanha ÷ assinantes que ele trouxe |
 | **Público** | Grupo da base filtrado para uma campanha (ex.: assinantes que nunca fizeram Head Spa) |
 | **Campanha segmentada** | Envio de um modelo para um público, só para quem deu consentimento |
@@ -135,12 +135,12 @@
 
 | Ator | Quem é hoje | Interface | Papel no sistema |
 |---|---|---|---|
-| **Dono** | Victor | Painel | Edita tudo: catálogo, regras, ofertas, permissões, equipe. Responde pela LGPD. Recebe resumos e alertas |
-| **Sócio** | Robson | Painel | Vê tudo, não altera (D-03) |
-| **Consultor** | Luis (e quem o dono indicar) | Painel | Painel e relatórios para acompanhar a operação; testa cada versão |
+| **Dono** | Victor (CEO) | Painel | Responde pela gestão inteira (D-19). Edita tudo: catálogo, regras, ofertas, permissões, equipe. Responde pela LGPD. Recebe resumos e alertas |
+| **Sócio** | Robson | App do barbeiro + painel | Não é uma função, é uma marca: Robson é sócio na participação nos lucros e trabalha como barbeiro (D-19). Como barbeiro, segue as regras dos colegas (H-73); a marca dá leitura de tudo pelo painel, sem alterar (D-03, D-13) |
+| **Consultor** | Luis (o antigo acesso DEV, D-12) | Painel | Lê tudo, inclusive conversas; ferramentas técnicas (ver como, diagnóstico); testa cada versão; não opera |
 | **Gerente** | Jessica (hoje também recepcionista) | Painel + celular | Plantão principal da caixa de entrada; troca de plano e cancelamento; fila de risco e notas baixas; alertas de cobrança e conciliação; POP (conferência, rondas, ocorrências) |
 | **Atendente** | 2 pessoas | Painel (balcão) + celular | Caixa (toda venda), agenda e encaixes, vendas e funis; plantão da caixa de entrada na ausência da gerente; tarefas de cobrança; checklists do POP. Vê o financeiro do cliente `[HIPÓTESE H-02]` |
-| **Barbeiro** | 5 parceiros MEI | App do barbeiro | Agenda do dia, brief, ofertas para consulta, ranking, metas, comissão, nota do parceiro, POPs. Não conversa com clientes, não vê telefone nem status de pagamento, não exporta |
+| **Barbeiro** | 5 parceiros MEI (um deles é o Robson) | App do barbeiro | Agenda do dia, registro do que fez e do que o cliente quer levar (D-18), brief, ofertas para consulta, ranking, metas, comissão, nota do parceiro, POPs. Não conversa com clientes, não vê telefone nem status de pagamento, não exporta |
 | **Cliente** | 400+ na base, 200+ assinantes | WhatsApp, Instagram, App Hype, landing page | Conversa, agenda, assina, paga, avalia, indica, confirma presença em eventos |
 | **Indicador** | Cliente que indica | App Hype + WhatsApp | Compartilha o link pessoal e recebe o benefício |
 | **Agência de tráfego** | Externa | Nenhuma: recebe relatórios do dono `[HIPÓTESE H-05]` | Cria campanhas na Meta e no Google |
@@ -171,6 +171,7 @@ R = executa · A = aprova ou responde pelo resultado · I = é informado · S = 
 | Configurar catálogo, ofertas e regras | R A | I | | | | |
 | Atender conversa nova | | | R (plantão) | R (plantão) | | S primeiro |
 | Agendar, remarcar, encaixar | | | R | R | | S (quando permitido) |
+| Registrar no app o que fez e o que o cliente quer levar | | | I | I | R | |
 | Registrar venda no caixa | | | R | R | | |
 | Assinar no balcão | | | R | R | | |
 | Fechar o caixa do dia | I | I | A | R | | S resumo |

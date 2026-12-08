@@ -20,10 +20,19 @@ quadrantChart
     R03 POP quebrar: [0.3, 0.8]
     R04 IA errar: [0.6, 0.6]
     R05 WhatsApp: [0.4, 0.75]
-    R07 Pote: [0.7, 0.6]
+    R07 Pote: [0.7, 0.75]
     R08 Dependência de Luis: [0.7, 0.8]
     R09 Adoção: [0.5, 0.6]
+    R06 n8n fora: [0.5, 0.5]
+    R10 Vazamento: [0.2, 0.9]
     R11 Custos: [0.4, 0.4]
+    R12 Webhook perdido: [0.45, 0.5]
+    R13 Importação: [0.5, 0.55]
+    R14 Escopo: [0.75, 0.55]
+    R15 Reassinatura: [0.45, 0.85]
+    L03 Marketing sem opt-in: [0.2, 0.5]
+    L04 Incidente: [0.15, 0.8]
+    L05 Dado de saúde: [0.5, 0.45]
     L01 Salão-Parceiro: [0.4, 0.85]
     L02 Nota fiscal: [0.8, 0.7]
 ```
@@ -36,7 +45,7 @@ quadrantChart
 | R03 | Uma migração do SuperApp quebra o POP em uso | Baixa | Alto | Banco de teste primeiro (já é o processo), testes do POP a cada publicação, migrações pequenas e reversíveis | Luis |
 | R05 | Número do WhatsApp perde qualidade ou é bloqueado (bloqueios de clientes, modelos de marketing em excesso) | Média | Alto | Limite semanal de marketing, consentimento, separação utilidade e marketing, qualidade do número no painel | Luis, dono |
 | R06 | n8n fora do ar silencia lembretes e cobrança | Média | Médio | Tabela de saída (ADR-003): nada se perde; painel mostra eventos não consumidos | Luis |
-| R10 | Vazamento ou acesso indevido a dados de clientes | Baixa | Alto | RLS em toda tabela, escrita por funções, barbeiro sem acesso a contato, exportação só do dono, registro de acessos, segredos fora do código | Luis |
+| R10 | Vazamento ou acesso indevido a dados de clientes | Baixa | Alto | RLS em toda tabela, escrita por funções, barbeiro sem acesso a contato, exportação só do dono, cópia mensal protegida (D-20), registro de acessos, segredos fora do código | Luis |
 | R12 | Webhook perdido gera cobrança não registrada | Média | Médio | Conciliação diária e consulta no vencimento | Sistema, gerente |
 
 ### Operacionais
@@ -45,7 +54,7 @@ quadrantChart
 |---|---|---|---|---|---|
 | R02 | Virada do Cashbarber dá errado (agenda incompleta, assinantes sem cobrança, cobrança em dobro) | Média | Alto | Ensaio completo, critérios de virada, virada em dia 1 ou 16, Cashbarber só leitura por 30 dias (ADR-006) | Luis, gerente |
 | R04 | IA responde errado, promete o que não pode ou irrita o cliente | Alta no início | Médio | Lista fechada de ações (ADR-005), interruptor geral, testes antes de ligar, amostra semanal revisada no primeiro mês | Luis |
-| R07 | Regras do pote não chegam ou são complexas demais para configurar | Alta | Médio | Pedir a tabela do dono já; se não couber em parâmetros, definição versionada montada com Luis; na fase 1, entregar os números por barbeiro se o cálculo não estiver pronto (P-31) | Dono, Luis |
+| R07 | Regras do pote não chegam ou são complexas demais para configurar, atrasando a comissão que o time espera (D-16) | Alta | Alto | Tabela do pote e metas pedidas na fase 0 (0.1.4), com quinzenas reais calculadas à mão para conferir; se não couber em parâmetros, definição versionada montada com Luis | Dono, Luis |
 | R08 | Tudo depende de Luis (desenho, código, testes, suporte) | Alta | Alto | Documentação em `docs/superapp/`, CLAUDE.md, testes automáticos, decisão de suporte (P-17) antes da fase 1 | Dono, Luis |
 | R09 | Equipe não adota ou volta a controles paralelos (caderno, WhatsApp pessoal) | Média | Médio | Treino no ambiente de teste, telas do balcão rápidas, POP com checklist do caixa, números antigos desligados (4.2) | Gerente |
 | R13 | Importação ruim (telefones errados, duplicados, sem data da última visita) | Média | Médio | Relatório de importação, conferência de amostra pelo dono, automações de risco desligadas nos primeiros 30 dias se faltar a última visita | Luis, dono |
@@ -62,7 +71,7 @@ quadrantChart
 
 | # | Risco | P | I | Mitigação | Quem |
 |---|---|---|---|---|---|
-| L01 | **Salão-Parceiro e vínculo de emprego.** Metas, ranking, checklists e controle de agenda dos barbeiros parceiros podem ser lidos como subordinação, o que descaracteriza a parceria **(conferir com advogado)** | Média | Alto | Revisar com advogado trabalhista antes da fase 4: o que é procedimento de qualidade do salão e o que é controle de jornada; linguagem de "parceiro" e não de "funcionário" nas telas do barbeiro | Dono |
+| L01 | **Salão-Parceiro e vínculo de emprego.** Metas, ranking, checklists e controle de agenda dos barbeiros parceiros podem ser lidos como subordinação, o que descaracteriza a parceria **(conferir com advogado)** | Média | Alto | Revisar com advogado trabalhista antes da fase 1 (metas e ranking entram nela, D-16): o que é procedimento de qualidade do salão e o que é controle de jornada; linguagem de "parceiro" e não de "funcionário" nas telas do barbeiro | Dono |
 | L02 | **A Hype não emite nota fiscal hoje** (2.7) | Alta | Alto | Decisão à parte (P-16) com o contador; o SuperApp guarda os dados para emissão quando for decidido | Dono |
 | L03 | Mensagens de marketing sem consentimento | Baixa | Médio | Regra 2 do envio; consentimento registrado com versão do texto | Sistema |
 | L04 | Incidente de dados sem plano de resposta | Baixa | Alto | Plano de incidente (seção 2.8) | Dono, Luis |
@@ -100,6 +109,8 @@ Pela regra do questionário (8.12), dados sensíveis ou muito pessoais não entr
 - A IA não leva esses assuntos para o resumo, a ficha ou o brief.
 - Campos livres de preferência mostram o aviso "não registre saúde ou assuntos pessoais".
 - Mídias recebidas (fotos, áudios) ficam só na conversa, com retenção curta.
+
+**O que "não registrar" significa para as conversas:** a mensagem que o cliente manda fica guardada como chegou, na tabela de mensagens, porque é o histórico do atendimento. A regra vale para o que o sistema produz a partir dela: ficha, preferências, resumo da IA, brief e linha do tempo nunca recebem dado sensível. O texto bruto é apagado no prazo de retenção das conversas (H-69), e quem lê conversas (atendimento, gerente, dono, sócio e consultor) tem a leitura registrada.
 
 Exceção possível: alergia ou sensibilidade a produto, que é dado de saúde mas pode ser necessária para a segurança do cliente no Head Spa (P-41).
 
@@ -168,7 +179,8 @@ Um aviso para clientes (na landing page, no App Hype e em link na primeira mensa
 ### 2.9 Equipe e IA
 
 - Barbeiros não veem contato de cliente nem exportam (8.8, etapa 6).
+- A cópia mensal dos dados (D-20) tem dados pessoais: fica num arquivo protegido por senha, só na conta da Hype, e é apagada no fim do prazo de guarda (H-75). Assim, um dado apagado ou anonimizado no sistema some também das cópias dentro desse prazo.
 - Ex-funcionário perde o acesso na hora (processo 11).
-- Conversas não são lidas por sócio e consultor (H-57).
+- Sócio e consultor podem ler conversas (D-12, D-13); cada leitura fica registrada.
 - O cliente é informado de que é atendido por IA e pode pedir uma pessoa a qualquer momento.
 - Só o necessário vai para a Claude API; telefone, CPF e pagamento não são enviados.

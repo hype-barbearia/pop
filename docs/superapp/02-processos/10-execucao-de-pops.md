@@ -35,7 +35,7 @@ flowchart TD
 
 | Ponto | Mudança |
 |---|---|
-| Pessoas e funções | `pessoas` passa a ser a tabela da equipe de todo o SuperApp, com as seis funções (D-03) |
+| Pessoas e funções | `pessoas` passa a ser a tabela da equipe de todo o SuperApp, com as cinco funções e a marca de sócio (D-19) |
 | Folgas e ausências | Passam a valer também para a agenda e para o plantão da caixa de entrada (processos 01 e 07) |
 | Fechamento de caixa | Vira item do checklist de fechamento, ligado ao fechamento no sistema `[HIPÓTESE H-22]` |
 | Notas do parceiro | O valor vem do fechamento quinzenal (D-08, processo 04) |

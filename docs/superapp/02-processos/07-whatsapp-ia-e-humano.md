@@ -72,7 +72,7 @@ sequenceDiagram
 - Dentro da janela de 24 horas, texto livre; fora dela, só modelo aprovado.
 - Barbeiros não acessam a caixa de entrada (4.11). O brief mostra no máximo um resumo da última conversa (fase 4).
 - Toda mensagem, de quem quer que seja, vira evento na linha do tempo; resumos e motivos de passagem também.
-- Dados sensíveis ou muito pessoais não são registrados (8.12): a IA não os inclui no resumo nem na ficha.
+- Dados sensíveis ou muito pessoais não são registrados (8.12): a IA não os inclui no resumo, na ficha, no brief nem na linha do tempo. O texto original fica só na conversa, pelo prazo de retenção (H-69, etapa 9).
 - O primeiro contato da IA com o cliente novo pede o consentimento, com o texto aprovado (P-18).
 - Quem chega por anúncio de clique para WhatsApp entra com campanha e criativo (processo 06).
 

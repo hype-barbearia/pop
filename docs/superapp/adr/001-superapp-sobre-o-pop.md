@@ -11,7 +11,7 @@ O Hype POP está em produção desde 17/11/2026, com Supabase, login, equipe, pe
 3. Mesmo projeto Supabase e mesmo repositório.
 
 ## Decisão
-Opção 3. As tabelas do SuperApp entram no banco "Hype Barbearia" (teste no "Hype POP Teste"), com migrações continuando a numeração do POP. O código do SuperApp fica numa pasta própria deste repositório; o POP continua na raiz.
+Opção 3. As tabelas do SuperApp entram no banco "Hype Barbearia" (teste no "Hype POP Teste"), com migrações continuando a numeração do POP. POP e SuperApp são um app só (D-14, ADR-007): o código novo e o do POP convivem neste repositório e são publicados juntos.
 
 ## Consequências
 - Equipe, folgas, ausências, notas do parceiro e textos não são duplicados.

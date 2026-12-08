@@ -1,19 +1,22 @@
-# ADR-003 · Eventos chegam ao n8n por tabela de saída
+# ADR-003 · O banco envia os eventos ao n8n em lotes
 
-**Status:** Aceito em 07/12/2026 (D-10)
+**Status:** Aceito em 07/12/2026 (D-10), revisado na mesma data (D-15)
 
 ## Contexto
-Os fluxos do n8n nascem de eventos do banco (agendamento criado, pagamento aprovado). É preciso decidir como o n8n fica sabendo.
+Os fluxos do n8n nascem de eventos do banco (agendamento criado, pagamento aprovado). É preciso decidir como o n8n fica sabendo. A primeira versão deste ADR fazia o n8n consultar o banco a cada minuto: são cerca de 43 mil execuções por mês mesmo sem nenhum evento, e os planos do n8n na nuvem costumam limitar execuções **(conferir limites do plano)**.
 
 ## Opções
-1. **Webhook do banco:** cada evento dispara uma chamada HTTP ao n8n na hora.
-2. **Tabela de saída:** o n8n lê, a cada minuto, os eventos novos por uma função (`proximos_eventos(cursor)`) e marca até onde leu.
+1. **Webhook do banco por evento:** cada evento dispara uma chamada ao n8n na hora. Se o n8n estiver fora, o evento se perde.
+2. **n8n consulta o banco a cada minuto:** nada se perde, mas gasta execuções sem evento nenhum.
+3. **Banco envia lotes:** uma tarefa agendada no banco (`pg_cron`) roda a cada minuto, junta os eventos ainda não entregues e, **só se houver algum**, envia o lote ao webhook do n8n (`pg_net`). Resposta 200 marca o lote como entregue; falha deixa os eventos para o minuto seguinte.
 
 ## Decisão
-Opção 2, usando a própria tabela `eventos` (ADR-009) com um cursor por consumidor.
+Opção 3, usando a própria tabela `eventos` (ADR-009) com a marca do último evento entregue.
 
 ## Consequências
-- Se o n8n cair, nada se perde: ele retoma do cursor.
-- Atraso de até 1 minuto, aceitável para todos os fluxos (o mais rápido, a confirmação de agendamento, não precisa ser instantâneo). A IA não depende disso: ela roda no Supabase.
-- Uma tarefa a mais no n8n (o leitor) e um índice por `id` na tabela de eventos.
-- O painel mostra eventos não consumidos há mais de 5 minutos.
+- Se o n8n cair, nada se perde: os eventos ficam na tabela e saem quando ele voltar.
+- O n8n só executa quando há o que fazer; o número de execuções acompanha o movimento da barbearia.
+- Atraso de até 1 minuto, aceitável para todos os fluxos. A IA não depende disso: ela roda no Supabase.
+- O n8n precisa tratar o lote de forma idempotente: um lote reenviado depois de uma resposta perdida não pode gerar mensagem dupla (a chave de envio do ADR-004 garante isso).
+- O painel mostra eventos não entregues há mais de 5 minutos.
+- As varreduras agendadas (8h, 6h, a cada hora) continuam no n8n, cada uma uma execução.

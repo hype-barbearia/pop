@@ -14,12 +14,13 @@ Convenções:
 flowchart LR
     subgraph F0[Fase 0 · Fundação]
         E01[E0.1 Verificações] --> E02[E0.2 Funções e acesso]
-        E02 --> E03[E0.3 Base do SuperApp]
+        E02 --> E03[E0.3 Um só app]
         E03 --> E04[E0.4 Núcleo de clientes]
         E04 --> E05[E0.5 Configuração]
         E05 --> E06[E0.6 Catálogo]
         E06 --> E07[E0.7 Importação de teste]
         E04 --> E08[E0.8 Landing page]
+        E02 --> E09[E0.9 Entrada e saída]
     end
     subgraph F1[Fase 1 · Operação]
         E11[E1.1 Grade semanal] --> E12[E1.2 Agenda]
@@ -29,7 +30,7 @@ flowchart LR
         E13 --> E16[E1.6 Fechamento do caixa]
         E15 --> E17[E1.7 Conciliação]
         E16 --> E18[E1.8 Contas a pagar e a receber]
-        E15 --> E19[E1.9 Quinzena e nota do parceiro]
+        E15 --> E19[E1.9 Comissão, metas e ranking]
         E13 --> E19
         E19 --> E110[E1.10 Monitoramento]
         E110 --> E111[E1.11 Ensaio e virada]
@@ -41,7 +42,7 @@ flowchart LR
 
 # Fase 0 · Fundação
 
-**Pronto quando:** clientes importados no ambiente de teste e conferidos pelo dono, catálogo cadastrado pelo dono sem ajuda técnica, Celcoin testada no ambiente de teste e landing page no ar gravando a origem.
+**Pronto quando:** a equipe usa um app só (POP dentro), clientes importados no ambiente de teste e conferidos pelo dono, catálogo cadastrado pelo dono sem ajuda técnica, Celcoin testada no ambiente de teste e landing page no ar gravando a origem.
 
 ## E0.1 · Verificações que destravam o desenho
 
@@ -52,21 +53,23 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 | 0.1.1 | Como Luis, quero saber o que a Celcoin oferece e de quem são as assinaturas atuais, para fechar a fase 1 | M | Respostas documentadas para P-20 e P-27: dono das assinaturas e cartões; API de assinatura, cobrança, link, Pix; webhooks e autenticação; novas tentativas; chave de idempotência; ambiente de testes. Decisão registrada em `decisoes.md` |
 | 0.1.2 | Como Luis, quero saber o que o Cashbarber exporta, para planejar a importação | P | Lista de arquivos e campos disponíveis (clientes, assinaturas, visitas, última visita, agendamentos futuros, saldos). Amostra recebida do dono |
 | 0.1.3 | Como Luis, quero pedir o token do Google Ads e criar as contas técnicas em nome da Hype, para não travar fases futuras | P | Token pedido; contas Cloudflare e n8n (P-38) criadas em nome da Hype; projeto Supabase de teste num plano que não pausa (H-66) |
+| 0.1.4 | Como dono, quero entregar a tabela do pote e as metas logo no início, para a comissão estar pronta na virada | P | Tabela do pote com todas as variáveis e exemplos de quinzenas reais calculadas à mão; metas por barbeiro (P-45); revisão trabalhista pedida (P-43) |
 
 ## E0.2 · Funções e acesso
 
 | # | História | Tam. | Critérios de aceite |
 |---|---|---|---|
-| 0.2.1 | Como dono, quero que o sistema conheça as seis funções, para que cada pessoa veja só o que precisa | M | `papel` aceita dono, sócio, consultor, gerente, atendente, barbeiro e dev. Victor vira dono, Robson vira sócio, Luis consultor. Funções `sou_dono()`, `sou_atendimento()`, `sou_barbeiro()` criadas; `ve_tudo()` inclui sócio e consultor |
+| 0.2.1 | Como dono, quero que o sistema conheça as cinco funções e a marca de sócio, para que cada pessoa veja só o que precisa | M | Depois da 0.2.3. `papel` aceita dono, consultor, gerente, atendente e barbeiro; o papel `dev` vira `consultor` (D-12). Victor vira dono; Robson continua barbeiro com `socio = true` (D-19). Funções `sou_dono()`, `sou_atendimento()`, `sou_barbeiro()` criadas; `ve_tudo()` inclui a marca de sócio e o consultor |
 | 0.2.2 | Como equipe, quero que o POP continue funcionando igual depois da mudança de funções | M | Toda regra do POP que usava `sou_socio()` passa a usar `sou_dono()`. "Ver como" do DEV com Victor, Robson, Jessica, um barbeiro e uma atendente mostra exatamente o que mostrava antes. Testes do POP verdes. Aplicado primeiro no banco de teste |
+| 0.2.3 | Como Luis, quero conferir o cadastro atual de Victor e Robson antes de migrar as funções | P | Feita antes da 0.2.1, no banco de produção e no de teste. Esperado: Victor com `papel = 'socio'` (vira `dono`); Robson com `papel = 'barbeiro'`, `socio = true` e `parceiro = true` (fica assim, D-19). O que vier diferente é anotado e corrigido junto da migração; "ver como" dos dois conferido antes e depois |
 
-## E0.3 · Base do SuperApp
+## E0.3 · Um só app (POP e SuperApp)
 
 | # | História | Tam. | Critérios de aceite |
 |---|---|---|---|
-| 0.3.1 | Como Luis, quero o projeto do SuperApp montado e publicando sozinho, para entregar com segurança | M | Pasta `superapp/` com build (ADR-007); tipos gerados do banco; publicação na Cloudflare Pages: branch `teste` no site de teste e `main` na produção; testes rodam antes de publicar; o POP continua publicando como hoje |
-| 0.3.2 | Como membro da equipe, quero entrar no painel com o mesmo e-mail do POP | P | Login por link mágico igual ao POP; quem não está em `pessoas` ou está inativo não entra; menu mostra só os módulos da função (etapa 6) |
-| 0.3.3 | Como membro da equipe, quero ir do painel ao POP e voltar sem novo login | P | Link para o POP no menu; a sessão vale nos dois `[HIPÓTESE H-70]` (mesmo projeto Supabase; conferir com os domínios) |
+| 0.3.1 | Como Luis, quero o projeto do app montado e publicando sozinho, já com o POP dentro | G | Projeto com build (ADR-007); tipos gerados do banco; as telas atuais do POP funcionam dentro dele sem mudança para a equipe, incluindo uso sem internet e notificações; publicação na Cloudflare Pages: `teste` no site de teste e `main` na produção; testes do POP e os novos rodam antes de publicar |
+| 0.3.2 | Como membro da equipe, quero entrar uma vez e ver tudo o que a minha função permite | P | Login por link mágico, igual ao POP; quem não está em `pessoas` ou está inativo não entra; menu único com POP e os módulos novos conforme a função (etapa 6) |
+| 0.3.3 | Como equipe, quero passar para o endereço definitivo do app sem perder nada | M | **Bloqueio: P-44.** Se o endereço mudar: o endereço antigo leva ao novo; o app guia cada pessoa a reinstalar e reativar as notificações; o consultor confere que todos reativaram; checklists e histórico continuam iguais |
 
 ## E0.4 · Núcleo de clientes e linha do tempo
 
@@ -83,7 +86,7 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 | # | História | Tam. | Critérios de aceite |
 |---|---|---|---|
 | 0.5.1 | Como dono, quero editar os parâmetros do sistema numa tela | M | Tabela `parametros` com tipo, mínimo e máximo; valores iniciais da etapa 3 (7 dias, 1 hora, 15 e 30 e 60 dias etc.); valor fora da faixa é recusado; toda mudança vai para `alteracoes_config` |
-| 0.5.2 | Como dono, quero editar as listas (motivos de perda e de cancelamento, categorias de despesa, meios de pagamento, canais de origem) | P | Incluir, renomear, reordenar e desativar; item usado nunca é apagado, só desativado; gerente edita só as listas operacionais (H-55) |
+| 0.5.2 | Como dono, quero editar as listas (motivos de perda e de cancelamento, motivos de ajuste de estoque, categorias de despesa, meios de pagamento, canais de origem) | P | Incluir, renomear, reordenar e desativar; item usado nunca é apagado, só desativado; gerente edita só as listas operacionais (H-55) |
 | 0.5.3 | Como dono, quero ver o histórico de alterações de configuração | P | Lista com o quê, antes, depois, quem e quando, filtrável por módulo |
 
 ## E0.6 · Catálogo
@@ -111,11 +114,20 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 | 0.8.1 | Como dono, quero uma landing page da Hype com Pixel da Meta e tag do Google | M | Página publicada em domínio da Hype; Pixel e tag disparando; aviso de privacidade de clientes publicado (etapa 9) |
 | 0.8.2 | Como dono, quero que quem deixa o contato na landing page entre no sistema com a origem | M | Formulário cria ou encontra o cliente pelo telefone; grava UTM, `gclid` e identificador da Meta; evento `cliente.criado`; botão de WhatsApp leva o código de origem na mensagem |
 
+## E0.9 · Entrada e saída de funcionário
+
+| # | História | Tam. | Critérios de aceite |
+|---|---|---|---|
+| 0.9.1 | Como dono, quero cadastrar um barbeiro parceiro com os dados do MEI e o contrato | P | CNPJ do MEI, contrato de parceria anexado no bucket privado `documentos` (H-43), datas de início e saída; o resto do cadastro continua o do POP |
+| 0.9.2 | Como dono, quero que quem sai perca o acesso na hora | M | Desativar bloqueia login, encerra sessões abertas e remove as notificações; a pessoa sai das rotinas a partir da data; nada é apagado (processo 11) |
+| 0.9.3 | Como gerente, quero ver o que fica pendente quando alguém sai | P | Lista de agendamentos futuros, conversas, tarefas e casos atribuídos à pessoa, com ação de redistribuir. Agendamentos e quinzena proporcional passam a aparecer quando a agenda (E1.2) e a comissão (E1.9) existirem |
+| 0.9.4 | Como dono, quero readmitir alguém reativando o mesmo cadastro | P | Histórico anterior preservado; novo período de início |
+
 ---
 
 # Fase 1 · Operação
 
-**Pronto quando:** o Cashbarber está desligado, todos os assinantes são cobrados pelo SuperApp e a equipe opera agenda, caixa, fechamento e quinzena só no SuperApp.
+**Pronto quando:** o Cashbarber está desligado, todos os assinantes são cobrados pelo SuperApp, a equipe opera agenda, caixa e fechamento só no SuperApp, e os barbeiros acompanham comissão, metas e ranking no app desde o primeiro dia depois da virada.
 
 ## E1.1 · Grade semanal
 
@@ -141,12 +153,15 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 
 | # | História | Tam. | Critérios de aceite |
 |---|---|---|---|
-| 1.3.1 | Como atendente, quero abrir a comanda de um atendimento com os serviços já preenchidos | M | Comanda abre do agendamento; barbeiro de cada serviço registrado; o que o plano cobre aparece com valor zero; preços vêm do catálogo |
+| 1.3.1 | Como atendente, quero abrir a comanda de um atendimento com os serviços já preenchidos | M | Comanda abre do agendamento, com o registro do barbeiro (1.3.7) quando houver; barbeiro de cada serviço registrado; o que o plano cobre aparece com valor zero; preços vêm do catálogo |
 | 1.3.2 | Como atendente, quero incluir produtos e aplicar descontos do catálogo | P | Produto baixa estoque ao fechar; desconto só do catálogo; desconto fora do catálogo só com a gerente, com motivo (H-11) |
 | 1.3.3 | Como atendente, quero registrar o pagamento e fechar a comanda | M | **Bloqueio: P-26.** Um ou mais meios (cartão, Pix, dinheiro); soma igual ao total; ao fechar: agendamento concluído, eventos de atendimento, compra e pagamento, lançamento no caixa do dia |
 | 1.3.4 | Como atendente, quero vender produto sem atendimento | P | Comanda avulsa, sem agendamento, com ou sem cliente |
 | 1.3.5 | Como gerente, quero estornar uma comanda fechada | P | Só gerente ou dono; motivo obrigatório; lançamento negativo; estoque devolvido |
 | 1.3.6 | Como recepção, quero ver comandas abertas e pendências | P | Lista do dia; comanda de cliente que saiu sem pagar vira pendência com responsável (H-12) |
+| 1.3.7 | Como barbeiro, quero registrar no app o que fiz e o que o cliente quer levar, para a comanda chegar pronta ao balcão | M | D-18. Só no meu atendimento em andamento; serviços e produtos do catálogo, sem custo; o registro aparece na comanda para a atendente conferir; depois de fechada, só a recepção altera; sem registro, a atendente lança e a comanda fica marcada (H-76); função `registrar_atendimento` |
+| 1.3.8 | Como gerente, quero ajustar o estoque de um produto | P | Gerente ou dono; motivo da lista configurável (ex.: entrada de compra, quebra, perda, uso interno, correção); quantidade antes e depois; movimento de estoque gravado; aparece no relatório de ações sensíveis (etapa 6) |
+| 1.3.9 | Como gerente, quero fazer a contagem do estoque | P | Atendente ou gerente lança o contado de cada produto; o sistema mostra a diferença com o esperado; a gerente aprova e cada diferença vira ajuste com motivo "contagem"; lembrete no intervalo configurado (H-74) |
 
 ## E1.4 · Tarefas da gerente
 
@@ -160,8 +175,8 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 | # | História | Tam. | Critérios de aceite |
 |---|---|---|---|
 | 1.5.1 | Como Luis, quero a integração com a Celcoin no ambiente de teste | G | **Bloqueio: 0.1.1.** Edge Function de webhook com autenticidade, gravação em `webhooks_recebidos` e repetição ignorada; funções de criar cliente pagador, assinatura, link e cancelar; segredos fora do código |
-| 1.5.2 | Como atendente, quero assinar um cliente no balcão | M | Escolhe o plano; dados exigidos pela Celcoin; cartão digitado só no componente da Celcoin; 1ª cobrança aprovada → assinatura ativa; consentimento de marketing perguntado e registrado com a versão do texto |
-| 1.5.3 | Como atendente, quero gerar o link de assinatura | M | **Bloqueio: P-09.** Link criado e enviado pelo botão do WhatsApp; assinatura pendente até a 1ª cobrança; expira no prazo configurado (H-48) |
+| 1.5.2 | Como atendente, quero assinar um cliente no balcão | M | **Bloqueio: P-18.** Escolhe o plano; dados exigidos pela Celcoin; cartão digitado só no componente da Celcoin; dados de cobrança vinculados → assinatura ativa e conversão (D-11), e a 1ª cobrança segue a régua; consentimento de marketing perguntado e registrado com a versão do texto |
+| 1.5.3 | Como atendente, quero gerar o link de assinatura | M | Link criado e enviado pelo botão do WhatsApp; assinatura pendente até o cliente vincular os dados de cobrança, quando vira ativa e conta como conversão (D-11); expira no prazo configurado (H-48) |
 | 1.5.4 | Como sistema, quero registrar a cobrança mensal pelos avisos da Celcoin | M | Cobrança prevista criada a cada ciclo; aprovada: lançamento de receita e evento; recusada: tentativa registrada e assinatura em falha; estado nunca volta por aviso atrasado |
 | 1.5.5 | Como gerente, quero ser avisada na 1ª falha e ver a régua de cada assinante | M | Alerta no painel e notificação; botão para enviar ao cliente o link de atualização pelo WhatsApp (P-24); 2ª falha cria tarefa para ligar; 3ª suspende (F2 a F4) |
 | 1.5.6 | Como sistema, quero suspender e reativar assinaturas | M | 3ª falha → suspensa; agendamentos futuros passam a avulso e a recepção vê o aviso; pagamento regularizado → ativa (H-18) |
@@ -192,14 +207,20 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 | 1.8.2 | Como dono, quero ver o fluxo de caixa previsto | M | Entradas previstas (mensalidades, pendências) e saídas (contas) por dia e mês; realizado × previsto |
 | 1.8.3 | Como dono, quero exportar o mês para o contador | P | **Bloqueio: P-39.** Arquivo com lançamentos, receitas por tipo, despesas por categoria e notas dos parceiros |
 
-## E1.9 · Quinzena e nota do parceiro
+## E1.9 · Comissão, metas e ranking (prioridade, D-16)
+
+O time está perdendo engajamento, então este épico começa assim que a comanda (E1.3) e as assinaturas (E1.5) gravam dados, em paralelo ao fechamento de caixa e à conciliação, e fica pronto para a virada. A tabela do pote e as metas são pedidas ao dono na fase 0 (0.1.4), para não serem o gargalo.
 
 | # | História | Tam. | Critérios de aceite |
 |---|---|---|---|
 | 1.9.1 | Como gerente, quero os números da quinzena por barbeiro | M | Atendimentos, serviços, receita de avulsos, atendimentos de assinantes, produtos e Head Spa por barbeiro, de dia 1 a 15 e de 16 ao fim |
-| 1.9.2 | Como dono, quero que o sistema calcule a comissão pelo pote | G | **Bloqueio: P-31 e a tabela do pote.** Regra versionada; prévia; ajustes com motivo; aprovação do dono; quinzena publicada não muda (H-25) |
-| 1.9.3 | Como barbeiro, quero ver o valor da minha quinzena | P | Só o próprio valor e o detalhe; aviso quando publicada |
-| 1.9.4 | Como gerente, quero que o valor aprovado vire o valor da nota do parceiro | P | Grava em `nf_valores` (D-08); o processo de nota do POP segue igual a partir daí |
+| 1.9.2 | Como dono, quero que o sistema calcule a comissão pelo pote | G | **Bloqueio: tabela do pote (0.1.4).** Regra versionada; prévia; ajustes com motivo; aprovação do dono; quinzena publicada não muda (H-25) |
+| 1.9.3 | Como barbeiro, quero ver minha comissão acumulada na quinzena, todo dia | M | Valor parcial atualizado a cada comanda fechada; detalhe por item; aviso quando a quinzena é publicada; só o próprio valor |
+| 1.9.4 | Como dono, quero definir as metas de cada barbeiro | P | **Bloqueio: P-45.** Metas por barbeiro e período (atendimentos, assinaturas vendidas, Head Spa, produtos ou outro indicador da lista); histórico de metas |
+| 1.9.5 | Como barbeiro, quero ver minhas metas e o ranking | M | **Bloqueio: P-43.** Progresso de cada meta; posição no ranking por indicador, sem o valor da comissão dos colegas (H-56); atualizado a cada comanda fechada |
+| 1.9.6 | Como barbeiro, quero simular quanto posso ganhar até o fim da quinzena | P | "Possibilidades" (5.15): mais N atendimentos, assinaturas ou Head Spa mostram o valor estimado pelo pote vigente (H-71) |
+| 1.9.7 | Como gerente, quero que o valor aprovado vire o valor da nota do parceiro | P | Grava em `nf_valores` (D-08); o processo de nota do POP segue igual a partir daí |
+| 1.9.8 | Como dono, quero ver o desempenho dos barbeiros no painel | P | Os mesmos indicadores do ranking, com valores, para dono, sócio, consultor e gerente (7.10) |
 
 ## E1.10 · Monitoramento
 
@@ -207,6 +228,7 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 |---|---|---|---|
 | 1.10.1 | Como Luis, quero um painel técnico | M | Última chegada de cada webhook, falhas de processamento, últimas execuções das tarefas agendadas, erros das telas (`erros_app`) |
 | 1.10.2 | Como Luis, quero ser avisado quando algo crítico para | P | Alerta se a Celcoin ficar sem aviso por tempo anormal em dia de cobrança, ou uma tarefa agendada falhar |
+| 1.10.3 | Como dono, quero uma cópia mensal dos dados guardada pela Hype | P | D-20. Rotina mensal exporta as tabelas do SuperApp e do POP para o destino da Hype (H-75), num arquivo protegido; aviso ao consultor se falhar; a primeira cópia é restaurada no ambiente de teste para provar que serve; cópias mais velhas que o prazo configurado são apagadas |
 
 ## E1.11 · Ensaio e virada
 
@@ -220,4 +242,4 @@ Trabalho de Luis, sem tela. Vem primeiro porque muda as fases seguintes.
 
 ## Fora das fases 0 e 1
 
-WhatsApp API e IA (fase 2), automações pelo n8n (fase 2), funis e mídia (fase 3), brief, ranking, metas, healthscore, NPS e DRE completo (fase 4), App Hype (fase 5).
+WhatsApp API e IA (fase 2), automações pelo n8n (fase 2), funis e mídia (fase 3), brief, healthscore, NPS, produtos e recompra, campanhas e DRE completo (fase 4), App Hype (fase 5).

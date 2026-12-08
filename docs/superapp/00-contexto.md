@@ -24,7 +24,7 @@ Três interfaces leem o mesmo banco: painel de gestão (web), app do barbeiro e 
 O Hype POP não é um rascunho: está em produção desde 17/11/2026, com a equipe toda usando. Ele já tem:
 
 - **Banco Supabase "Hype Barbearia"** (produção) e "Hype POP Teste", com 25 migrações, regras de acesso (RLS), funções de banco, tarefas agendadas e a Edge Function `notificar`.
-- **Pessoas e funções**: tabela `pessoas` com cargo, turno, folga, parceiro e e-mail; login por link mágico. Victor edita tudo, Robson vê tudo e não altera, Jessica é a gerente, mais barbeiros e atendentes. Há um acesso DEV.
+- **Pessoas e funções**: tabela `pessoas` com cargo, turno, folga, parceiro e e-mail; login por link mágico. Victor (CEO) edita tudo, Robson vê tudo e não altera (e trabalha como barbeiro), Jessica é a gerente, mais barbeiros e atendentes. Há um acesso DEV.
 - **O módulo POP inteiro**: POPs com versão e termo de ciência, rotinas, checklists com foto, conferência, rondas, ocorrências, cultura, relatórios, notificações push, uso sem internet.
 - **Notas fiscais do Salão-Parceiro**: os barbeiros são parceiros MEI, emitem NFS-e quinzenal para a Hype, com valor informado pela gestão (`nf_valores`, `documentos_fiscais`).
 - **Ambientes de teste e produção** e um processo de publicação com testes automáticos, hoje no **GitHub Pages**.
@@ -33,7 +33,7 @@ Consequências diretas:
 
 1. O módulo POP da fase 0 **já está pronto**. A fase 0 deixa de ser "construir POPs" e passa a ser "trazer o POP para dentro do núcleo".
 2. "Núcleo único de dados" significa, salvo decisão contrária, **o mesmo projeto Supabase** do POP. `pessoas` já é a tabela Equipe do blueprint.
-3. As funções reais não são as cinco do blueprint: existem **dois sócios com poderes diferentes** (Victor edita, Robson só vê). O questionário (7.11) também cita "sócio" separado de dono e consultor.
+3. As funções reais não são as cinco do blueprint: existem **dois sócios com poderes diferentes** (Victor edita, Robson só vê e trabalha como barbeiro, D-19). O questionário (7.11) também cita "sócio" separado de dono e consultor.
 4. A comissão por pote e a nota fiscal do barbeiro estão ligadas: o valor da nota quinzenal do parceiro é a cota-parte dele, que sairá do fechamento de comissão (F11). Hoje a gestão digita esse valor.
 
 ## 3. Contradições entre os documentos
@@ -44,23 +44,23 @@ Pela regra do prompt, blueprint e questionário prevalecem. Registro cada confli
 |---|---|---|---|
 | C1 | IA "com confirmação" (nada sai sem aprovação) × IA atende por padrão e passa para humano | Plano CRM × questionário 4.8 e blueprint | IA atende por padrão. Os limites de autonomia viram um ADR |
 | C2 | Brief mostra "pagamento em dia ou pendente" e healthscore × barbeiro só vê "assinante ativo" ou "avulso" | Plano CRM × questionário 6.8 | Só ativo ou avulso. Healthscore no brief fica em aberto (P-12) |
-| C3 | Barbeiro registra venda em um toque após o corte × toda venda é registrada no caixa pela atendente | Plano CRM × questionário 6.9 | Venda só no caixa. Barbeiro registra no máximo preferências (P-13) |
+| C3 | Barbeiro registra venda em um toque após o corte × toda venda é registrada no caixa pela atendente | Plano CRM × questionário 6.9 | Cobrar e fechar só no caixa. O barbeiro registra no app o que fez e o que o cliente quer levar, e a atendente confere (D-18). Preferências: P-13 |
 | C4 | Cliente em risco: contato do gerente em 48 h × atendente ou IA | Plano CRM × questionário 7.3 e fluxo S8 | **Gerente** (D-07). Os fluxos S5 e S8 mudam: a tarefa vai para a gerente |
 | C5 | POPs fora da fase 0 × POPs na fase 0 | Questionário 10 × blueprint | Blueprint, mas o POP já existe (seção 2) |
 | C6 | Suporte e manutenção respondido "Dono" × listado como decisão em aberto | Questionário 9.5 × blueprint | Em aberto, como diz o blueprint |
-| C7 | Publicação na Cloudflare × POP publicado no GitHub Pages | Blueprint × sistema atual | Em aberto (P-02) |
+| C7 | Publicação na Cloudflare × POP publicado no GitHub Pages | Blueprint × sistema atual | Resolvido: um só app na Cloudflare Pages (D-10, D-14) |
 
 ## 4. Lacunas
 
 Coisas que os documentos não definem e que o desenho precisa:
 
-1. **Ordem do roadmap sem o Cashbarber.** Pela D-05, não haverá ponte com o Cashbarber. Mas o roadmap atual só constrói agenda, assinaturas e caixa na fase 3, depois de marketing (fase 1) e WhatsApp (fase 2). Nessa ordem, até a fase 3 o custo por assinante não tem de onde vir e a IA não consegue agendar. Ver P-19.
+1. *(Resolvida pela D-09.)* **Ordem do roadmap sem o Cashbarber.** Pela D-05, não haverá ponte com o Cashbarber. Mas o roadmap atual só constrói agenda, assinaturas e caixa na fase 3, depois de marketing (fase 1) e WhatsApp (fase 2). Nessa ordem, até a fase 3 o custo por assinante não tem de onde vir e a IA não consegue agendar. Ver P-19.
 2. **Duas classificações de risco.** O questionário usa dias sem visita (15 dias, 1 mês, 2 meses); o plano de CRM usa healthscore de 0 a 100 com faixas. O fluxo S8 usa as faixas, os fluxos S4 a S7 usam os dias. Falta dizer qual define o estado do cliente (saudável, atenção, risco, inativo, cancelado).
 3. **O que o assinante tem direito a usar.** "Limites do assinante" é configurável, mas o desenho precisa saber o formato: visitas por mês? serviços incluídos? horários restritos? Isso define a agenda, o caixa (o que é cobrado à parte) e o pote.
 4. **Sistema de pote.** Só sabemos que é quinzenal e "tem muitas variáveis". É o cálculo mais sensível do sistema e o que alimenta a nota fiscal do parceiro.
 5. **Consentimento e os fluxos de venda.** As retomadas de lead (C1, C2), a oferta pós-visita (C8, C9) e o contato com quem está em risco (S4, S6) estão como "marketing". Se marketing exige opt-in, um lead que nunca aceitou não recebe retomada nenhuma. Falta decidir o que é retomada comercial e o que é campanha.
 6. **Quando o assinante passa a contar.** "Só assinou" conta como assinante (7.8). Na assinatura por link, a primeira cobrança pode falhar no mesmo minuto. Conta ou não?
-7. **Gerente e recepcionista.** A IA passa para "a recepcionista"; troca de plano vai para "a gerente". A equipe tem "1 gerente/recepcionista" e 2 atendentes. Falta saber quem atende a caixa de entrada e em que horário.
+7. *(Resolvida pela D-04: plantão da caixa de entrada.)* **Gerente e recepcionista.** A IA passa para "a recepcionista"; troca de plano vai para "a gerente". A equipe tem "1 gerente/recepcionista" e 2 atendentes. Falta saber quem atende a caixa de entrada e em que horário.
 8. **Nota fiscal da Hype.** Ninguém emite nota hoje. Com o Salão-Parceiro, a Hype emite nota só da parte dela; isso muda o financeiro e a exportação para o contador.
 9. **Dados de ex-funcionário e conversas antigas.** Prazo de guarda indefinido; o backup do WhatsApp antigo fica com o dono, fora do sistema.
 
@@ -90,11 +90,11 @@ As decisões D-01 a D-08 estão em [decisoes.md](decisoes.md). As que mais mexem
 
 | Fase | Entregas | Pronto quando |
 |---|---|---|
-| 0. Fundação | Núcleo de dados sobre o banco do POP; seis funções; catálogo configurável; importação da base do Cashbarber; landing page com Pixel e tag do Google, já gravando a origem; verificação da API da Celcoin | Clientes importados, catálogo cadastrado pelo dono e Celcoin testada no ambiente de teste |
-| 1. Operação | Agenda própria; assinaturas e cobrança na Celcoin com a régua de falha; caixa diário e fechamento; conciliação; contas a pagar e a receber; tudo o que hoje sai do Cashbarber para a comissão e a nota do parceiro (P-31) | Cashbarber desligado, todos os assinantes cobrados pelo SuperApp |
+| 0. Fundação | Núcleo de dados sobre o banco do POP; cinco funções e a marca de sócio; catálogo configurável; importação da base do Cashbarber; landing page com Pixel e tag do Google, já gravando a origem; verificação da API da Celcoin | Clientes importados, catálogo cadastrado pelo dono e Celcoin testada no ambiente de teste |
+| 1. Operação | Agenda própria; assinaturas e cobrança na Celcoin com a régua de falha; caixa diário e fechamento; conciliação; contas a pagar e a receber; **comissão pelo pote, metas e ranking no app do barbeiro** (D-16); nota do parceiro com o valor da quinzena | Cashbarber desligado, todos os assinantes cobrados pelo SuperApp e a primeira quinzena depois da virada fechada pelo sistema |
 | 2. WhatsApp, IA e automações | Caixa de entrada com WhatsApp e Instagram; IA agendando na agenda própria; plantão; lembretes, cobrança e retomadas; consentimento | Número antigo desligado e nenhuma conversa fora do sistema |
 | 3. Marketing e vendas | Funis; gasto da Meta e do Google; conversões enviadas; custo por assinante; parcerias e indicação | O dono vê o custo por assinante de cada canal |
-| 4. Equipe e relacionamento | Pote completo, ranking e metas; app do barbeiro com brief; healthscore, fila de risco da gerente, NPS, Google; produtos, estoque e recompra; campanhas; DRE e exportação completa ao contador | Comissão fechada pelo sistema e brief 10 minutos antes de cada corte |
+| 4. Relacionamento | Brief pré-corte; healthscore, fila de risco da gerente, NPS, Google; produtos, recompra e campanhas; DRE e exportação completa ao contador | Brief chegando 10 minutos antes de cada corte e fila de risco operando |
 | 5. App Hype | Autoatendimento do cliente | Clientes agendando e assinando sem a recepção |
 
 ## 7. Próximo passo

@@ -76,9 +76,9 @@ Regras: estados finais não mudam, exceto Faltou → Em atendimento no mesmo dia
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pendente: assinou por link
-    [*] --> Ativa: assinou no balcão e pagou
-    Pendente --> Ativa: 1ª cobrança aprovada
+    [*] --> Pendente: link aberto
+    [*] --> Ativa: assinou no balcão
+    Pendente --> Ativa: dados de cobrança vinculados
     Pendente --> Expirada: link não concluído no prazo
     Ativa --> EmFalha: cobrança falhou
     EmFalha --> Ativa: pagamento regularizado
@@ -97,8 +97,8 @@ stateDiagram-v2
 | De → Para | Gatilho | Quem | Efeitos |
 |---|---|---|---|
 | — → Pendente | Link de assinatura gerado e aberto | Recepção ou IA; cliente | Retomadas em 1 h e 24 h (C10) |
-| — → Ativa | Assinatura no balcão com 1ª cobrança aprovada | Recepção; Celcoin | Boas-vindas (C11); consentimento pedido; conversão |
-| Pendente → Ativa | Webhook de 1ª cobrança aprovada | Celcoin | Igual acima; conta como assinante (P-09) |
+| — → Ativa | Assinatura no balcão, com os dados de cobrança vinculados | Recepção; Celcoin | Conversão (D-11); boas-vindas (C11); consentimento pedido; a 1ª cobrança segue a tabela da cobrança |
+| Pendente → Ativa | Cliente vincula os dados de cobrança pelo link | Cliente; Celcoin | Igual acima |
 | Pendente → Expirada | `{validade_link_dias}` sem concluir `[HIPÓTESE H-48]` | Sistema | Oportunidade segue aberta |
 | Ativa → Em falha | Webhook de falha | Celcoin | Régua: alerta à gerente e mensagem ao cliente (F2) |
 | Em falha → Ativa | Webhook de pagamento aprovado | Celcoin | Confirmação ao cliente; tarefas da régua fechadas |

@@ -7,7 +7,7 @@ Um arquivo por processo. Cada um traz diagrama, passos, quem executa, regras, ex
 | 01 | [Agenda: agendar, remarcar, cancelar, falta e encaixe](01-agenda.md) | 1 | Rascunho |
 | 02 | [Atendimento na cadeira e registro no caixa](02-atendimento-e-caixa.md) | 1 (brief na 4) | Rascunho |
 | 03 | [Assinatura, cobrança recorrente e régua de falha](03-assinatura-e-cobranca.md) | 1 | Rascunho |
-| 04 | [Fechamento de caixa, conciliação e comissões](04-fechamentos.md) | 1 (pote completo na 4) | Rascunho |
+| 04 | [Fechamento de caixa, conciliação e comissões](04-fechamentos.md) | 1 (com pote, metas e ranking, D-16) | Rascunho |
 | 05 | [Migração do Cashbarber](05-migracao-cashbarber.md) | 0 e 1 | Rascunho |
 | 06 | [Lead → conversa → agendamento → visita → conversão](06-lead-ate-conversao.md) | 2 e 3 | Rascunho |
 | 07 | [Atendimento no WhatsApp com IA e passagem para humano](07-whatsapp-ia-e-humano.md) | 2 | Rascunho |

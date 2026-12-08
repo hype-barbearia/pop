@@ -42,7 +42,7 @@ flowchart LR
     WH --> IA
     IA <--> CL
     IA --> ENV
-    DB -- eventos --> RT
+    DB -- lotes de eventos --> RT
     VR --> DB
     RT --> ENV
     ENV --> WA
@@ -184,8 +184,8 @@ Só a importação única da fase 0 e da virada (processo 05). Formato depende d
 
 | Tema | Como |
 |---|---|
-| Onde roda | n8n na nuvem ou instalado num servidor, em nome da Hype (P-38) |
-| Como recebe eventos | Pela tabela de eventos (lida a cada minuto) ou por webhook do banco: ADR na etapa 8 |
+| Onde roda | n8n na nuvem ou instalado num servidor, em nome da Hype (P-38). Com o envio em lotes, o número de execuções acompanha o movimento **(conferir limites do plano)** |
+| Como recebe eventos | O banco envia lotes de eventos novos a cada minuto, só quando há eventos (ADR-003) |
 | Credencial | Própria, só com as funções que o n8n precisa (etapa 6) |
 | Falha do n8n | Lembretes e cobrança não podem depender só dele: o banco marca o que deveria ter saído, e o painel mostra fluxos atrasados `[HIPÓTESE H-65]` |
 | Versionamento | Os fluxos exportados em JSON ficam neste repositório |

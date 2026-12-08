@@ -11,7 +11,7 @@
 | `sou_socio()` | Pode editar a configuração? | Victor (`papel = 'socio'`) |
 | `sou_gestor()` | Gerencia a operação? | Sócio, gerente e quem substitui a gerente numa ausência (`substitui_gerente`) |
 | `ve_tudo()` | Lê tudo? | Gestores, Robson (`socio = true`) e o DEV |
-| `sou_dev()` | Acesso técnico | DEV |
+| `sou_dev()` | Acesso técnico | DEV (vira `sou_consultor()`, D-12) |
 
 E duas práticas que continuam valendo:
 - **Leitura** pelas regras de acesso de cada tabela.
@@ -37,9 +37,9 @@ flowchart TD
     GE[gerente<br/>Jessica] --> G
     SUB[atendente substituindo a gerente] -. só no POP .-> G
     G --> VT[ve_tudo]
-    S[socio<br/>Robson] --> VT
-    C[consultor<br/>Luis] --> VT
-    DEV[dev] --> VT
+    S[marca sócio<br/>Robson, que é barbeiro] --> VT
+    S -. também .-> B
+    C[consultor<br/>Luis, antigo DEV] --> VT
     A[atendente] --> AT[atendimento]
     GE --> AT
     B[barbeiro] --> BB[app do barbeiro]
@@ -48,13 +48,12 @@ flowchart TD
 
 | `papel` | Quem | Hoje no POP | Mudança |
 |---|---|---|---|
-| `dono` | Victor | `papel = 'socio'` | Novo valor; `sou_socio()` passa a se chamar `sou_dono()` |
-| `socio` | Robson | flag `socio = true` | Vira papel próprio: lê tudo, não altera (D-03) |
-| `consultor` | Luis | DEV (`sistemas@`) para técnica | Novo: lê painel e relatórios, não opera |
+| `dono` | Victor (CEO) | `papel = 'socio'` | Novo valor; `sou_socio()` passa a se chamar `sou_dono()` |
+| marca `socio` (não é papel) | Robson | `papel = 'barbeiro'` e `socio = true` (conferir, 0.2.3) | Continua marca (D-19): ele trabalha como barbeiro, com as regras dos colegas, e a marca dá leitura de tudo, sem alterar (D-03) |
+| `consultor` | Luis (conta `sistemas@`) | `dev` | O papel `dev` passa a se chamar `consultor` (D-12): lê tudo, inclusive conversas; ver como e diagnóstico; não opera |
 | `gerente` | Jessica | `gerente` | Igual |
 | `atendente` | 2 pessoas | `atendente` | Igual |
 | `barbeiro` | 5 parceiros | `barbeiro` | Igual |
-| `dev` | acesso técnico | `dev` | Igual |
 | `cliente` | clientes no App Hype | — | Novo na fase 5, com login separado do da equipe (por telefone) `[HIPÓTESE H-53]` |
 
 Funções de acesso novas ou alteradas:
@@ -63,7 +62,7 @@ Funções de acesso novas ou alteradas:
 |---|---|
 | `sou_dono()` | dono |
 | `sou_gestor()` | dono e gerente; no POP também quem substitui a gerente |
-| `ve_tudo()` | gestores, sócio, consultor, dev |
+| `ve_tudo()` | gestores, quem tem a marca de sócio, consultor |
 | `sou_atendimento()` | gerente e atendentes (opera caixa, agenda, conversas) |
 | `no_plantao()` | quem está de plantão na caixa de entrada agora (D-04) |
 | `sou_barbeiro()` | barbeiro |
@@ -74,6 +73,8 @@ A substituição da gerente (`substitui_gerente`) continua valendo para o POP. N
 ## 4. Matriz função × entidade × ação
 
 Legenda: **L** lê · **C** cria · **A** altera · **X** cancela, estorna ou desativa · **E** exporta · **p** parcial (ver nota) · — nada.
+
+A coluna **Sócio** é o que a marca de sócio dá, somada à função da pessoa. Robson é barbeiro com a marca (D-19): no app do barbeiro vale a coluna Barbeiro; no painel, lê tudo.
 
 ### Clientes e jornada
 
@@ -124,11 +125,12 @@ Legenda: **L** lê · **C** cria · **A** altera · **X** cancela, estorna ou de
 
 | Entidade | Dono | Sócio | Consultor | Gerente | Atendente | Barbeiro | IA | Cliente |
 |---|---|---|---|---|---|---|---|---|
-| Comandas e pagamentos | L X | L | L | L C A X | L C A¹³ | — | — | Lp¹⁴ |
+| Comandas e pagamentos | L X | L | L | L C A X | L C A¹³ | Cp³⁰ | — | Lp¹⁴ |
 | Desconto fora do catálogo | C | — | — | C | — | — | — | — |
 | Caixa do dia (fechar) | L | L | L | L A | L C | — | — | — |
 | Caixa do dia (conferir, reabrir) | L A | L | L | L A | — | — | — | — |
 | Estoque (ajuste manual) | L A | L | L | L A | L | — | — | — |
+| Estoque (contagem) | L A | L | L | L C A | L C³¹ | — | — | — |
 | Assinaturas (criar, link) | L C | L | L | L C | L C | — | C¹⁵ | C |
 | Assinaturas (trocar, pausar, cancelar) | L A X | L | L | L A X | L¹⁶ | — | —¹⁶ | —¹⁶ |
 | Cobranças e régua | L | L | L | L A X¹⁷ | L | — | — | Lp¹⁴ |
@@ -165,7 +167,7 @@ Legenda: **L** lê · **C** cria · **A** altera · **X** cancela, estorna ou de
 | Oportunidades e funis | L C A X | L | L | L C A X | L C A X | — | L C A | — |
 | Campanhas e gasto de mídia | L | L | L | L | — | — | — | — |
 | Indicações e benefícios | L A | L | L | L A | L A²³ | — | L | Lp²⁴ |
-| Conversas e mensagens | L | — ²⁵ | — ²⁵ | L C A | L C A²⁶ | — | L C | — |
+| Conversas e mensagens | L | L²⁵ | L²⁵ | L C A | L C A²⁶ | — | L C | — |
 | Envios automáticos e fila de erros | L | L | L | L A | — | — | — | — |
 | Tarefas | L A | L | L | L A | Lp A²⁷ | — | C | — |
 | Notas (NPS) | L | L | L | L | L | Lp²⁸ | C | C |
@@ -173,11 +175,13 @@ Legenda: **L** lê · **C** cria · **A** altera · **X** cancela, estorna ou de
 
 23. Aplica o benefício no caixa.
 24. Os próprios indicados e benefícios.
-25. `[HIPÓTESE H-57]`: sócio e consultor não leem o conteúdo das conversas, só indicadores (tempo de resposta, volume). Conversa é o dado mais pessoal do sistema.
+25. Sócio e consultor leem as conversas (D-12, D-13), sem responder. A leitura fica registrada, porque conversa é o dado mais pessoal do sistema.
 26. A atendente lê todas as conversas, para poder assumir o plantão.
 27. As próprias tarefas e as do plantão.
 28. As próprias notas, sem o nome do cliente `[HIPÓTESE H-58]`.
 29. Depende da P-12.
+30. Só no próprio atendimento em andamento: registra os serviços que fez e os produtos que o cliente quer levar (D-18). Não vê pagamento, não dá desconto, não fecha.
+31. A atendente lança a contagem; a gerente aprova, e só então as diferenças viram ajuste de estoque `[HIPÓTESE H-74]`.
 
 ### POP
 
@@ -185,7 +189,8 @@ Continua como hoje. A única mudança é a troca de `sou_socio()` por `sou_dono(
 
 ## 5. Regras especiais do barbeiro
 
-- Não lê `clientes`, `conversas`, `mensagens`, `assinaturas`, `cobrancas`, `pagamentos` nem `comandas`. Tudo o que vê passa por funções: `minha_agenda(dia)`, `brief(agendamento)`, `minha_quinzena()`, `meu_ranking()`, `ofertas_vigentes()`.
+- Não lê `clientes`, `conversas`, `mensagens`, `assinaturas`, `cobrancas`, `pagamentos` nem `comandas`. Tudo o que vê passa por funções: `minha_agenda(dia)`, `brief(agendamento)`, `minha_quinzena()`, `meu_ranking()`, `ofertas_vigentes()`. O que grava também: `registrar_atendimento(agendamento, itens)` (D-18).
+- Robson é barbeiro com a marca de sócio (D-19): no app do barbeiro tem as mesmas regras dos colegas; a leitura ampla vem só pelo painel, e a leitura de conversas fica registrada.
 - `brief` só responde para agendamentos dele, do dia, e a partir de `{brief_antecedencia_min}` (10) antes do horário `[HIPÓTESE H-59]`.
 - Nenhuma função do barbeiro devolve lista de clientes, então não há o que exportar (8.8).
 
