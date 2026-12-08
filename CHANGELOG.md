@@ -4,6 +4,9 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v2.1 · 08/12/2026 · SuperApp: produção por profissional só com comandas fechadas (migração 035)
+- Painel do negócio: a tabela "Produção por profissional" passa a somar só as comandas fechadas do mês escolhido. Antes, comandas ainda abertas e de outros meses entravam no faturamento.
+
 ## v2.0 · 08/12/2026 · Hype SuperApp no teste: agenda, caixa, clientes, assinaturas e gestão (migrações 026 a 034)
 - Balcão (gerente e atendentes): agenda do dia com confirmar, chegou, iniciar, terminar, falta e cancelar; novo agendamento com horários livres de cada barbeiro e encaixe.
 - Caixa: abertura com troco, comandas com serviços, produtos e avulsos, preço do plano e desconto de assinante calculados sozinhos, pagamentos por meio, fiado, estorno e fechamento com conferência.
