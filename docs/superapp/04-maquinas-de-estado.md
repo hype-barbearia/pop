@@ -64,9 +64,9 @@ stateDiagram-v2
 | — → Em atendimento | Encaixe | Recepção | Tipo "encaixe" |
 | Marcado → Confirmado | Cliente toca "Confirmar" ou a recepção registra | Cliente ou recepção | Cancela a tarefa de 3 horas (C6) |
 | Marcado/Confirmado → Marcado | Remarcação, até 1 hora antes (recepção também depois, H-08) | Cliente, IA, recepção | Horário antigo liberado; nova confirmação; volta a "Marcado" |
-| Marcado/Confirmado → Cancelado | Cancelamento, até 1 hora antes (recepção também depois) | Cliente, IA, recepção | Horário liberado; fora do prazo é marcado como tal (P-25) |
+| Marcado/Confirmado → Cancelado | Cancelamento, até 1 hora antes (recepção também depois) | Cliente, IA, recepção | Horário liberado; fora do prazo é marcado como tal (H-79) |
 | Marcado/Confirmado → Em atendimento | Check-in | Recepção | Oportunidade → Compareceu |
-| Marcado/Confirmado → Faltou | Recepção marca falta depois da tolerância (P-25) | Recepção | Healthscore; mensagem C7; oportunidade volta a Em conversa |
+| Marcado/Confirmado → Faltou | Recepção marca falta depois da tolerância de 15 minutos (D-29) | Recepção | Healthscore; mensagem C7; oportunidade volta a Em conversa |
 | Em atendimento → Concluído | Comanda do atendimento fechada | Sistema | Visita contada; NPS em 2 horas (S1) |
 | Faltou → Em atendimento | Cliente chega atrasado e a recepção decide atender | Recepção | Desfaz a falta, com registro `[HIPÓTESE H-47]` |
 
@@ -84,7 +84,7 @@ stateDiagram-v2
     EmFalha --> Ativa: pagamento regularizado
     EmFalha --> Suspensa: 3ª falha
     Suspensa --> Ativa: pagamento regularizado
-    Suspensa --> Cancelada: prazo sem pagamento (P-34) ou pedido
+    Suspensa --> Cancelada: 30 dias sem pagamento (D-27) ou pedido
     Ativa --> Pausada: ajuste da gerente
     Pausada --> Ativa: data de retorno
     Ativa --> Cancelada: pedido confirmado pela gerente
@@ -104,11 +104,11 @@ stateDiagram-v2
 | Em falha → Ativa | Webhook de pagamento aprovado | Celcoin | Confirmação ao cliente; tarefas da régua fechadas |
 | Em falha → Suspensa | 3ª falha | Celcoin ou sistema (P-27) | Cliente agenda como avulso; agendamentos futuros marcados como avulso; caso na fila da gerente (F4) |
 | Suspensa → Ativa | Pagamento regularizado | Celcoin | Reativação (F5); nova data de cobrança (H-18) |
-| Suspensa → Cancelada | Prazo sem pagamento (P-34) ou pedido | Sistema ou gerente | Cobrança encerrada na Celcoin; reativação em 60 dias (F8) |
+| Suspensa → Cancelada | 30 dias sem pagamento (D-27) ou pedido | Sistema ou gerente | Cobrança encerrada na Celcoin; reativação em 60 dias (F8) |
 | Ativa → Pausada | Ajuste manual com motivo e data de retorno | Gerente | Cobrança parada na Celcoin |
 | Pausada → Ativa | Data de retorno | Sistema | Cobrança volta (H-20) |
-| Ativa, Em falha ou Pausada → Cancelada | Pedido confirmado, com motivo | Gerente | Cobrança encerrada; uso até o fim do mês pago (P-28); reativação em 60 dias |
-| Ativa → Ativa (troca de plano) | Troca confirmada | Gerente | Novo plano na próxima cobrança (H-19); evento `assinatura.trocada` |
+| Ativa, Em falha ou Pausada → Cancelada | Pedido confirmado, com motivo | Gerente | Cobrança encerrada; uso até o fim do mês pago (D-25); reativação em 60 dias |
+| Ativa → Ativa (troca de plano) | Troca confirmada | Gerente | Novo plano na próxima cobrança (D-26); evento `assinatura.trocada` |
 
 Regras:
 - Só a gerente cancela, pausa ou troca de plano. O cliente e a IA só **pedem** (cria a tarefa).

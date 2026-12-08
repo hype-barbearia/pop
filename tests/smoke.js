@@ -120,6 +120,30 @@ async function testar(who){
     ver('treino-fim', `TREINO.checks.T2={at:NOW(),ok:true}; TREINO.checks.T3={at:NOW(),ok:false,note:'teste'}; A.finish({id:'TREINO'})`);
     ok(r(`TREINO === null && S.inst.every(i => i.id !== 'TREINO')`), `${who}/treino: deixou rastro nos números`);
   }
+  // SuperApp: telas carregam os dados sob demanda; espera as promessas e confere o conteúdo
+  const esperar = async () => { for (let k = 0; k < 6; k++) await new Promise(res => setImmediate(res)); };
+  const verSA = async (nome, fn, espera) => { try { r(fn); r('render()'); await esperar(); } catch (e) {} ver(nome, '', espera); };
+  if (who === 'victor') {
+    for (const [v, esp] of [['sa_painel', 'Receita recorrente'], ['sa_assinaturas', 'Recebido por fora'], ['sa_financeiro', 'Contas a pagar'], ['sa_comissoes', 'Publicar para a equipe'],
+      ['sa_vendas', 'Ligar para o cliente'], ['sa_conversas', 'Cliente Teste'], ['sa_config', 'Semana de'], ['sa_clientes', 'Cliente Teste']])
+      await verSA(v, `S.ui.view='${v}'; S.ui.f={}`, esp);
+    for (const [seg, esp] of [['agenda', 'Chegou'], ['novo', 'Novo agendamento'], ['caixa', 'Fechar o caixa'], ['clientes', 'Cadastrar cliente']])
+      await verSA('sa_balcao-' + seg, `S.ui.view='sa_balcao'; S.ui.f={saBalSeg:'${seg}'}`, esp);
+    await verSA('sa_comanda', `S.ui.f={saComanda:'k1'}`, 'Quer a pomada');
+    await verSA('sa_ficha', `S.ui.view='sa_clientes'; S.ui.f={saFicha:'c1'}`, 'Linha do tempo');
+    await verSA('sa_conversa', `S.ui.view='sa_conversas'; S.ui.f={saConv:'cv1'}`, 'Quero falar com alguém');
+    for (const seg of ['catalogo', 'parametros', 'fluxos', 'tecnico']) await verSA('sa_config-' + seg, `S.ui.view='sa_config'; S.ui.f={saCfSeg:'${seg}'}`);
+    await verSA('sa_vendas-funil', `S.ui.view='sa_vendas'; S.ui.f={saVdSeg:'funil'}`, 'Em conversa');
+    await verSA('sa_vendas-canais', `S.ui.view='sa_vendas'; S.ui.f={saVdSeg:'canais'}`, 'Origem dos clientes');
+    await verSA('sa_desligado', `S.recursos.push({chave:'superapp', estado:'desligado'}); S.ui.view='sa_painel'`, 'desligado');
+    r(`S.recursos = S.recursos.filter(x => x.chave !== 'superapp'); S.ui.f={}; S.ui.view='painel'`);
+  }
+  if (who === 'jessica' || who === 'magda') await verSA('balcao', `S.ui.tab='balcao'; S.ui.f={}; S.ui.open=null; S.ui.lote=false`, 'Agenda de hoje');
+  if (who === 'breno') {
+    await verSA('agenda', `S.ui.tab='agenda'; S.ui.open=null`, 'Pedido do cliente na cadeira');
+    await verSA('evolucao', `S.ui.tab='evolucao'`, 'cota-parte');
+    ok(!r(`abasSA(me(), TABS.equipe).some(t => t[0] === 'balcao')`), 'breno: barbeiro não deve ver o balcão');
+  }
   console.log(`${falhas ? '✗' : '✓'} ${who}: ${r('S.inst.length')} checklists · ${telas.join(' ')}`);
 }
 

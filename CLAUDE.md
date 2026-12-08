@@ -2,10 +2,11 @@
 
 Este repositório tem o **Hype POP** (no ar, ver README.md) e o desenho do **Hype SuperApp**, que vai crescer sobre ele (mesmo banco Supabase, mesmo repositório).
 
-## Hype SuperApp: desenho concluído, desenvolvimento não iniciado
+## Hype SuperApp: desenvolvimento iniciado em 08/12/2026, só no ambiente de teste
 
-- O desenho está completo em `docs/superapp/` (índice em `docs/superapp/README.md`). POP e SuperApp são um só sistema (D-14).
-- **Não escreva código do SuperApp** (projeto, pacotes, migrações, configuração de serviços) até Luis dizer explicitamente **"pode desenvolver"**. Até lá, só documentos Markdown em `docs/superapp/`.
+- O desenho está completo em `docs/superapp/` (índice em `docs/superapp/README.md`; para quem vai programar, `docs/superapp/guia-do-programador.md`). POP e SuperApp são um só sistema (D-14).
+- Luis autorizou o desenvolvimento em 08/12/2026, dentro do app do POP (D-66, ADR-011): banco nas migrações 026 em diante, telas em `js/sa*.js`. **Só no teste** (branch `teste`, banco "Hype POP Teste"); produção só com ordem explícita de Luis.
+- O que depende de Luis ou do dono fica em `docs/superapp/pendencias-desenvolvimento.md`.
 - Ao desenvolver, siga o backlog (`09-backlog-fases-0-e-1.md`) e os ADRs (`adr/`). Mudança de decisão vira ADR novo ou revisado, nunca edição silenciosa.
 - Escreva em português do Brasil.
 - **Não invente regra de negócio.** Suposição vira `[HIPÓTESE H-xx]` no texto e entra em `docs/superapp/10-perguntas-em-aberto.md`.

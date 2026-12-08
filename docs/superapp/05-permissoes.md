@@ -49,7 +49,7 @@ flowchart TD
 | `papel` | Quem | Hoje no POP | Mudança |
 |---|---|---|---|
 | `dono` | Victor (CEO) | `papel = 'socio'` | Novo valor; `sou_socio()` passa a se chamar `sou_dono()` |
-| marca `socio` (não é papel) | Robson | `papel = 'barbeiro'` e `socio = true` (conferir, 0.2.3) | Continua marca (D-19): ele trabalha como barbeiro, com as regras dos colegas, e a marca dá leitura de tudo, sem alterar (D-03) |
+| marca `socio` (não é papel) | Robson | `papel = 'barbeiro'` e `socio = true` (conferir, 0.2.3) | Continua marca (D-19): ele trabalha como barbeiro, com as regras dos colegas (D-32), e a marca dá leitura de tudo, sem alterar (D-03) |
 | `consultor` | Luis (conta `sistemas@`) | `dev` | O papel `dev` passa a se chamar `consultor` (D-12): lê tudo, inclusive conversas; ver como e diagnóstico; não opera |
 | `gerente` | Jessica | `gerente` | Igual |
 | `atendente` | 2 pessoas | `atendente` | Igual |
@@ -68,7 +68,7 @@ Funções de acesso novas ou alteradas:
 | `sou_barbeiro()` | barbeiro |
 | `cliente_eu()` | id do cliente logado no App Hype (fase 5) |
 
-A substituição da gerente (`substitui_gerente`) continua valendo para o POP. No SuperApp, a atendente que substitui a gerente **não** ganha os poderes de gerente sobre assinatura, caixa e financeiro: só registra os pedidos (P-21) `[HIPÓTESE H-54]`.
+A substituição da gerente (`substitui_gerente`) continua valendo para o POP. No SuperApp, a atendente que substitui a gerente **não** ganha os poderes de gerente sobre assinatura, caixa e financeiro: só registra os pedidos (D-28).
 
 ## 4. Matriz função × entidade × ação
 

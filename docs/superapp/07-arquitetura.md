@@ -67,7 +67,7 @@ flowchart TB
 | **Landing page** | Captação com Pixel e tag do Google; grava a origem (UTM, `gclid`) e cria o lead | Fase 0 |
 | **POP** (no app único) | Continua funcionando como hoje, dentro do mesmo app | Telas migram para o padrão novo aos poucos (ADR-007) |
 | **Postgres** | Fonte única: tabelas, regras de acesso, funções que mudam estado e gravam eventos, tarefas agendadas (`pg_cron`) | Tudo o que é regra de negócio mora aqui |
-| **Edge Functions** | Webhooks (WhatsApp, Instagram, Celcoin), atendimento com IA, `enviar_whatsapp`, chamadas à Celcoin, entrada de leads da landing page | Código com segredo e acesso externo |
+| **Edge Functions** | Webhooks (WhatsApp, Instagram, Celcoin), atendimento com IA, `enviar_whatsapp`, entrada de leads da landing page (as chamadas à Celcoin saem pelo n8n, que tem IP fixo, D-39) | Código com segredo e acesso externo |
 | **Realtime** | Atualiza agenda, caixa de entrada e POP sem recarregar | Já usado no POP |
 | **Storage** | Fotos do POP, documentos (notas, contratos), mídias das conversas | Buckets privados |
 | **n8n** | Roteador e fluxos M, C, F, S; varreduras; mídia e conversões | Não guarda dado de negócio; lê e grava pelo Supabase |
@@ -138,7 +138,7 @@ sequenceDiagram
 |---|---|---|
 | Repositório | Este; POP e SuperApp publicados juntos como um app só | [ADR-001](adr/001-superapp-sobre-o-pop.md) |
 | Tecnologia | Projeto com build (TypeScript e um framework leve), tipos gerados do banco; as telas atuais do POP rodam dentro dele e migram aos poucos | [ADR-007](adr/007-interfaces-e-publicacao.md) |
-| Hospedagem | Cloudflare Pages para o app inteiro; endereço na P-44 | [ADR-007](adr/007-interfaces-e-publicacao.md) |
+| Hospedagem | Cloudflare Pages para o app inteiro; por enquanto em pop.hypebarbearia.com (D-31) | [ADR-007](adr/007-interfaces-e-publicacao.md) |
 | Banco | Migrações numeradas em `supabase/migrations/`, continuando a sequência do POP (026 em diante) | ADR-001 |
 | Fluxos do n8n | Exportados em JSON no repositório | — |
 | Testes | Testes das funções do banco (regras e transições), testes das telas principais e os testes atuais do POP | — |
@@ -151,7 +151,7 @@ Mesmo processo do POP: branch `teste` publica no ambiente de teste com o banco "
 |---|---|---|
 | Banco | Hype POP Teste | Hype Barbearia |
 | WhatsApp | Número de teste da Meta | Número da Hype |
-| Celcoin | Ambiente de testes da Celcoin **(conferir se existe)** | Conta da Hype |
+| Celcoin | Sandbox da Celcoin (existe; ver [celcoin-api](referencias/levantamentos/celcoin-api.md)) | Conta da Hype |
 | Claude API | Mesma chave, com limite de gasto separado | — |
 | n8n | Fluxos de teste apontando para o banco de teste | Fluxos de produção |
 | Meta e Google | Eventos de teste | Contas da Hype |
@@ -194,3 +194,4 @@ Uma unidade, cerca de 1.300 atendimentos e 20 a 40 mil eventos por mês, 10 pess
 | [007](adr/007-interfaces-e-publicacao.md) | Um só app para POP e SuperApp | Aceito |
 | [008](adr/008-escrita-por-funcoes.md) | Toda escrita por funções do banco | Aceito |
 | [009](adr/009-tabela-unica-de-eventos.md) | Uma tabela de eventos para a linha do tempo e para o n8n | Aceito |
+| [010](adr/010-limites-trabalhistas-dos-parceiros.md) | Limites trabalhistas dos barbeiros parceiros no sistema | Recusado em parte (D-61 a D-63) |

@@ -915,3 +915,10 @@ body.devon .tvp{top:0}
 .dias-kpi{margin-bottom:14px}
 .dias-kpi{display:grid;gap:12px}
 .dias-nav .dias-row:not(.sub){display:grid;grid-template-columns:auto minmax(0,1fr) auto} .dias-nav .dias-c{flex:none;min-width:0}
+
+/* Hype SuperApp (js/sa*.js): controles compactos nas linhas e cabeçalhos */
+.sa .row > .inp,.sa .panel-h .inp{width:auto;flex:0 1 auto;min-width:0}
+.sa .row > input.inp:not([type=date]):not([type=month]):not([type=number]){flex:1 1 180px}
+.sa .panel-h .row{flex-wrap:wrap}
+.sa .feed-i.saida{background:var(--surface-2)}
+.sa .feed-i.on{outline:2px solid var(--accent)}

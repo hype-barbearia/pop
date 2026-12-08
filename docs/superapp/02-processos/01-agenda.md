@@ -51,12 +51,16 @@ Regras:
 | 2 | Recepção | Busca o cliente pelo telefone. Se não existe, cria com nome e telefone |
 | 3 | Recepção | Escolhe barbeiro, serviço ou serviços e horário. O sistema mostra só horários que comportam a duração dos serviços |
 | 4 | Sistema | Confere as regras (abaixo) e cria o agendamento |
-| 5 | Sistema | Envia a confirmação (fluxo C4: barbeiro, serviço, data, endereço, botões Confirmar e Remarcar). Na fase 1, sem WhatsApp API, ver P-24 |
+| 5 | Sistema | Envia a confirmação (fluxo C4: barbeiro, serviço, data, endereço, botões Confirmar e Remarcar). Na fase 1, sem WhatsApp API, a recepção envia pelo botão que abre o WhatsApp com o texto pronto (D-41) |
 
 Regras:
 - O cliente escolhe o barbeiro (5.1). Se ele não tem preferência, a recepção sugere o primeiro livre.
-- Duração do agendamento = soma da duração dos serviços do catálogo.
-- Assinante: o sistema confere os limites do plano (P-10). Serviço fora do plano é marcado como "cobrado à parte", para a recepção avisar o cliente.
+- Duração do agendamento = soma da duração dos serviços, pela duração do barbeiro escolhido quando ele tem a sua (D-47, H-86), senão pela média do catálogo.
+- Horários de 15 em 15 minutos (D-43). Serviço sem duração cadastrada não aparece na agenda `[HIPÓTESE H-97]`.
+- O SPA tem colunas próprias, por sala ou maca e por profissional ([processo 12](12-venda-do-spa.md), `[HIPÓTESE H-91]`).
+- **Regra dos 15 minutos de espera (D-43).** Se o agendamento pode fazer o cliente esperar mais de 15 minutos (`[HIPÓTESE H-88]`: menos de 15 minutos entre o fim previsto do atendimento anterior do barbeiro e o início deste), o sistema avisa e pede confirmação. Quem confirma fica registrado como ciente e responde pela espera.
+- Atendimento concluído antes do previsto (o barbeiro registra no app, D-18) libera o tempo que sobrou na agenda, para encaixe.
+- Assinante: o sistema confere os dias do plano (D-21). No Essential, de quinta a sábado o serviço do plano sai com 50% de desconto. Não há teto de visitas; o plano Cabelo inclui acabamento e penteado (D-44). Serviço fora do plano é marcado como "cobrado à parte", para a recepção avisar o cliente.
 - Assinatura suspensa: o cliente agenda como avulso (fluxo F4).
 - Um cliente não pode ter dois agendamentos sobrepostos. `[HIPÓTESE H-07]`: um cliente pode ter mais de um agendamento futuro, em dias diferentes.
 
@@ -71,17 +75,19 @@ Regras:
 
 Regras:
 - Remarcar mantém o mesmo agendamento, com o histórico do horário anterior.
-- Cancelamento com menos de 1 hora, feito pela recepção, é registrado como "cancelado fora do prazo". Se ele conta como falta no healthscore é P-25.
+- Cancelamento com menos de 1 hora, feito pela recepção, é registrado como "cancelado fora do prazo". `[HIPÓTESE H-79]`: conta como falta no healthscore.
+- Quem cancela fora do prazo fica `{bloqueio_cancelamento_tardio_dias}` dias sem poder agendar, como hoje no Cashbarber (D-59). A recepção vê o aviso e pode liberar, com motivo `[HIPÓTESE H-114]`.
+- Se a ficha do cliente tem um aviso "lembrar ao agendar", ele aparece para a recepção ao marcar `[HIPÓTESE H-111]`.
 
 ## 4. Confirmação e horário em risco
 
-Vem com o WhatsApp (fase 2): lembrete 24 horas antes (C5) e, se o cliente não confirmou, tarefa para a recepção 3 horas antes (C6). Como o cliente pode cancelar até 1 hora antes, a recepção **não libera o horário só pela falta de confirmação**: primeiro tenta contato e registra a tentativa; libera se o cliente cancelar ou se não houver resposta até `{prazo_liberacao_min}` antes do horário `[HIPÓTESE H-72]`. Antes da fase 2, a confirmação é feita pela recepção (P-24).
+Vem com o WhatsApp (fase 2): lembrete 24 horas antes (C5) e, se o cliente não confirmou, tarefa para a recepção 3 horas antes (C6). Como o cliente pode cancelar até 1 hora antes, a recepção **não libera o horário só pela falta de confirmação**: primeiro tenta contato e registra a tentativa; libera se o cliente cancelar ou se não houver resposta até `{prazo_liberacao_min}` antes do horário `[HIPÓTESE H-72]`. Antes da fase 2, a confirmação é feita pela recepção (D-41).
 
 ## 5. Falta
 
 | Passo | Quem | O que acontece |
 |---|---|---|
-| 1 | Sistema | Passados `{tolerancia_atraso_min}` minutos do horário sem check-in, o agendamento aparece como "atrasado" para a recepção (P-25) |
+| 1 | Sistema | Passados `{tolerancia_atraso_min}` minutos do horário sem check-in, o agendamento aparece como "atrasado" para a recepção (D-29) |
 | 2 | Recepção | Marca "faltou" ou "chegou" |
 | 3 | Sistema | Falta: registra, libera o restante do horário e, na fase 2, envia a mensagem para remarcar (C7) |
 
@@ -122,4 +128,4 @@ Encaixe é um agendamento normal com outro tipo, para que ocupação, faltas e c
 
 ## Parâmetros
 
-`{antecedencia_maxima_dias}` = 7 · `{prazo_alteracao_horas}` = 1 · `{tolerancia_atraso_min}` = a definir (P-25) · intervalo entre horários = a definir (P-32).
+`{antecedencia_maxima_dias}` = 7 · `{prazo_alteracao_horas}` = 1 · `{tolerancia_atraso_min}` = 15 (D-29) · `{bloqueio_cancelamento_tardio_dias}` = 2 (D-59) · intervalo entre horários = 15 (D-43) · `{folga_alerta_min}` = 15 (H-88).

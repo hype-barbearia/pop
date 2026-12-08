@@ -16,7 +16,7 @@ Opção 2:
 - **Transição do POP:** o código atual do POP é publicado junto, no mesmo endereço, sem mudar para a equipe. Os módulos novos entram no mesmo app. As telas do POP migram para o padrão novo quando houver motivo (mudança grande ou melhoria), sem data marcada.
 - **Tipos gerados do banco**, para que uma mudança no esquema quebre o build e não a tela.
 - **Hospedagem:** Cloudflare Pages, com teste e produção separados pela branch, como hoje. A publicação do POP sai do GitHub Pages.
-- **Endereço:** P-44. Mudar de endereço obriga a equipe a reinstalar o app e reativar as notificações, porque instalação e notificações ficam presas ao endereço.
+- **Endereço:** por enquanto continua pop.hypebarbearia.com (D-31). Mudar de endereço obriga a equipe a reinstalar o app e reativar as notificações, porque instalação e notificações ficam presas ao endereço.
 - **App Hype (clientes, fase 5):** faz parte do mesmo sistema e do mesmo banco, com uma entrada própria para o cliente e login por telefone (H-53).
 
 ## Consequências

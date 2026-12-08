@@ -56,7 +56,7 @@ flowchart TD
 ## Regras
 
 - **Origem é gravada uma vez** e nunca sobrescrita. Contatos posteriores por outro canal ficam na linha do tempo, mas não mudam a origem `[HIPÓTESE H-27]` (atribuição pelo primeiro toque).
-- **Qual funil:** o de assinantes quando o cliente pergunta por plano ou vem de campanha de assinatura; o de avulsos nos demais casos `[HIPÓTESE H-28]`. A IA ou a recepção pode mover entre funis.
+- **Qual funil:** o de assinantes quando o cliente pergunta por plano ou vem de campanha de assinatura; o do SPA quando o cliente vem de anúncio do SPA ou pede um procedimento do SPA ([processo 12](12-venda-do-spa.md), `[HIPÓTESE H-90]`); o de avulsos nos demais casos `[HIPÓTESE H-28]`. A IA ou a recepção pode mover entre funis.
 - **Uma oportunidade aberta por cliente** de cada vez `[HIPÓTESE H-29]`.
 - **Conversão** = assinatura, quando o cliente vincula os dados de cobrança (D-11), ou compra avulsa paga (questionário 3.6).
 - Avulso convertido é um cliente, não um caso encerrado: a oferta de plano (C8 no dia seguinte à primeira visita, C9 com 2 visitas em 60 dias) abre uma oportunidade no funil de assinantes.

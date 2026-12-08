@@ -3,7 +3,7 @@
 **Status:** Aceito em 07/12/2026 (D-10), revisado na mesma data (D-15)
 
 ## Contexto
-Os fluxos do n8n nascem de eventos do banco (agendamento criado, pagamento aprovado). É preciso decidir como o n8n fica sabendo. A primeira versão deste ADR fazia o n8n consultar o banco a cada minuto: são cerca de 43 mil execuções por mês mesmo sem nenhum evento, e os planos do n8n na nuvem costumam limitar execuções **(conferir limites do plano)**.
+Os fluxos do n8n nascem de eventos do banco (agendamento criado, pagamento aprovado). É preciso decidir como o n8n fica sabendo. A primeira versão deste ADR fazia o n8n consultar o banco a cada minuto: são cerca de 43 mil execuções por mês mesmo sem nenhum evento, e um n8n na nuvem cobraria por execução. Com o n8n em servidor próprio (D-24), o custo não pesa, mas o envio em lotes continua mais simples e econômico.
 
 ## Opções
 1. **Webhook do banco por evento:** cada evento dispara uma chamada ao n8n na hora. Se o n8n estiver fora, o evento se perde.

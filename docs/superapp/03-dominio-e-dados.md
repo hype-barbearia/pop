@@ -125,26 +125,33 @@ erDiagram
         text tipo "normal, encaixe"
         text status
         text canal "balcao, ia, app"
+        uuid recurso_id FK "sala ou maca do SPA (H-91)"
         text criado_por
     }
     servicos {
         uuid id PK
         text nome
+        text grupo
         int duracao_min
-        numeric preco
+        numeric preco "mínimo, se preco_variavel"
+        bool preco_variavel "a partir de (H-84)"
+        int fichas_pote "0 se não gera"
         bool ativo
     }
     planos {
         uuid id PK
-        text nome
+        text nome "Essential ou Infinity + cobertura"
         numeric preco
+        int[] dias_semana "Essential: seg a qua"
+        numeric desconto_fora_dos_dias_pct "Essential: 50"
+        numeric desconto_extras_pct "10"
         text celcoin_plano_id
         bool ativo
     }
     plano_limites {
         uuid plano_id FK
         uuid servico_id FK
-        int quantidade_por_ciclo "formato depende da P-10"
+        int teto_por_ciclo "vazio: hoje não há teto (D-44)"
     }
     produtos {
         uuid id PK
@@ -247,7 +254,10 @@ erDiagram
     }
     regras_pote {
         int versao PK
-        jsonb definicao "estrutura depende da tabela do dono"
+        numeric percentual_pote "35"
+        jsonb comissao_diferenciada "pontos por barbeiro"
+        jsonb avulsos_produtos "35% serviços, 15% produtos (D-49); bônus depois"
+        text periodo "pote mensal, avulsos quinzenais (D-38)"
         date vigente_desde
     }
     comissoes {
@@ -403,7 +413,7 @@ O dono configura tudo pelo painel (blueprint). Para o sistema continuar simples,
 | **Liga e desliga** | `fluxos` (código, ligado) | Cada fluxo M, C, F, S do n8n | Dono |
 
 Regras:
-- **Configura-se valor, não lógica.** Ninguém escreve fórmula no painel. O pote é a exceção possível: se as variáveis do dono não couberem em parâmetros, `regras_pote` guarda uma definição versionada, montada com Luis (a estrutura depende da tabela do dono).
+- **Configura-se valor, não lógica.** Ninguém escreve fórmula no painel. O pote cabe em parâmetros (D-22): percentual, fichas por serviço, comissão diferenciada por barbeiro e período, numa regra versionada em `regras_pote`.
 - **Toda alteração é registrada** em `alteracoes_config` (o quê, antes, depois, quem, quando).
 - **Campos editáveis da ficha** (6.6, 6.7): o dono cria o campo em `campos_cliente` (nome, tipo, se aparece no brief), e o valor fica em `clientes.preferencias`.
 - **Preço novo vale para o futuro.** Itens de comanda, assinaturas e comissões já gravados mantêm o valor da época.

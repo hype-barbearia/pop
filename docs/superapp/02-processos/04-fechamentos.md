@@ -1,6 +1,6 @@
 # 04 · Fechamento de caixa, conciliação e comissões
 
-Fase 1, inteiro: pote, metas e ranking entram junto com a virada (D-16), porque o Cashbarber sai, os barbeiros continuam recebendo e emitindo nota, e o time precisa ver comissão e metas o quanto antes (D-05, D-08, P-31).
+Fase 1, inteiro: pote, metas e ranking entram junto com a virada (D-16), porque o Cashbarber sai, os barbeiros continuam recebendo e emitindo nota, e o time precisa ver comissão e metas o quanto antes (D-05, D-08, D-22).
 
 ## 1. Fechamento do caixa do dia
 
@@ -43,7 +43,7 @@ Dois lados, rodando todo dia às 6h (F10):
 | Fonte | O que compara |
 |---|---|
 | Celcoin × sistema | Cada cobrança aprovada, falha ou estorno na Celcoin tem o mesmo registro no sistema, e vice-versa |
-| Maquininha e Pix × caixa | Total de cartão e Pix do caixa fechado × extrato da maquininha e do banco (P-26) |
+| Maquininha e Pix × caixa | Total de cartão e Pix do caixa fechado × extrato da maquininha Rede e do banco (D-30, H-80) |
 
 | Passo | Quem | O que acontece |
 |---|---|---|
@@ -62,13 +62,16 @@ Dois lados, rodando todo dia às 6h (F10):
 
 Contas a receber nascem sozinhas: mensalidades previstas na Celcoin e pendências do caixa. As categorias formam o plano de contas que vai para o DRE e para o contador (fase 4). `[HIPÓTESE H-24]`: quem lança despesa é a gerente e o dono; a atendente não.
 
-## 4. Fechamento quinzenal de comissões (pote)
+## 4. Fechamento das comissões (pote, avulsos e produtos)
 
 ```mermaid
 flowchart TD
-    Q[Dia 15 ou último dia do mês] --> R[Sistema reúne a quinzena:<br/>atendimentos por barbeiro, receita de avulsos,<br/>mensalidades, produtos, Head Spa]
-    R --> P[Aplica as regras do pote]
-    P --> G[Prévia para a gerente]
+    Q1[Dia 15] --> A1[Comissão dos avulsos<br/>da 1ª quinzena]
+    Q2[Último dia do mês] --> A2[Comissão dos avulsos<br/>da 2ª quinzena]
+    Q2 --> P[Pote do mês:<br/>faturamento das assinaturas × 35%<br/>÷ fichas do mês]
+    A1 --> G[Prévia para a gerente]
+    A2 --> G
+    P --> G
     G --> C{Confere?}
     C -- ajuste --> AJ[Ajuste manual com motivo] --> G
     C -- ok --> D[Dono aprova]
@@ -79,20 +82,27 @@ flowchart TD
 
 | Passo | Quem | O que acontece |
 |---|---|---|
-| 1 | Sistema | Fecha a quinzena: dia 1 a 15 no dia 15; dia 16 ao fim no último dia (já é o calendário das notas no POP) |
+| 1 | Sistema | Fecha o período (D-38). No dia 15: só a comissão dos avulsos da 1ª quinzena. No último dia do mês: o pote do mês mais os avulsos da 2ª quinzena. A nota do parceiro continua quinzenal |
 | 2 | Sistema | Calcula o pote com as regras configuradas |
 | 3 | Gerente | Confere a prévia; pode lançar ajuste com motivo |
 | 4 | Dono | Aprova |
 | 5 | Sistema | Publica para cada barbeiro o valor e o detalhe; grava o valor da nota em `nf_valores` (D-08) |
-| 6 | Barbeiro | Recebe o aviso, emite a NFS-e e envia número e arquivo (processo que já existe) |
+| 6 | Barbeiro | Recebe o aviso, emite a NFS-e e envia número e arquivo (processo que já existe). O sócio não emite: o valor dele sai como pró-labore (D-62, `[HIPÓTESE H-116]`) |
 | 7 | Gerente | Confere a nota e aceita ou recusa com motivo (já existe) |
 | 8 | Dono ou gerente | Paga e registra o pagamento em contas a pagar |
 
 Regras:
-- **O pote não está definido.** O dono vai mandar a tabela com as variáveis (pendência do blueprint). Até lá o desenho só garante que o sistema guarda, para cada item, o que o pote costuma precisar: barbeiro, serviço, valor cobrado ou coberto pelo plano, produto, data, se é assinante.
-- Como a receita das assinaturas é dividida entre os barbeiros que atenderam o assinante é a parte central do pote (5.14).
+- **O pote segue a regra de hoje** (D-22, [como o Cashbarber calcula](../referencias/levantamentos/pote-cashbarber-2026-11.md)):
+  - pote = tudo o que foi efetivamente faturado no mês com assinaturas × percentual do pote (35%) (D-45). A base é a de hoje no Cashbarber, "bruto − estornos" `[HIPÓTESE H-100]`: saem cashback, chargeback, estorno e tarifa de chargeback; taxas e antecipação não saem. Ajuste de receita com motivo `[HIPÓTESE H-85]`;
+  - só os atendimentos enquadrados no plano, feitos para assinantes, geram fichas (acabamento 15, barba 30, cabelo 40, cabelo e barba 60);
+  - cada barbeiro recebe a parte do pote igual à parte das fichas que fez;
+  - a comissão diferenciada de um barbeiro (hoje, +5 pontos no pote e 45% nos avulsos, `[HIPÓTESE H-101]`) é paga pela barbearia, fora do pote;
+  - durante o mês o barbeiro vê o pote em fichas; o valor em reais só sai no fechamento `[HIPÓTESE H-99]`.
+- Percentual, fichas por serviço, comissão diferenciada e período são **parâmetros versionados**; o fechamento guarda a versão usada.
+- **Avulsos e produtos** (D-49): 35% para o barbeiro nos serviços avulsos que ele faz (`[HIPÓTESE H-96]`: corte, barba e tratamentos) e 15% nos produtos. Na virada fica a regra de hoje. O bônus por meta entra depois como pontos percentuais extras no mês, como a comissão diferenciada, quando a revisão trabalhista liberar (P-43). No SPA (D-55): o Head Spa paga 25% para quem faz (atendente CLT ou massagista PJ) e as massagens pagam 35% à massagista.
+- O cálculo da fase 1 tem de bater, centavo a centavo, com o relatório de novembro do Cashbarber, refeito no ambiente de teste.
 - O barbeiro vê valor acumulado, ranking, metas e possibilidades (5.15), todos na fase 1 (D-16). "Possibilidades" é uma simulação: quanto ele recebe se fizer mais atendimentos, vendas ou Head Spa até o fim da quinzena `[HIPÓTESE H-71]`.
-- Metas são definidas pelo dono por barbeiro e por período, num cadastro próprio (P-45).
+- Metas são personalizadas todo mês por barbeiro, a partir de um norte básico (D-35, H-77).
 - Quinzena publicada não muda. Correção entra como ajuste na quinzena seguinte `[HIPÓTESE H-25]`.
 - Contestação do barbeiro: P-30.
 

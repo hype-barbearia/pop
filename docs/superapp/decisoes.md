@@ -1,6 +1,6 @@
 # Registro de decisões
 
-Cada decisão de Luis ou do dono, com data. As decisões já tomadas nos documentos de referência estão no [blueprint](referencias/blueprint-e-roadmap.md) (seção "Decisões de base") e não são repetidas aqui.
+Cada decisão de Luis ou do dono, com data. As decisões já tomadas nos documentos de referência estão no [blueprint](referencias/origem/blueprint-e-roadmap.md) (seção "Decisões de base") e não são repetidas aqui.
 
 | # | Data | Decisão | Quem | Origem |
 |---|---|---|---|---|
@@ -24,3 +24,49 @@ Cada decisão de Luis ou do dono, com data. As decisões já tomadas nos documen
 | D-18 | 07/12/2026 | Ao terminar o atendimento, o barbeiro conversa com a atendente no balcão **e** registra no app o que fez e o que o cliente quer levar. A comanda chega pronta; a atendente confere, cobra e fecha. Cobrar e fechar continua só com a atendente | Luis | Revisão (ponto 12) |
 | D-19 | 07/12/2026 | Victor é o CEO e responde pela gestão inteira (função dono). Robson é sócio na participação nos lucros, mas trabalha como barbeiro: a função dele é barbeiro, e "sócio" é uma marca sobre a função que dá leitura de tudo, sem alterar (mantém D-03 e D-13). Ficam cinco funções (dono, consultor, gerente, atendente, barbeiro) mais a marca de sócio; revisa a contagem de seis funções da D-03 e da D-12 | Luis | Revisão (ponto 17) |
 | D-20 | 07/12/2026 | Além dos backups do Supabase, uma cópia mensal dos dados é exportada automaticamente e fica guardada pela Hype (confirma a H-67) | Luis | Revisão (ponto 17) |
+| D-21 | 08/12/2026 | O catálogo atual é o das duas artes de preços (ver [catálogo](referencias/levantamentos/catalogo-2026-12.md)). Seis planos: Essential (segunda a quarta) e Infinity (todos os dias), cada um em Cabelo, Barba e Cabelo e Barba. O limite do plano é de dias da semana; o Essential tem 50% no serviço do plano de quinta a sábado; assinantes têm 10% em extras e produtos | Dono | Catálogo enviado; P-10 em parte |
+| D-22 | 08/12/2026 | A comissão de hoje, que o SuperApp substitui, tem três partes: pote das assinaturas, avulsos e produtos. O pote segue a regra do Cashbarber (ver [pote](referencias/levantamentos/pote-cashbarber-2026-11.md)): percentual da receita das assinaturas (35%), dividido pelas fichas de cada serviço feito para assinante, mais comissão diferenciada por barbeiro paga pela barbearia | Dono | P-31 e relatório do pote |
+| D-23 | 08/12/2026 | Não há pacotes, créditos, vales nem saldos de clientes a migrar do Cashbarber | Dono | P-35 |
+| D-24 | 08/12/2026 | O n8n roda em servidor próprio, em nome da Hype | Luis | P-38 |
+| D-25 | 08/12/2026 | Quem cancela usa o plano até o fim do mês já pago | Dono | P-28 |
+| D-26 | 08/12/2026 | Troca de plano vale a partir da próxima cobrança (confirma a H-19) | Dono | P-29 |
+| D-27 | 08/12/2026 | Assinatura suspensa vira cancelada 30 dias depois da suspensão sem pagamento | Dono | P-34 |
+| D-28 | 08/12/2026 | Na ausência da gerente, a atendente só registra pedidos de troca, cancelamento e casos de risco; quem resolve é a gerente (confirma a H-54) | Dono | P-21 |
+| D-29 | 08/12/2026 | Tolerância de atraso: 15 minutos, depois o agendamento pode ser marcado como falta | Dono | P-25 |
+| D-30 | 08/12/2026 | O caixa recebe por maquininha Rede, Pix na conta da Hype e dinheiro | Dono | P-26 |
+| D-31 | 08/12/2026 | Por enquanto o app continua em pop.hypebarbearia.com; a mudança de endereço (história 0.3.3) fica adiada | Luis | P-44 |
+| D-32 | 08/12/2026 | Robson, como barbeiro, recebe comissão pelo pote, entra no ranking e emite nota como os demais; como sócio, vê a comissão dos colegas e as conversas (confirma a H-73) | Dono | P-46 |
+| D-33 | 08/12/2026 | O sistema pode registrar dados de saúde do cliente que importam para o atendimento (alergia, psoríase, doenças e condições parecidas), com cuidado: é dado sensível pela LGPD | Dono | P-41 |
+| D-34 | 08/12/2026 | A Hype atende menores de idade | Dono | P-42 |
+| D-35 | 08/12/2026 | Metas dos barbeiros são personalizadas todo mês, a partir de um norte básico | Dono | P-45 |
+| D-36 | 08/12/2026 | O contador recebe por mês: notas de venda e registros de faturamento, notas dos salões parceiros e as demais informações necessárias para o fiscal e o contábil | Dono | P-39 |
+| D-37 | 08/12/2026 | Suporte e manutenção depois da implantação: Luis, fixo na barbearia | Luis | P-17 |
+| D-38 | 08/12/2026 | A comissão é paga em duas vezes por mês. O 1º pagamento (dia 1 a 15) é só da comissão dos avulsos da quinzena. O 2º (dia 16 ao fim) é o pote do mês mais os avulsos da quinzena. O pote fecha no último dia do mês; a nota do parceiro continua quinzenal | Dono | P-47 |
+| D-39 | 08/12/2026 | As chamadas do SuperApp à API da Celcoin saem pelo servidor próprio do n8n, que tem IP fixo. Os avisos da Celcoin continuam chegando na Edge Function (revisa o ADR-002) | Luis | P-50 |
+| D-40 | 08/12/2026 | Na assinatura por link, a conversão conta no 1º aviso de tentativa de cobrança que a Celcoin manda, porque ela não avisa separadamente que o cartão foi vinculado (aplica a D-11) | Luis | Leitura da API |
+| D-41 | 08/12/2026 | Na fase 1, os avisos ao cliente (confirmação de horário, cobrança recusada) saem pela recepção, com um botão que abre o WhatsApp com o texto pronto | Dono | P-24 |
+| D-42 | 08/12/2026 | Aprovados os 5 números do painel do dono e o texto de consentimento propostos no questionário (7.7 e 4.10) | Dono | P-18 |
+| D-43 | 08/12/2026 | Agenda de 15 em 15 minutos. Agendamento que pode fazer o cliente esperar mais de 15 minutos gera alerta e pede confirmação; quem confirma fica registrado como ciente e responde pela espera. Atendimento terminado antes do previsto libera o tempo que sobrou para encaixes | Dono | P-32 |
+| D-44 | 08/12/2026 | O plano Cabelo inclui acabamento e penteado. Não há teto de visitas. O sistema precisa de um ponto ótimo de uso do plano, no healthscore, que mostre se o assinante dá prejuízo ou vantagem à barbearia | Dono | P-10 |
+| D-45 | 08/12/2026 | Regra do pote, nas palavras do dono: 35% de tudo o que é efetivamente faturado no mês com assinaturas forma o pote. Geram fichas só os atendimentos enquadrados no plano, feitos para assinantes (corte 40, barba 30, cabelo e barba 60, acabamento 15). No último dia do mês, cada barbeiro recebe a parte do pote igual à parte das fichas do mês que fez (confirma a H-78) | Dono | Pote |
+| D-46 | 08/12/2026 | A regra de comissão dos avulsos e produtos ainda não está definida e pode mudar (hoje há 35% e 15%). Metas, bônus e ranking devem influenciar a comissão | Dono | P-49 |
+| D-47 | 08/12/2026 | A duração depende de quem faz. O catálogo tem a duração média (cabelo 40 min, barba 30, cabelo e barba 60, acabamento 15) e cada barbeiro pode ter a sua | Dono | P-51 |
+| D-48 | 08/12/2026 | A Hype tem uma unidade só (já teve outra). O sistema não modela unidades | Dono | P-48 |
+| D-49 | 08/12/2026 | Comissão dos avulsos hoje: 35% para o barbeiro nos cortes e 15% nos produtos. Na virada, mantém-se a regra de hoje; o bônus por meta entra como pontos percentuais extras no mês, como a comissão diferenciada, depois da revisão trabalhista (P-43) | Dono | P-49 |
+| D-50 | 08/12/2026 | Os procedimentos do SPA (Head Spa, Quick Massage, massagem relaxante e liberação miofascial) têm fluxo de venda próprio ([processo 12](02-processos/12-venda-do-spa.md)) | Dono | Pedido do dono |
+| D-51 | 08/12/2026 | Os procedimentos do SPA são feitos pelas atendentes (CLT) | Dono | P-53 |
+| D-52 | 08/12/2026 | Até 3 procedimentos do SPA podem acontecer ao mesmo tempo | Dono | P-54 |
+| D-53 | 08/12/2026 | O SPA não tem pacote nem condição especial além dos 10% do assinante | Dono | P-55 |
+| D-54 | 08/12/2026 | Quem faz o SPA (revisa a D-51). Uma massagista PJ, com fixo e 35% de comissão, faz Head Spa e massagens e tem prioridade em tudo do SPA; a lavagem de cabelo que ela faz está dentro do fixo. As 2 atendentes CLT organizam a barbearia, atendem os clientes e fazem Head Spa e lavagem de cabelo, com comissão a mais de 7% no Head Spa; uma delas tem adicional de limpeza | Dono | P-56 |
+| D-55 | 08/12/2026 | Comissão do SPA (corrige a parte de comissão da D-54): **Head Spa paga 25%** para quem faz, seja atendente ou massagista; não são 7%. Massagens pagam 35% (massagista) | Dono | P-57 |
+| D-56 | 08/12/2026 | Agenda e lavagem do SPA: a agenda oferece primeiro a massagista; atendente só entra quando a massagista está ocupada ou ausente; massagens só com a massagista; Head Spa com qualquer uma das três. A lavagem de cabelo não é cobrada nem gera comissão | Dono | H-103, H-104 |
+| D-57 | 08/12/2026 | Custo de hoje no CashPag, conferido no extrato das 107 cobranças de novembro de 2026: 3,99% de taxa + 2,49% de antecipação + **R$ 2,69 fixos** por cobrança (R$ 1.602,00 sobre R$ 20.279,50, ou 7,9%). A tabela de faixas que mostra R$ 1,99 não é a aplicada | Luis | P-59 |
+| D-58 | 08/12/2026 | Reajuste de preço de quem já é assinante só é feito pela gerente, assinante por assinante. O sistema não reajusta assinaturas ativas em lote; preço novo de plano vale para quem assina depois | Dono | P-61 |
+| D-59 | 08/12/2026 | Penalidade por cancelamento tardio continua como no Cashbarber: quem cancela com menos de 1 hora de antecedência fica **2 dias sem poder agendar**. Parâmetro `{bloqueio_cancelamento_tardio_dias}` = 2 (0 desliga) | Dono | P-60 |
+| D-60 | 08/12/2026 | Barboterapia para assinante tem só os 10% de desconto dos serviços extras, nos seis planos. O desconto de 62% configurado hoje no Cashbarber nos planos com barba não vai para o SuperApp | Dono | H-105 |
+| D-61 | 08/12/2026 | Metas e ranking dos barbeiros continuam como no desenho (D-16, D-35, D-46), mesmo com a orientação trabalhista de 08/12/2026. A apresentação fica menos óbvia (D-64). Recusa essa parte do ADR-010 | Dono | P-62, P-65 |
+| D-62 | 08/12/2026 | Robson é sócio da ME e recebe como pró-labore. O valor é calculado como a comissão dos colegas (pote e avulsos), mas ele não é parceiro: não emite NFS-e nem tem MEI `[HIPÓTESE H-116]`. Revisa a D-32 na parte "emite nota como os demais" | Dono | P-63 |
+| D-63 | 08/12/2026 | A grade montada pela gerente, os checklists, as rondas, as ocorrências e as mudanças de percentual estão acordados com os barbeiros. O desenho e o Hype POP continuam como estão. Recusa essa parte do ADR-010 | Dono | P-62 |
+| D-64 | 08/12/2026 | "Menos óbvio" (D-61) quer dizer: palavras de parceria nas telas do barbeiro ("cota-parte", "disponibilidade", "dia sem atendimento", "sua evolução"); metas e ranking numa aba própria, fora da tela inicial do app; sem destaque para quem está nas últimas posições (confirma a H-115) | Dono | H-115 |
+| D-65 | 08/12/2026 | O programador pode começar o código do app do zero (framework e estrutura livres) e reescrever as telas do POP aos poucos. Banco, repositório, endereço e o POP no ar continuam fixos: mantém D-01, D-02, D-14, D-31, ADR-001 e ADR-007 ([guia do programador](guia-do-programador.md), seção 5.1) | Luis | Guia do programador |
+| D-66 | 08/12/2026 | Começar o SuperApp dentro do próprio app do POP (JavaScript sem build, GitHub Pages), não como projeto novo em TypeScript. As telas novas ficam em `js/sa*.js`, ligadas pelo recurso `superapp`; o banco segue o desenho (migrações 026 a 034). Desvia do ADR-007 na parte da tecnologia das telas; a D-65 continua valendo: o programador pode reescrever as telas depois | Luis | ADR-011, ADR-007, D-65 |

@@ -43,6 +43,8 @@ flowchart TD
 
 Os prazos são parâmetros (`{risco_assinante_dias}` = 15, `{risco_avulso_dias}` = 30, `{inativo_avulso_dias}` = 60). Se a situação vem desses prazos ou do healthscore é P-07; a recomendação é usar os prazos para a situação e o healthscore para ordenar a fila da gerente.
 
+**Ponto ótimo do plano (D-44).** Como não há teto de visitas, o healthscore do assinante inclui o uso do plano: `[HIPÓTESE H-87]` o valor de tabela dos serviços usados no mês comparado com a mensalidade paga. Acima de `{uso_plano_limite_pct}` o assinante dá prejuízo; abaixo, vantagem. O painel mostra quantos assinantes estão de cada lado, por plano, para o dono calibrar preços e planos.
+
 ## 2. Fila da gerente
 
 | Passo | Quem | O que acontece |
@@ -55,10 +57,12 @@ Os prazos são parâmetros (`{risco_assinante_dias}` = 15, `{risco_avulso_dias}`
 
 Regras:
 - `[HIPÓTESE H-36]`: prazo de contato de 48 horas úteis (o plano de CRM sugeria 48 horas).
-- Se a gerente está ausente, o caso espera por ela (P-21); o painel do dono mostra casos vencidos.
+- Se a gerente está ausente, o caso espera por ela (D-28); o painel do dono mostra casos vencidos.
 - Ofertas de retenção e reativação são as configuradas pelo dono (7.4), por motivo.
 
 ## 3. Nota pós-atendimento (NPS)
+
+As avaliações do Cashbarber não servem de ponto de partida: as 95 de 2026 são todas nota 5, sem comentário `[HIPÓTESE H-109]`. A lista de "recompra vencida" usa o prazo de recompra de cada serviço `[HIPÓTESE H-110]`.
 
 | Passo | Quem | O que acontece |
 |---|---|---|

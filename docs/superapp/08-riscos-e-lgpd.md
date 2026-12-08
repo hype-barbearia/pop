@@ -41,7 +41,7 @@ quadrantChart
 
 | # | Risco | P | I | Mitigação | Quem |
 |---|---|---|---|---|---|
-| R01 | A API da Celcoin não faz o que o desenho supõe (assinatura recorrente, webhooks, link, Pix, assumir as assinaturas atuais) | Média | Alto | Responder P-20 e P-27 antes de iniciar a fase 1; adaptar a régua ao que existir | Luis |
+| R01 | A API da Celcoin não faz o que o desenho supõe (assinatura recorrente, webhooks, link, Pix, assumir as assinaturas atuais) | Média | Alto | Documentação pública lida ([celcoin-api](referencias/levantamentos/celcoin-api.md)); responder P-20 e P-27 (sandbox) antes de iniciar a fase 1; chamadas pela saída de IP fixo (D-39); adaptar a régua ao que existir | Luis |
 | R03 | Uma migração do SuperApp quebra o POP em uso | Baixa | Alto | Banco de teste primeiro (já é o processo), testes do POP a cada publicação, migrações pequenas e reversíveis | Luis |
 | R05 | Número do WhatsApp perde qualidade ou é bloqueado (bloqueios de clientes, modelos de marketing em excesso) | Média | Alto | Limite semanal de marketing, consentimento, separação utilidade e marketing, qualidade do número no painel | Luis, dono |
 | R06 | n8n fora do ar silencia lembretes e cobrança | Média | Médio | Tabela de saída (ADR-003): nada se perde; painel mostra eventos não consumidos | Luis |
@@ -55,7 +55,7 @@ quadrantChart
 | R02 | Virada do Cashbarber dá errado (agenda incompleta, assinantes sem cobrança, cobrança em dobro) | Média | Alto | Ensaio completo, critérios de virada, virada em dia 1 ou 16, Cashbarber só leitura por 30 dias (ADR-006) | Luis, gerente |
 | R04 | IA responde errado, promete o que não pode ou irrita o cliente | Alta no início | Médio | Lista fechada de ações (ADR-005), interruptor geral, testes antes de ligar, amostra semanal revisada no primeiro mês | Luis |
 | R07 | Regras do pote não chegam ou são complexas demais para configurar, atrasando a comissão que o time espera (D-16) | Alta | Alto | Tabela do pote e metas pedidas na fase 0 (0.1.4), com quinzenas reais calculadas à mão para conferir; se não couber em parâmetros, definição versionada montada com Luis | Dono, Luis |
-| R08 | Tudo depende de Luis (desenho, código, testes, suporte) | Alta | Alto | Documentação em `docs/superapp/`, CLAUDE.md, testes automáticos, decisão de suporte (P-17) antes da fase 1 | Dono, Luis |
+| R08 | Tudo depende de Luis (desenho, código, testes, suporte) | Alta | Alto | Documentação em `docs/superapp/`, CLAUDE.md, testes automáticos, Luis fixo na barbearia como suporte (D-37) | Dono, Luis |
 | R09 | Equipe não adota ou volta a controles paralelos (caderno, WhatsApp pessoal) | Média | Médio | Treino no ambiente de teste, telas do balcão rápidas, POP com checklist do caixa, números antigos desligados (4.2) | Gerente |
 | R13 | Importação ruim (telefones errados, duplicados, sem data da última visita) | Média | Médio | Relatório de importação, conferência de amostra pelo dono, automações de risco desligadas nos primeiros 30 dias se faltar a última visita | Luis, dono |
 | R14 | Escopo da fase 1 cresce demais (operação inteira de uma vez) | Alta | Médio | Backlog da fase 1 limitado ao que o Cashbarber faz hoje; o resto vai para as fases seguintes | Luis |
@@ -65,17 +65,17 @@ quadrantChart
 | # | Risco | P | I | Mitigação | Quem |
 |---|---|---|---|---|---|
 | R11 | Custos de WhatsApp e Claude crescem sem controle (sem teto definido) | Média | Baixo | Custo estimado por envio e por conversa no painel; alerta de gasto mensal | Luis |
-| R15 | Migração dos assinantes derruba a base (se houver reassinatura) | Média | Alto | Depende da P-20; se precisar, campanha com prazo, incentivo e acompanhamento diário | Dono, gerente |
+| R15 | Migração dos assinantes derruba a base (se houver reassinatura) | Alta | Alto | As assinaturas estão no CashPag, do Cashbarber (levantamento de 08/12/2026); depende da P-20; se precisar, campanha com prazo, incentivo e acompanhamento diário | Dono, gerente |
 
 ### Legais
 
 | # | Risco | P | I | Mitigação | Quem |
 |---|---|---|---|---|---|
-| L01 | **Salão-Parceiro e vínculo de emprego.** Metas, ranking, checklists e controle de agenda dos barbeiros parceiros podem ser lidos como subordinação, o que descaracteriza a parceria **(conferir com advogado)** | Média | Alto | Revisar com advogado trabalhista antes da fase 1 (metas e ranking entram nela, D-16): o que é procedimento de qualidade do salão e o que é controle de jornada; linguagem de "parceiro" e não de "funcionário" nas telas do barbeiro | Dono |
+| L01 | **Salão-Parceiro e vínculo de emprego.** Metas, ranking, checklists e controle de agenda dos barbeiros parceiros podem ser lidos como subordinação, o que descaracteriza a parceria. A [orientação trabalhista de 08/12/2026](referencias/levantamentos/parecer-trabalhista-2026-12.md) classifica como risco alto a grade montada pela gerente, metas por parceiro, ranking, POPs e rondas para parceiros, e mudança de percentual sem aditivo. **Risco que já existe:** o Hype POP em produção aplica aos barbeiros checklists (POP-01, 05, 06 e 09), a ronda dos 10 inegociáveis e ocorrências ([docs/CONCEITO.md](../CONCEITO.md)) | Alta | Alto | **Risco aceito pelo dono** (D-61, D-63): está tudo acordado com os barbeiros. O que reduz o risco: contrato e aditivos com fórmula do pote, ficha e percentuais; registrar no app o "ok" do barbeiro à grade e às mudanças (P-62, [ADR-010](adr/010-limites-trabalhistas-dos-parceiros.md)); revisão do advogado trabalhista de Recife antes de metas e ranking irem ao ar (P-43) | Dono |
 | L02 | **A Hype não emite nota fiscal hoje** (2.7) | Alta | Alto | Decisão à parte (P-16) com o contador; o SuperApp guarda os dados para emissão quando for decidido | Dono |
 | L03 | Mensagens de marketing sem consentimento | Baixa | Médio | Regra 2 do envio; consentimento registrado com versão do texto | Sistema |
 | L04 | Incidente de dados sem plano de resposta | Baixa | Alto | Plano de incidente (seção 2.8) | Dono, Luis |
-| L05 | Dados de saúde registrados sem querer (ex.: alergia, couro cabeludo no Head Spa) | Média | Médio | Ver P-41; campos livres com aviso; a IA não registra assunto sensível | Dono |
+| L05 | Dados de saúde registrados sem querer (ex.: alergia, couro cabeludo no Head Spa) | Média | Médio | Permitido com cuidado (D-33): campo próprio e consentimento específico (H-81); campos livres com aviso; a IA não registra assunto sensível | Dono |
 
 ## 2. LGPD
 
@@ -112,7 +112,9 @@ Pela regra do questionário (8.12), dados sensíveis ou muito pessoais não entr
 
 **O que "não registrar" significa para as conversas:** a mensagem que o cliente manda fica guardada como chegou, na tabela de mensagens, porque é o histórico do atendimento. A regra vale para o que o sistema produz a partir dela: ficha, preferências, resumo da IA, brief e linha do tempo nunca recebem dado sensível. O texto bruto é apagado no prazo de retenção das conversas (H-69), e quem lê conversas (atendimento, gerente, dono, sócio e consultor) tem a leitura registrada.
 
-Exceção possível: alergia ou sensibilidade a produto, que é dado de saúde mas pode ser necessária para a segurança do cliente no Head Spa (P-41).
+Exceção decidida (D-33): alergia, psoríase, doenças e condições parecidas podem ser registradas, porque importam para a segurança do cliente no corte, nos tratamentos e no Head Spa. É dado sensível, então segue a `[HIPÓTESE H-81]`: campo próprio, consentimento específico com a versão do texto, o barbeiro vê o conteúdo só no atendimento dele, do dia, cada leitura fica registrada e a IA não registra nem lê. **(conferir com advogado)**
+
+Menores de idade são atendidos (D-34). `[HIPÓTESE H-82]`: o cadastro do menor tem o nome e o telefone do responsável, que dá o consentimento, e o menor não recebe mensagem de marketing. Dado de saúde de menor só com o consentimento do responsável. **(conferir com advogado)**
 
 ### 2.4 Retenção
 
@@ -135,7 +137,7 @@ As limpezas rodam como tarefas agendadas no banco, como o POP já faz com as fot
 - Guarda data, canal e versão do texto aceito.
 - Toda mensagem de marketing traz como sair; "SAIR" retira o consentimento na hora (S12).
 - Mensagens de utilidade (confirmação, lembrete, cobrança, nota) não dependem dele.
-- O texto final do consentimento depende da P-18.
+- O texto do consentimento é o da proposta do questionário (4.10), aprovado (D-42).
 
 ### 2.6 Direitos do titular
 

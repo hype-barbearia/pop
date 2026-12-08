@@ -13,3 +13,5 @@ Cada ADR registra uma decisão técnica importante: contexto, opções, decisão
 | [007](007-interfaces-e-publicacao.md) | Um só app para POP e SuperApp | Aceito |
 | [008](008-escrita-por-funcoes.md) | Toda escrita por funções do banco | Aceito |
 | [009](009-tabela-unica-de-eventos.md) | Uma tabela de eventos para a linha do tempo e para o n8n | Aceito |
+| [010](010-limites-trabalhistas-dos-parceiros.md) | Limites trabalhistas dos barbeiros parceiros no sistema | Recusado em parte (D-61 a D-63); o resto proposto (P-62) |
+| [011](011-telas-do-superapp-dentro-do-pop.md) | Telas do SuperApp dentro do app do POP | Aceito (D-66) |

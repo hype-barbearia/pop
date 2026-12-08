@@ -102,7 +102,7 @@ Regras: o cliente do Instagram é identificado pelo id do perfil até informar o
 
 ## 5. Celcoin (cobrança)
 
-Fase 1. Gateway mantido (D-06). **Toda esta seção depende da P-20 e da P-27.**
+Fase 1. Gateway mantido (D-06). Documentação pública lida em 08/12/2026 ([celcoin-api](referencias/levantamentos/celcoin-api.md)). Faltam a P-20 e o que só o sandbox confirma (P-27). As chamadas à Celcoin saem pelo servidor do n8n, que tem IP fixo (D-39).
 
 | Direção | O quê | Como |
 |---|---|---|
@@ -116,7 +116,7 @@ Fase 1. Gateway mantido (D-06). **Toda esta seção depende da P-20 e da P-27.**
 | Autenticidade | Conforme a Celcoin oferecer (assinatura, token, lista de IPs) **(conferir)** |
 | Repetição | Id da transação único em `cobrancas.celcoin_id` e `webhooks_recebidos` |
 | Webhook perdido | A conciliação diária encontra a diferença; o sistema também consulta a cobrança na Celcoin quando o vencimento passa sem notícia |
-| Novas tentativas de cobrança | Da Celcoin ou do SuperApp (P-27); a régua conta tentativas pelo que vier |
+| Novas tentativas de cobrança | O SuperApp pede pela API (retentar cobrança no cartão); confirmar se a Celcoin também tenta sozinha (P-27) |
 | Dados de cartão | **Nunca passam pelo SuperApp.** O cartão é digitado na página ou no componente da Celcoin; o sistema guarda só o identificador |
 | Migração | P-20: se as assinaturas atuais estão na conta da Hype, o SuperApp passa a ouvir os mesmos ids; senão, reassinatura (processo 05) |
 
@@ -174,7 +174,7 @@ Só o link de avaliação, guardado em parâmetros e usado no fluxo S2. Sem inte
 
 | Direção | O quê | Como |
 |---|---|---|
-| Saída | Lançamentos do mês, receitas por tipo, despesas por categoria, comissões e notas dos parceiros | Exportação em planilha (CSV ou XLSX), no formato que o contador pedir (P-39) |
+| Saída | Lançamentos do mês, receitas por tipo, despesas por categoria, comissões e notas dos parceiros | Exportação em planilha (CSV ou XLSX), com notas de venda, faturamento e notas dos parceiros (D-36), em planilha mais os arquivos das notas (H-83) |
 
 ## 11. Cashbarber
 
@@ -184,7 +184,7 @@ Só a importação única da fase 0 e da virada (processo 05). Formato depende d
 
 | Tema | Como |
 |---|---|
-| Onde roda | n8n na nuvem ou instalado num servidor, em nome da Hype (P-38). Com o envio em lotes, o número de execuções acompanha o movimento **(conferir limites do plano)** |
+| Onde roda | Servidor próprio, em nome da Hype (D-24). Tem IP fixo, então é também a saída das chamadas à Celcoin (D-39) |
 | Como recebe eventos | O banco envia lotes de eventos novos a cada minuto, só quando há eventos (ADR-003) |
 | Credencial | Própria, só com as funções que o n8n precisa (etapa 6) |
 | Falha do n8n | Lembretes e cobrança não podem depender só dele: o banco marca o que deveria ter saído, e o painel mostra fluxos atrasados `[HIPÓTESE H-65]` |

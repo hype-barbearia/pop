@@ -15,6 +15,7 @@ Um arquivo por processo. Cada um traz diagrama, passos, quem executa, regras, ex
 | 09 | [Indicação e parcerias](09-indicacao-e-parcerias.md) | 3 | Rascunho |
 | 10 | [Execução de POPs](10-execucao-de-pops.md) | já existe | Rascunho |
 | 11 | [Entrada e saída de funcionário](11-entrada-e-saida-de-funcionario.md) | 0 | Rascunho |
+| 12 | [Venda do SPA (Head Spa, Quick Massage e massagens)](12-venda-do-spa.md) | 1 a 4 | Rascunho |
 
 ## Convenções
 

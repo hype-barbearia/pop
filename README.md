@@ -12,7 +12,7 @@ A base dos POPs é o documento "HYPE Cultura e POP" v1.0 (outubro de 2026). A co
 
 ## Hype SuperApp (em desenho)
 
-O POP vai crescer para o **Hype SuperApp**, o sistema que opera a barbearia inteira (agenda, assinaturas, caixa, comissões, WhatsApp com IA, CRM e CS) e substitui o Cashbarber. POP e SuperApp serão um só app, no mesmo banco. O desenho completo, ainda sem código, está em [docs/superapp/](docs/superapp/README.md).
+O POP vai crescer para o **Hype SuperApp**, o sistema que opera a barbearia inteira (agenda, assinaturas, caixa, comissões, WhatsApp com IA, CRM e CS) e substitui o Cashbarber. POP e SuperApp serão um só app, no mesmo banco. O desenho completo, ainda sem código, está em [docs/superapp/](docs/superapp/README.md). Quem vai programar começa pelo [guia do programador](docs/superapp/guia-do-programador.md).
 
 ## Como funciona
 

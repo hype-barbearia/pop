@@ -27,7 +27,7 @@
 | **Serviço** | O que o barbeiro faz na cadeira, com duração e preço (corte, barba, combos) |
 | **Head Spa** | Serviço exclusivo da Hype; entra no catálogo como serviço, com regras próprias de inclusão nos planos `[HIPÓTESE H-03]` |
 | **Produto** | Item vendido no caixa, com preço, estoque e **duração média de uso** (base do aviso de recompra) |
-| **Plano** | Assinatura mensal com preço e **limites** (o que o assinante pode usar; formato em aberto, P-10) |
+| **Plano** | Assinatura mensal com preço e **limites** (dias da semana cobertos e serviços incluídos, D-21; sem teto de visitas, D-44) |
 | **Desconto** | Redução de preço com regra (parceria, cupom, indicação) |
 | **Oferta** | Condição configurada para uma situação: retenção, reativação, aniversário, marco, indicação, oferta na cadeira |
 | **Parceria** | Acordo com uma organização (Mackenzie, Jiu-Jitsu) com cupom ou link próprio e condição especial |
@@ -136,12 +136,13 @@
 | Ator | Quem é hoje | Interface | Papel no sistema |
 |---|---|---|---|
 | **Dono** | Victor (CEO) | Painel | Responde pela gestão inteira (D-19). Edita tudo: catálogo, regras, ofertas, permissões, equipe. Responde pela LGPD. Recebe resumos e alertas |
-| **Sócio** | Robson | App do barbeiro + painel | Não é uma função, é uma marca: Robson é sócio na participação nos lucros e trabalha como barbeiro (D-19). Como barbeiro, segue as regras dos colegas (H-73); a marca dá leitura de tudo pelo painel, sem alterar (D-03, D-13) |
+| **Sócio** | Robson | App do barbeiro + painel | Não é uma função, é uma marca: Robson é sócio na participação nos lucros e trabalha como barbeiro (D-19). Como barbeiro, segue as regras dos colegas (D-32), mas recebe como pró-labore da ME, sem NFS-e (D-62); a marca dá leitura de tudo pelo painel, sem alterar (D-03, D-13) |
 | **Consultor** | Luis (o antigo acesso DEV, D-12) | Painel | Lê tudo, inclusive conversas; ferramentas técnicas (ver como, diagnóstico); testa cada versão; não opera |
 | **Gerente** | Jessica (hoje também recepcionista) | Painel + celular | Plantão principal da caixa de entrada; troca de plano e cancelamento; fila de risco e notas baixas; alertas de cobrança e conciliação; POP (conferência, rondas, ocorrências) |
-| **Atendente** | 2 pessoas | Painel (balcão) + celular | Caixa (toda venda), agenda e encaixes, vendas e funis; plantão da caixa de entrada na ausência da gerente; tarefas de cobrança; checklists do POP. Vê o financeiro do cliente `[HIPÓTESE H-02]` |
+| **Atendente** | 2 pessoas | Painel (balcão) + celular | Caixa (toda venda), agenda e encaixes, vendas e funis; plantão da caixa de entrada na ausência da gerente; faz Head Spa e lavagem de cabelo quando a massagista não pode (D-54, [processo 12](02-processos/12-venda-do-spa.md)); tarefas de cobrança; checklists do POP. Vê o financeiro do cliente `[HIPÓTESE H-02]` |
+| **Massagista** | 1 pessoa, PJ | App do barbeiro | Faz Head Spa e massagens, com prioridade em tudo do SPA; lava cabelo; registra o que fez, como o barbeiro (D-54, [processo 12](02-processos/12-venda-do-spa.md)) |
 | **Barbeiro** | 5 parceiros MEI (um deles é o Robson) | App do barbeiro | Agenda do dia, registro do que fez e do que o cliente quer levar (D-18), brief, ofertas para consulta, ranking, metas, comissão, nota do parceiro, POPs. Não conversa com clientes, não vê telefone nem status de pagamento, não exporta |
-| **Cliente** | 400+ na base, 200+ assinantes | WhatsApp, Instagram, App Hype, landing page | Conversa, agenda, assina, paga, avalia, indica, confirma presença em eventos |
+| **Cliente** | 780 na base do Cashbarber, 139 assinantes ativos (dez/2026) | WhatsApp, Instagram, App Hype, landing page | Conversa, agenda, assina, paga, avalia, indica, confirma presença em eventos |
 | **Indicador** | Cliente que indica | App Hype + WhatsApp | Compartilha o link pessoal e recebe o benefício |
 | **Agência de tráfego** | Externa | Nenhuma: recebe relatórios do dono `[HIPÓTESE H-05]` | Cria campanhas na Meta e no Google |
 | **Contador** | Externo | Nenhuma: recebe exportações | Fechamento contábil |
@@ -176,7 +177,7 @@ R = executa · A = aprova ou responde pelo resultado · I = é informado · S = 
 | Assinar no balcão | | | R | R | | |
 | Fechar o caixa do dia | I | I | A | R | | S resumo |
 | Régua de cobrança | I | | A (alertas) | R (2ª falha) | | S envios |
-| Troca de plano e cancelamento | I | | R A | registra o pedido (P-21) | | S encaminha |
+| Troca de plano e cancelamento | I | | R A | registra o pedido (D-28) | | S encaminha |
 | Contato com cliente em risco | I | | R | | | S fila |
 | Nota baixa (0 a 6) | I | | R | | | S tarefa |
 | Atender na cadeira e ler o brief | | | | | R | S brief |

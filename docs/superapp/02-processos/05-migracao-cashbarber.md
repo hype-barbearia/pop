@@ -33,13 +33,15 @@ flowchart TD
 
 | Dado | Como | Observação |
 |---|---|---|
-| Clientes (400+) | Importação do arquivo exportado | Telefone normalizado é a chave; duplicados unidos; registro sem telefone vai para revisão |
-| Assinaturas (200+) | Depende da Celcoin (P-20) | Se ficam na conta da Hype: o SuperApp passa a ouvir as mesmas assinaturas. Se ficam na conta do Cashbarber: campanha de reassinatura por link |
+| Clientes (780 no Cashbarber em 08/12/2026) | Importação do arquivo exportado ("Exportar todos") | Telefone normalizado é a chave; duplicados unidos; e-mail, telefone e nascimento de preenchimento viram vazio (H-107); registro sem telefone vai para revisão |
+| Assinaturas (139 ativas em 08/12/2026) | Estão no CashPag, do Cashbarber, sobre a Celcoin ([levantamento](../referencias/levantamentos/cashbarber-levantamento-2026-12.md)); P-20 | Se a Celcoin passar a subconta e os cartões para uma conta da Hype: o SuperApp passa a ouvir as mesmas assinaturas. Senão: campanha de reassinatura por link |
 | Histórico de visitas e compras | Importação, se o Cashbarber exportar | Alimenta recência, frequência e healthscore desde o primeiro dia. Sem ele, todos começam "sem visita" e caem em risco de uma vez (ver riscos) |
 | Agendamentos futuros | Importação no dia da virada ou recadastro pela recepção | Obrigatório: um horário perdido é um cliente perdido |
 | Catálogo | Cadastrado pelo dono no SuperApp, não importado | Serviços, planos, preços e descontos atuais (pendência do dono) |
 | Quinzena de comissão em curso | Fechada no Cashbarber, se a virada for no dia 1 ou 16 | Evita uma quinzena calculada em dois sistemas |
-| Saldo de pacotes, créditos ou vales | A levantar (P-35) | — |
+| Saldo de pacotes, créditos ou vales | Não há (D-23) | — |
+| Estoque | Contagem física no dia da virada (H-108) | O estoque do Cashbarber tem saldos negativos |
+| Avaliações | Não migram (H-109) | Todas as 95 notas de 2026 são 5, sem comentário |
 
 ## Passos
 

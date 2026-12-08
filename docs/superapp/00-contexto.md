@@ -2,7 +2,7 @@
 
 7/12/2026 · fase de descoberta, sem código.
 
-Referências lidas (cópias em [referencias/](referencias/)): blueprint e roadmap, questionário de escopo respondido, fluxos de automação no n8n, plano de CRM, tráfego e CS, e o prompt desta fase. Também li o sistema que já está no ar neste repositório, o **Hype POP** (v1.8).
+Referências lidas (cópias em [referencias/](referencias/README.md)): blueprint e roadmap, questionário de escopo respondido, fluxos de automação no n8n, plano de CRM, tráfego e CS, e o prompt desta fase. Também li o sistema que já está no ar neste repositório, o **Hype POP** (v1.8).
 
 ## 1. O sistema em poucas palavras
 
@@ -68,7 +68,7 @@ Coisas que os documentos não definem e que o desenho precisa:
 
 | Risco | Por quê | Primeira mitigação |
 |---|---|---|
-| Migração dos 200+ assinantes | Com a Celcoin mantida (D-06), o risco cai, mas depende de o SuperApp conseguir assumir as assinaturas criadas pelo Cashbarber na conta Celcoin | Confirmar com a Celcoin se as assinaturas e os cartões ficam na conta da Hype ou na do Cashbarber (P-20) |
+| Migração dos assinantes (139 ativos em 08/12/2026) | As assinaturas estão no CashPag, a operação de pagamentos do Cashbarber sobre a Celcoin, e não numa conta da Hype ([levantamento do Cashbarber](referencias/levantamentos/cashbarber-levantamento-2026-12.md)) | Perguntar à Celcoin se as assinaturas e os cartões podem ir para uma conta direta da Hype; senão, reassinatura (P-20) |
 | Virada grande demais | Sem coexistência (D-05), agenda, cobrança e caixa precisam entrar no mesmo dia | Ensaio completo no ambiente de teste com a base importada; dia de corte com o Cashbarber só para consulta |
 | IA errar com cliente | Atende por padrão, sem aprovação | Lista fechada do que ela pode fazer sozinha, passagem para humano por regra, registro de tudo |
 | Classificação de modelos pela Meta | Modelo de "utilidade" com tom de oferta vira "marketing" (mais caro e com regras de opt-in) | Separar texto de utilidade e de oferta desde o catálogo de mensagens |
