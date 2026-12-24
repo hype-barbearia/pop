@@ -20,7 +20,7 @@ function render(){
   $('#top-right').innerHTML = topRight();
   const app = $('#app'), p = me();
   barraDev();
-  if (S.ui.dev && S.ui.user === S.ui.dev) { app.className = 'admin devhome'; app.innerHTML = renderDev(); $('#modal').innerHTML = ''; document.body.classList.remove('phone-ui'); return; }
+  if (S.ui.dev && S.ui.user === S.ui.dev) { app.className = 'devhome'; app.innerHTML = renderDev(); $('#modal').innerHTML = ''; document.body.classList.remove('phone-ui'); return; }
   if (socioView()) { app.className = 'admin'; app.innerHTML = renderSocio(); }
   else { app.className = 'phoneview'; app.innerHTML = renderPhone(p); }
   app.classList.toggle('ro', socioView() && !canEdit());

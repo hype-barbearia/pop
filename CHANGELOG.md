@@ -9,6 +9,7 @@ Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · 
 - O dia passado aparece como dia encerrado: resumo (no prazo, com atraso, não feitos, conferidos), barras por pessoa, lista de checklists e ocorrências do dia.
 - Cada checklist abre com os itens marcados, os horários, as fotos, os motivos de "Não deu", as cobranças, a conferência e os combinados das reuniões, só para leitura.
 - Fotos ficam disponíveis por 90 dias (limpeza automática); depois, o checklist continua com horários e itens, sem a imagem.
+- Painel DEV: os blocos voltam a usar a largura da página no computador, sem sobrepor o título e a lista de pessoas.
 
 ## v1.7 · 23/11/2026 · Página de versões
 - Página /versoes.html em cada site: mostra a versão que está na produção e a que está no teste, e as melhorias de cada versão, marcando o que já foi para a equipe e o que ainda está só no teste.
