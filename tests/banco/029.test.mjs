@@ -8,7 +8,7 @@ const PARCEIROS = ['breno', 'daniel', 'durval', 'heberth'];
 const TODOS = ['breno', 'daniel', 'jessica', 'magda', 'robson', 'sistemas', 'suellen', 'victor'];
 const HP001 = e => e.code === 'HP001' && e.message === 'Esta ação saiu do app e não foi registrada.';
 
-let b, antes, execBIN, execBFE, execRobson, execABR, ocChecklist, ocCLT, docDAS;
+let b, antes, execBIN, execBFE, execRobson, execABR, ocChecklist, ocCLT, docDAS, ocEspaco, avisosAntes, avisosDepois;
 const contagens = async () => (await b.q(`select (select count(*)::int from execucoes) execucoes, (select count(*)::int from execucao_itens) itens,
   (select count(*)::int from cobrancas) cobrancas, (select count(*)::int from ocorrencias) ocorrencias, (select count(*)::int from cultura_registros) cultura`))[0];
 const conta = async (id, tabela, filtro = 'true') => (await b.como(id, () => b.q(`select count(*)::int n from ${tabela} where ${filtro}`)))[0].n;
@@ -39,9 +39,13 @@ before(async () => {
   for (const p of ['breno', 'magda']) await b.como('jessica', () => b.q(`select registrar_cultura($1, null, 'desvio', 'Conversa paralela')`, [p]));
   [{id: docDAS}] = await b.q(`insert into documentos_fiscais (pessoa_id, competencia, tipo, arquivo_path) values ('breno', '2026-11-01', 'das', 'breno/das.pdf') returning id`);
   await b.q(`insert into ausencias (pessoa_id, inicio, fim, motivo) values ('daniel', '2026-12-01', '2026-12-02', 'Viagem')`);
-  await b.exec('delete from notificacoes');
+  [{id: ocEspaco}] = await b.q(`insert into ocorrencias (data, origem, titulo, criado_por, responsavel_id, prazo) values (hoje() - 1, 'Equipe', 'Lâmpada queimada', 'jessica', 'breno', hoje() + 3) returning id`);
+  await b.q('select gerar_notificacoes()');
+  await b.q(`select notificar('breno', 'das:breno:2026-12-18', 'DAS', '')`);
+  avisosAntes = (await b.q('select chave from notificacoes')).map(n => n.chave);
   antes = await contagens();
   await b.aplicar('029', '029');
+  avisosDepois = (await b.q('select chave from notificacoes')).map(n => n.chave);
 });
 after(() => b?.fechar());
 beforeEach(() => b?.exec('delete from notificacoes'));
@@ -218,6 +222,19 @@ test('execução CLT vencida gera os avisos de atraso', async () => {
   const chaves = (await b.q('select chave from notificacoes')).map(n => n.chave);
   assert.ok(chaves.includes('atr:' + execABR));
   assert.ok(chaves.includes(`atrg:${execABR}:jessica`));
+});
+
+test('avisos antigos sobre o parceiro saem do app; os da equipe CLT ficam', async () => {
+  const doParceiro = c => c.includes(execBFE) || c.startsWith('cob:') || c.startsWith('das:');
+  assert.ok(avisosAntes.some(c => c === 'atr:' + execBFE) && avisosAntes.some(c => c.startsWith('cob:')));
+  assert.deepEqual(avisosDepois.filter(doParceiro), []);
+  assert.ok(avisosDepois.includes('atr:' + execABR));
+});
+
+test('ocorrência em aberto com prazo para parceiro volta à gerência, com cópia guardada', async () => {
+  assert.deepEqual(await b.q('select responsavel_id, prazo, historico_parceiro from ocorrencias where id = $1', [ocEspaco]), [{responsavel_id: null, prazo: null, historico_parceiro: false}]);
+  assert.equal((await b.q('select responsavel_id from privado.arquivo_responsaveis where ocorrencia_id = $1', [ocEspaco]))[0].responsavel_id, 'breno');
+  assert.equal(await conta('jessica', 'ocorrencias', `id = ${ocEspaco}`), 1);
 });
 
 /* ---------------- Relatórios ---------------- */
