@@ -11,7 +11,7 @@ const parseTab = (txt, n) => txt.split('\n').map(l => l.trim()).filter(Boolean).
 /* ---------- Rotina: editor completo ---------- */
 function modoRotina(t){ return Array.isArray(t.each) ? 'lista' : t.each ? 'cargo' : t.rodizio ? 'revezamento' : 'fixo'; }
 function editorRotina(t){
-  if (!t) return '';
+  if (!t || t.descontinuada) return '';
   const modo = S.ui.rotModo || modoRotina(t), janelas = t.slots;
   const itens = [...t.items].sort((a, b) => a.ordem - b.ordem);
   return `<section class="panel editor" id="editor-rotina"><div class="panel-h"><h2>Editar: ${esc(t.title)}</h2><button class="btn sm" data-act="rotEditar" data-v="">Fechar</button></div>
@@ -19,16 +19,16 @@ function editorRotina(t){
       <div class="form-grid">
         <div class="field span2"><label for="re-t">Nome do checklist</label><input class="inp" id="re-t" value="${esc(t.title)}" required></div>
         <div class="field"><label for="re-pop">POP</label><select class="inp" id="re-pop">${S.pops.map(p => `<option value="${p.id}" ${p.id === t.pop ? 'selected' : ''}>${p.id} · ${esc(p.title)}</option>`).join('')}</select></div>
-        <div class="field"><label for="re-tipo">Tipo</label><select class="inp" id="re-tipo"><option value="check" ${!t.kind || t.kind === 'check' ? 'selected' : ''}>Checklist (Feito / Não deu)</option><option value="ronda" ${t.kind === 'ronda' ? 'selected' : ''}>Ronda (Conforme / Não conforme)</option><option value="reuniao" ${t.kind === 'reuniao' ? 'selected' : ''}>Reunião (presença e combinados)</option></select></div>
+        <div class="field"><label for="re-tipo">Tipo</label><select class="inp" id="re-tipo"><option value="check" ${!t.kind || t.kind === 'check' ? 'selected' : ''}>Checklist (Feito / Não deu)</option><option value="ronda" ${t.kind === 'ronda' ? 'selected' : ''}>Ronda (Conforme / Não conforme)</option><option value="reuniao" ${t.kind === 'reuniao' ? 'selected' : ''}>Reunião (combinados)</option></select></div>
       </div>
       <fieldset class="dias"><legend class="small muted">Dias da semana</legend>${diasBox('re-dia', t.days)}</fieldset>
       <div class="form-grid">
         <div class="field"><label for="re-modo">Quem faz</label><select class="inp" id="re-modo" data-rotmodo="1">
           ${[['fixo','Uma pessoa fixa por horário'], ['revezamento','Revezamento (escala por dia)'], ['lista','Cada pessoa de uma lista'], ['cargo','Todos de um cargo que estiverem no dia']].map(([k, l]) => `<option value="${k}" ${modo === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        ${modo === 'cargo' ? `<div class="field"><label for="re-cargo">Cargo</label><select class="inp" id="re-cargo">${CARGOS.slice(0, 3).map(([k, l]) => `<option value="${k}" ${t.each === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
+        ${modo === 'cargo' ? `<div class="field"><label for="re-cargo">Cargo</label><select class="inp" id="re-cargo">${CARGOS.filter(([k]) => ['atendente', 'gerente'].includes(k)).map(([k, l]) => `<option value="${k}" ${t.each === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
       </div>
-      ${modo === 'lista' ? `<fieldset class="dias"><legend class="small muted">Pessoas (cada uma recebe o seu checklist)</legend>${team().map(p => `<label class="toggle sm"><input type="checkbox" name="re-cada" value="${p.id}" ${Array.isArray(t.each) && t.each.includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</fieldset>` : ''}
-      ${modo === 'fixo' || modo === 'revezamento' ? `<fieldset class="dias"><legend class="small muted">Faz junto (pode marcar o mesmo checklist)</legend>${team().map(p => `<label class="toggle sm"><input type="checkbox" name="re-junto" value="${p.id}" ${(t.also || []).includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</fieldset>` : ''}
+      ${modo === 'lista' ? `<fieldset class="dias"><legend class="small muted">Pessoas (cada uma recebe o seu checklist)</legend>${elegiveis(t).map(p => `<label class="toggle sm"><input type="checkbox" name="re-cada" value="${p.id}" ${Array.isArray(t.each) && t.each.includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</fieldset>` : ''}
+      ${modo === 'fixo' || modo === 'revezamento' ? `<fieldset class="dias"><legend class="small muted">Faz junto (pode marcar o mesmo checklist)</legend>${elegiveis(t).map(p => `<label class="toggle sm"><input type="checkbox" name="re-junto" value="${p.id}" ${(t.also || []).includes(p.id) ? 'checked' : ''}><span>${esc(p.name)}</span></label>`).join('')}</fieldset>` : ''}
       <div class="row gap14">
         <label class="toggle"><input type="checkbox" id="re-conf" ${t.verify ? 'checked' : ''}><span><b>A gerente confere</b></span></label>
         <label class="toggle"><input type="checkbox" id="re-folga" ${t.ignoraFolga ? 'checked' : ''}><span><b>Acontece mesmo na folga</b><span>Para reuniões.</span></span></label>
@@ -36,9 +36,10 @@ function editorRotina(t){
       <div><button class="btn primary">Salvar checklist</button></div>
     </form>
     <p class="day-h">Horários</p>
-    <div class="stack gap6">${janelas.map(([ini, fim, resp, jid, jd]) => `<div class="jan-row">
+    <div class="stack gap6">${janelas.map(([ini, fim, resp, jid, jd, subst]) => `<div class="jan-row">
       <span class="row nowrap gap6"><label class="sr" for="ji-${jid}">Início</label><input class="inp time" type="time" id="ji-${jid}" data-jan="${jid}|inicio" value="${ini}"> às <label class="sr" for="jf-${jid}">Prazo</label><input class="inp time" type="time" id="jf-${jid}" data-jan="${jid}|prazo" value="${fim}"></span>
-      ${modo === 'fixo' || modo === 'revezamento' ? `<span class="row nowrap gap6"><label class="small muted" for="jr-${jid}">${modo === 'revezamento' ? 'Padrão' : 'Quem'}</label><select class="inp w-auto sm-sel" id="jr-${jid}" data-jan="${jid}|responsavel">${pessoaOpts(resp || '', 'Ninguém')}</select></span>` : ''}
+      ${modo === 'fixo' || modo === 'revezamento' ? `<span class="row nowrap gap6"><label class="small muted" for="jr-${jid}">${modo === 'revezamento' ? 'Padrão' : 'Quem'}</label><select class="inp w-auto sm-sel" id="jr-${jid}" data-jan="${jid}|responsavel">${pessoaOpts(resp || '', 'Ninguém', elegiveis(t))}</select></span>
+      <span class="row nowrap gap6"><label class="small muted" for="js-${jid}">Substituto</label><select class="inp w-auto sm-sel" id="js-${jid}" data-jan="${jid}|substituto">${pessoaOpts(subst || '', 'Não definido')}</select></span>` : ''}
       <span class="row nowrap gap6"><span class="small muted">Só em</span>${t.days.map(x => `<label class="toggle sm"><input type="checkbox" data-jandia="${jid}|${x}" ${!jd || jd.includes(x) ? 'checked' : ''}><span>${WEEK[x]}</span></label>`).join('')}</span>
       <button class="linkbtn small" data-act="janDel" data-id="${jid}">Remover horário</button></div>`).join('') || '<p class="small muted">Nenhum horário fixo. Use a Agenda para marcar datas avulsas.</p>'}
       <div><button class="btn sm" data-act="janAdd" data-id="${t.id}">Incluir outro horário</button></div></div>
@@ -49,21 +50,21 @@ function editorRotina(t){
         <button class="linkbtn small" data-act="itemMove" data-id="${it.id}" data-v="-1" ${k === 0 ? 'disabled' : ''} aria-label="Subir">↑</button><button class="linkbtn small" data-act="itemMove" data-id="${it.id}" data-v="1" ${k === itens.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
         <button class="linkbtn small" data-act="itemDel" data-id="${it.id}">Retirar</button></span></li>`).join('')}</ol>
     <form class="row gap6" data-form="item" data-id="${t.id}"><label class="sr" for="ni2-${t.id}">Novo item</label><input class="inp grow" id="ni2-${t.id}" placeholder="Novo item" required><button class="btn sm">Incluir</button></form>
-    <p class="small muted">Mudanças nos horários e itens valem a partir de amanhã. O que já foi criado para hoje continua como está.</p></section>`;
+    <p class="small muted">Mudanças nos horários e itens valem a partir de amanhã. O que já foi criado para hoje continua como está. O substituto cobre folga e ausência de quem faz e pode tocar em Assumir no app.</p></section>`;
 }
 
 /* ---------- Agenda avulsa (ex.: reunião de técnicas com horário variável) ---------- */
 function blocoAgenda(){
-  const fut = S.agenda.filter(a => a.data >= TODAY_ISO), tit = id => S.allTpls.find(t => t.id === id)?.title || id;
+  const ativas = S.allTpls.filter(t => t.active), rot0 = ativas.find(t => t.id === 'TEC') || ativas[0], fut = S.agenda.filter(a => a.data >= TODAY_ISO), tit = id => S.allTpls.find(t => t.id === id)?.title || id;
   return `<section class="panel" id="agenda"><div class="panel-h"><h2>Agenda avulsa</h2><p>checklists em data e hora marcadas</p></div>
     <p class="small muted">Para o que não tem horário fixo, como a reunião de técnicas do Robson. Cada agendamento vira um checklist naquele dia, com aviso no celular.</p>
     ${fut.length ? `<div class="stack gap6">${fut.map(a => `<div class="rem"><span class="num"><b>${dLabelISO(a.data)}</b> ${hmT(a.inicio)}–${hmT(a.prazo)}</span><span class="grow">${esc(tit(a.rotina_id))} · ${esc(person(a.pessoa_id)?.name || a.pessoa_id)}${a.obs ? ` · ${esc(a.obs)}` : ''}</span>${canEdit() ? `<button class="linkbtn small" data-act="desagendar" data-id="${a.id}">Desmarcar</button>` : ''}</div>`).join('')}</div>` : '<p class="small muted">Nada agendado.</p>'}
     ${canEdit() ? `<form class="stack gap8 mini-form" data-form="agendar"><div class="form-grid">
-      <div class="field span2"><label for="ag-r">Checklist</label><select class="inp" id="ag-r">${S.allTpls.filter(t => t.active).map(t => `<option value="${t.id}" ${t.id === 'TEC' ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select></div>
+      <div class="field span2"><label for="ag-r">Checklist</label><select class="inp" id="ag-r" data-agrot="1">${ativas.map(t => `<option value="${t.id}" ${t === rot0 ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select></div>
       <div class="field"><label for="ag-d">Data</label><input class="inp" type="date" id="ag-d" value="${TODAY_ISO}" required></div>
       <div class="field"><label for="ag-i">Início</label><input class="inp" type="time" id="ag-i" value="19:30" required></div>
       <div class="field"><label for="ag-f">Prazo</label><input class="inp" type="time" id="ag-f" value="20:30" required></div>
-      <div class="field"><label for="ag-p">Responsável</label><select class="inp" id="ag-p">${pessoaOpts('robson')}</select></div>
+      <div class="field"><label for="ag-p">Responsável</label><select class="inp" id="ag-p">${pessoaOpts(podeReceber(person('robson'), rot0) ? 'robson' : '', '', elegiveis(rot0))}</select></div>
       <div class="field span2"><label for="ag-o">Observação</label><input class="inp" id="ag-o" placeholder="Ex.: técnica de degradê"></div></div>
       <div><button class="btn sm primary">Agendar</button></div></form>` : ''}</section>`;
 }
@@ -84,7 +85,7 @@ function editorLembretes(){
 function editorPopExtras(p){
   return `<div class="form-grid">
       <div class="field"><label for="ep-area">Área</label><select class="inp" id="ep-area">${Object.entries(AREAS).map(([k, l]) => `<option value="${k}" ${p.area === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
-    <fieldset class="dias"><legend class="small muted">Quem precisa ler e assinar</legend>${CARGOS.map(([k, l]) => `<label class="toggle sm"><input type="checkbox" name="ep-cargo" value="${k}" ${p.roles.includes(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>
+    <fieldset class="dias"><legend class="small muted">De quem é este POP (a equipe CLT assina; os parceiros só consultam)</legend>${CARGOS.map(([k, l]) => `<label class="toggle sm"><input type="checkbox" name="ep-cargo" value="${k}" ${p.roles.includes(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>
     <div class="field"><label for="ep-tab">Tabela de preços (opcional). Comece cada grupo com ## e use uma linha por item: Nome | Preço</label><textarea class="inp mono" id="ep-tab" rows="${p.tables ? 10 : 3}">${esc((p.tables || []).map(([g, rows]) => `## ${g}\n${linhasTab(rows)}`).join('\n'))}</textarea></div>
     <div class="field"><label for="ep-guia">Guia de indicações (opcional). Uma linha por sinal: Sinal percebido | Serviço | Produto</label><textarea class="inp mono" id="ep-guia" rows="${p.guide ? 8 : 3}">${esc(linhasTab(p.guide))}</textarea></div>
     <div class="row gap6"><button type="button" class="btn sm no" data-act="popArquivar" data-id="${p.id}">Arquivar este POP</button><span class="small muted">Arquivado, ele sai da biblioteca e do app da equipe.</span></div>`;
@@ -139,6 +140,7 @@ Object.assign(A, {
 
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset.agrot) { const t = S.allTpls.find(x => x.id === el.value); $('#ag-p').innerHTML = pessoaOpts('', '', elegiveis(t)); return; }
   if (el.dataset.rotmodo) { S.ui.rotModo = el.value; render(); return; }
   if (el.dataset.jan) { const [jid, campo] = el.dataset.jan.split('|'); upd('rotina_janelas', {[campo]:el.value || null}, 'id', +jid, 'Horário atualizado. Vale a partir de amanhã.'); return; }
   if (el.dataset.jandia) { const [jid] = el.dataset.jandia.split('|'), t = S.allTpls.find(x => x.slots.some(s => String(s[3]) === jid));
@@ -186,16 +188,19 @@ const diasTxt = ds => { ds = [...new Set(ds)].sort(); const cap = d => WEEK[d].r
   return ds.length > 1 ? ds.slice(0, -1).map(cap).join(', ') + ' e ' + WEEK[ds[ds.length - 1]] : cap(ds[0]); };
 const fechaAs = dow => dow === 6 ? 18 * 60 : 20 * 60;
 
-/* Quem faz cada janela em cada dia da semana, pela regra da rotina (folga e escala incluídas) */
+/* Quem faz cada janela em cada dia da semana, pela regra da rotina (folga, escala e substituto incluídos).
+   Só entra quem pode receber a rotina: a equipe CLT e, nas reuniões, os sócios. */
 function agendaSemana(){
   const out = [];
-  [1,2,3,4,5,6].forEach(dow => S.allTpls.filter(t => t.active && (t.days || []).includes(dow)).forEach(t => t.slots.forEach(([ini, fim, resp, , dias]) => {
+  [1,2,3,4,5,6].forEach(dow => S.allTpls.filter(t => t.active && (t.days || []).includes(dow)).forEach(t => t.slots.forEach(([ini, fim, resp, , dias, subst]) => {
     if (dias && !dias.includes(dow)) return;
     let base = Array.isArray(t.each) ? t.each : typeof t.each === 'string' ? S.people.filter(p => p.role === t.each && p.active !== false).map(p => p.id) : [t.escala[dow] || resp];
+    const deFolga = p => p.folga === dow && !t.ignoraFolga;
     base.filter(Boolean).forEach(pid => {
-      const p = person(pid); if (!p || p.active === false) return;
-      const folga = p.folga === dow && !t.ignoraFolga;
-      out.push({dow, pid, t, ini:toMin(ini), fim:toMin(fim), folga, fixo:!t.each, reuniao:t.ignoraFolga});
+      let p = person(pid); if (!podeReceber(p, t)) return;
+      const sub = !t.each && deFolga(p) && person(subst);
+      if (sub && podeReceber(sub, t) && !deFolga(sub)) p = sub;
+      out.push({dow, pid:p.id, t, ini:toMin(ini), fim:toMin(fim), folga:deFolga(p), fixo:!t.each, reuniao:t.ignoraFolga});
     });
   })));
   return out;
@@ -223,9 +228,12 @@ function conflitos(){
   }));
   // 3. Tarefa de responsável fixo que cai na folga e fica sem ninguém
   ag.filter(a => a.folga && a.fixo).forEach(a => add(a.dow, 'bad', 'rotina', `${a.t.title} fica sem responsável`,
-    `${first(person(a.pid))} está de folga neste dia. Mude a escala do dia ou o responsável.`));
+    `${first(person(a.pid))} está de folga neste dia. Defina um substituto para o horário ou mude o responsável.`));
+  // 3b. Horário sem ninguém que possa receber a rotina
+  S.allTpls.filter(t => t.active && !t.each).forEach(t => t.slots.filter(s => !podeReceber(person(s[2]), t) && t.days.some(d => (!s[4] || s[4].includes(d)) && !podeReceber(person(t.escala[d]), t)))
+    .forEach(s => add(null, 'bad', 'rotina', `${t.title} sem responsável da equipe CLT`, `Horário das ${s[0]} às ${s[1]}. Escolha quem faz em Rotina e checklists.`)));
   // 4. Equipe sem folga cadastrada
-  const semFolga = team().filter(p => p.folga == null && !p.socio);
+  const semFolga = equipeCLT().filter(p => p.folga == null);
   if (semFolga.length) add(null, 'warn', 'equipe', `Sem folga cadastrada: ${semFolga.map(first).join(', ')}`,
     'No dia de folga, os checklists dessas pessoas aparecem como atrasados e escalam aos sócios.');
   // 5. Mais de 3 horas sem ronda com a casa aberta

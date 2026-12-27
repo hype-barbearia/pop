@@ -71,6 +71,7 @@ async function iniciar(){
   try { await iniciar_(); } finally { STARTING = false; }
 }
 async function iniciar_(){
+  apagarCacheAntigo();
   const {data:{session}} = await sb.auth.getSession();
   if (!session) { telaLogin(); return; }
   try { localStorage.removeItem('hype-otp-em'); } catch (x) {}
@@ -84,11 +85,13 @@ async function iniciar_(){
   if (me().role === 'gerente' && !['agora','equipe','ocorrencias','pops','perfil'].includes(S.ui.tab)) S.ui.tab = 'agora';
   if (me().role !== 'gerente' && !['hoje','pops','hist','perfil'].includes(S.ui.tab)) S.ui.tab = 'hoje';
   S.ui.push = await pushAtivo().catch(() => false);
-  esvaziarFila().then(n => { if (n) recarregar(true); });
+  esvaziarFila().then(depoisDaFila);
   render(); tempoReal();
   clearInterval(TICK); TICK = setInterval(tick, 30000);
   if ('serviceWorker' in navigator) swRegistro().catch(() => {});
 }
+/* A fila andou: avisa o que foi e o que não foi registrado, uma vez, e relê os dados */
+function depoisDaFila(r){ if (r.enviadas || r.descartadas) { toast(avisoFila(r)); recarregar(true); } }
 async function recarregar(force){
   if (!S?.ui?.user) return;
   try { await carregar(); } catch (e) { toast(esc(e.message)); return; }
@@ -104,7 +107,7 @@ function tick(){
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (PENDING && !algoAberto()) render(); }, 50));
 document.addEventListener('toggle', () => setTimeout(() => { if (PENDING && !algoAberto()) render(); }, 50), true);
-window.addEventListener('online', async () => { const n = await esvaziarFila(); if (n) { toast(`${n} ${n === 1 ? 'marcação enviada' : 'marcações enviadas'}.`); recarregar(true); } });
+window.addEventListener('online', () => esvaziarFila().then(depoisDaFila));
 sb.auth.onAuthStateChange(ev => setTimeout(() => {
   if (ev === 'SIGNED_IN' && !S?.ui?.user && !STARTING) iniciar();
   if (ev === 'SIGNED_OUT') { S = null; clearInterval(TICK); telaLogin(); }
@@ -114,7 +117,7 @@ sb.auth.onAuthStateChange(ev => setTimeout(() => {
 async function run(fn, msg){
   if (devVendo() && !SIM) { toast('Modo DEV: só visualização. Nada foi gravado.'); return; }
   try { await fn(); forcarFixos(); await recarregar(true); if (msg) toast(msg); }
-  catch (e) { if (e.silencioso) return; toast(esc(e.message)); if (!semRede(e)) registrarErro(e.message, 'acao'); }
+  catch (e) { if (e.silencioso) return; toast(esc(e.message)); if (!semRede(e) && !descontinuada(e)) registrarErro(e.message, 'acao'); }
 }
 const rpc = (f, a) => sb.rpc(f, a).then(check);
 /* Marcar item e concluir funcionam sem internet: vão para a fila e saem quando a conexão voltar */
@@ -176,6 +179,7 @@ const A = {
     run(() => rpc('conferir', {e:d.id, resultado:d.v, nota:note || null}), d.v === 'refazer' ? `Pedido de refazer enviado para ${who}.` : d.v === 'ok' ? 'Conferido.' : 'Conferido com ressalva.');
   },
   nudge(d){ const who = first(person(inst(d.id).who)); run(() => rpc('cobrar', {e:d.id}), `Lembrete registrado. ${who} vê o aviso no app.`); },
+  assumir(d){ const i = inst(d.id); run(() => rpc('assumir_rotina', {e:d.id}), `Agora é com você: ${esc(tpl(i.tpl).title)}.`); },
   remDone(d){ run(() => rpc('lembrete_feito', {l:+d.id}), 'Lembrete marcado como feito.'); },
   read(d){ const p = pop(d.id); run(() => rpc('assinar_pop', {pop:d.id}), `Termo de ciência do ${p.id} assinado.`); },
   bump(d){ const p = pop(d.id); run(async () => check(await sb.from('pops').update({versao:p.version + 1, atualizado:dLabelISO(TODAY_ISO) + '/' + TODAY_ISO.slice(0, 4)}).eq('id', p.id)),
@@ -202,10 +206,11 @@ const A = {
   async csv(d){
     const mes = d.v, [y, m] = mes.split('-').map(Number), fim = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
     toast('Preparando a planilha…');
-    const {data, error} = await sb.from('execucoes').select('data,rotina_id,pessoa_id,inicio,prazo,concluida_em,conferido_resultado').gte('data', mes + '-01').lte('data', fim).order('data');
+    const {data, error} = await sb.from('execucoes').select('data,rotina_id,pessoa_id,inicio,prazo,concluida_em,conferido_resultado,acompanha').gte('data', mes + '-01').lte('data', fim).order('data');
     if (error) { toast(esc(error.message)); return; }
+    const linhas_ = data.filter(x => acompanhada(x));
     const tit = id => S.allTpls.find(t => t.id === id)?.title || id, hr = iso => iso ? hm(minOf(iso)) : '';
-    const linhasCsv = [['Data','Checklist','Pessoa','Início','Prazo','Concluído','Situação','Conferência'], ...data.map(x => [x.data, tit(x.rotina_id), person(x.pessoa_id)?.name || x.pessoa_id, hr(x.inicio), hr(x.prazo), hr(x.concluida_em),
+    const linhasCsv = [['Data','Checklist','Pessoa','Início','Prazo','Concluído','Situação','Conferência'], ...linhas_.map(x => [x.data, tit(x.rotina_id), person(x.pessoa_id)?.name || x.pessoa_id, hr(x.inicio), hr(x.prazo), hr(x.concluida_em),
       !x.concluida_em ? 'Não feito' : x.concluida_em <= x.prazo ? 'No prazo' : 'Com atraso', x.conferido_resultado || ''])];
     const txt = '\ufeff' + linhasCsv.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/csv;charset=utf-8'})); a.download = `hype-pop-${mes}.csv`; a.click();
@@ -234,6 +239,7 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'cam') {
     const file = el.files?.[0], f = FOTO; FOTO = null; if (!file || !f) return;
+    if (f.estacao) { toast('Enviando a foto…'); run(() => enviarFotoEstacao(f.estacao, file), 'Foto da estação enviada.'); return; }
     if (f.id === 'TREINO') { PHOTO_URL.treino = URL.createObjectURL(file); treinoMarcar(f.it, {photo:'treino'}); return; }
     toast('Enviando a foto…');
     run(async () => { const path = await enviarFoto(f.id, f.it, file); await rpc('marcar_item', {e:f.id, item:f.it, feito:true, foto:path}); }, 'Foto registrada com a hora.');
@@ -253,7 +259,7 @@ document.addEventListener('change', e => {
     const k = el.dataset.rule, kind = el.dataset.kind; let v = kind === 'bool' ? el.checked : kind === 'str' ? el.value : +el.value;
     if (kind === 'pct') v = clamp(v, 50, 100) / 100; if (kind === 'amostra') v = clamp(v, 10, 100) / 100; if (kind !== 'bool' && kind !== 'str' && isNaN(v)) return;
     const col = {antes:'antes', escalar:'escalar', conferir:'conferir', meta:'meta', rondas:'rondas_surpresa', resumo:'resumo', inicio:'inicio_operacao',
-      inicioHora:'inicio_hora', aprendizadoAte:'aprendizado_ate', amostra:'conferir_amostra', escalarSocios:'escalar_socios', nfDia:'nf_dia_limite', nfDas:'nf_exigir_das', nfCnpj:'nf_cnpj', nfRazao:'nf_razao', nfDesc:'nf_descricao'}[k];
+      inicioHora:'inicio_hora', aprendizadoAte:'aprendizado_ate', amostra:'conferir_amostra', escalarSocios:'escalar_socios', nfCnpj:'nf_cnpj', nfRazao:'nf_razao', nfDesc:'nf_descricao'}[k];
     if (kind === 'str' && !v) v = k === 'nfDesc' ? '' : null;
     upd('regras', {[col]:v}, 'id', 1, 'Regra atualizada.'); return;
   }
@@ -263,9 +269,18 @@ document.addEventListener('change', e => {
     upd('rotina_janelas', {[['inicio','prazo','responsavel'][+f]]:el.value}, 'id', jid, 'Rotina atualizada. Vale a partir de amanhã.'); return;
   }
   if (el.dataset.photo) { const [, iid] = el.dataset.photo.split('|'); upd('rotina_itens', {foto:el.checked}, 'id', iid, el.checked ? 'Foto obrigatória neste item.' : 'Este item não exige mais foto.'); return; }
+  if (el.dataset.vinc) { const clt = el.value === 'clt', pre = el.dataset.vinc;
+    document.querySelectorAll(`[data-so="${pre}-clt"]`).forEach(x => { x.hidden = !clt; }); document.querySelectorAll(`[data-so="${pre}-outro"]`).forEach(x => { x.hidden = clt; }); return; }
   if (el.dataset.email) { const v = el.value.trim().toLowerCase() || null; upd('pessoas', {email:v}, 'id', el.dataset.email, v ? `Acesso liberado para ${v}.` : 'Acesso removido.'); return; }
 });
 
+/* Vínculo da ficha e da inclusão. CLT tem turno e folga; os demais, disponibilidade acordada.
+   Quem deixa de ser CLT perde turno e folga; para quem já não era, eles não são tocados. */
+function camposVinculo(pre, antes){
+  const vinculo = $(`#${pre}-vinc`).value, tx = c => $(`#${pre}-${c}`).value.trim() || null;
+  return vinculo === 'clt' ? {vinculo, turno:tx('turno'), folga:tx('folga') == null ? null : +tx('folga')}
+    : {vinculo, disponibilidade:tx('disp'), ...(ehCLT(antes) ? {turno:null, folga:null} : {})};
+}
 document.addEventListener('submit', async e => {
   const f = e.target.dataset.form; if (!f) return; e.preventDefault();
   if (f === 'login') {
@@ -293,16 +308,15 @@ document.addEventListener('submit', async e => {
     if (file.size > 10 * 1024 * 1024) { toast('O arquivo passa de 10 MB. Envie o PDF da nota ou uma foto menor.'); return; }
     const vtxt = ($('#dv-' + tipo)?.value || '').replace(/\s|R\$/g, '').replace(/\./g, '').replace(',', '.'), valor = vtxt === '' || isNaN(+vtxt) ? null : +vtxt;
     const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Enviando…';
-    run(() => enviarDocumento(comp, tipo, tipo === 'nfse' ? $('#dn-' + tipo).value.trim() : null, valor, file), tipo === 'nfse' ? 'Nota fiscal enviada. A gestão foi avisada.' : 'Comprovante do DAS enviado.'); }
+    run(() => enviarDocumento(comp, tipo, tipo === 'nfse' ? $('#dn-' + tipo).value.trim() : null, valor, file), 'Nota fiscal enviada. A gestão foi avisada.'); }
   if (f === 'aus') { const de = $('#au-i').value, ate = $('#au-f').value; if (ate < de) { toast('A data final precisa ser igual ou depois da inicial.'); return; }
     run(() => rpc('registrar_ausencia', {pessoa:$('#au-p').value, de, ate, motivo:$('#au-m').value.trim() || null, substituto:$('#au-s').value || null}), 'Ausência registrada.'); }
   if (f === 'fechar') { run(() => rpc('fechar_dia', {d:$('#fd-d').value, motivo:$('#fd-m').value.trim() || null}), 'Dia marcado como sem expediente.'); }
   if (f === 'pessoa') { const nome = $('#np-nome').value.trim(); if (!nome) return;
     const base = nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'pessoa'; let id = base, k = 2; while (person(id)) id = base + k++;
-    run(async () => check(await sb.from('pessoas').insert({id, nome, papel:$('#np-papel').value, rotulo:$('#np-rot').value.trim() || null, turno:$('#np-turno').value.trim() || null,
-      folga:$('#np-folga').value === '' ? null : +$('#np-folga').value, email:$('#np-email').value.trim().toLowerCase() || null, cor:Math.floor(Math.random() * 360), ordem:S.people.length})), `${nome} entrou na equipe.`); }
+    run(async () => check(await sb.from('pessoas').insert({id, nome, papel:$('#np-papel').value, rotulo:$('#np-rot').value.trim() || null, ...camposVinculo('np'), email:$('#np-email').value.trim().toLowerCase() || null, cor:Math.floor(Math.random() * 360), ordem:S.people.length})), `${nome} entrou na equipe.`); }
   if (f === 'ficha') { const id = e.target.dataset.id;
-    upd('pessoas', {...($('#fp-papel') ? {papel:$('#fp-papel').value} : {}), nome_completo:$('#fp-full').value.trim() || null, parceiro:$('#fp-parc').checked, nome:$('#fp-nome').value.trim(), rotulo:$('#fp-rot').value.trim() || null, turno:$('#fp-turno').value.trim() || null, folga:$('#fp-folga').value === '' ? null : +$('#fp-folga').value}, 'id', id, 'Dados atualizados.'); }
+    upd('pessoas', {...($('#fp-papel') ? {papel:$('#fp-papel').value} : {}), nome_completo:$('#fp-full').value.trim() || null, nome:$('#fp-nome').value.trim(), rotulo:$('#fp-rot').value.trim() || null, ...camposVinculo('fp', person(id))}, 'id', id, 'Dados atualizados.'); }
   if (f === 'editpop') { const id = e.target.dataset.id, nova = (e.submitter?.value || 'versao') === 'versao';
     const ls = sel => $(sel).value.split('\n').map(x => x.trim()).filter(Boolean);
     const dados = {titulo:$('#ep-t').value.trim(), quem:$('#ep-q').value.trim(), frequencia:$('#ep-f').value.trim(), dono:$('#ep-d').value.trim(), objetivo:$('#ep-o').value.trim(),

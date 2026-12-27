@@ -915,3 +915,10 @@ body.devon .tvp{top:0}
 .dias-kpi{margin-bottom:14px}
 .dias-kpi{display:grid;gap:12px}
 .dias-nav .dias-row:not(.sub){display:grid;grid-template-columns:auto minmax(0,1fr) auto} .dias-nav .dias-c{flex:none;min-width:0}
+
+/* Cobertura (substituto) e app de quem não tem rotina */
+.cobrir{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--s-warn);border-radius:14px;padding:12px 14px}
+.cobrir .grow{display:flex;flex-direction:column;min-width:0} .cobrir b{font-size:15px;line-height:1.25} .cobrir span{font-size:12.5px;color:var(--muted)}
+.cobrir .btn{min-height:44px;flex:none}
+.estacao h2{font-size:20px;font-weight:800;line-height:1.2} .estacao .photo{width:100%;max-width:320px;margin-top:0}
+.mail-c{flex:0 1 240px;min-width:0} .mail-c .inp{width:100%}

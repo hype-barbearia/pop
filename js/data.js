@@ -17,7 +17,9 @@ const PHOTO_URL = {};
 const hmT = t => t ? t.slice(0, 5) : '';
 
 /* Erro do Supabase vira mensagem legível */
-function check(res){ if (res.error) throw new Error(res.error.message || 'Erro ao falar com o servidor.'); return res.data; }
+function check(res){ if (res.error) throw Object.assign(new Error(res.error.message || 'Erro ao falar com o servidor.'), {code:res.error.code}); return res.data; }
+/* Ação que saiu do app (o banco recusa com HP001): não foi registrada, não é falha do sistema e não é reenviada */
+const descontinuada = e => e?.code === 'HP001';
 
 async function carregar(){
   setToday();
@@ -29,14 +31,16 @@ async function carregar(){
     const c = lerCache();
     if (semRede(e) && c && c.dia === TODAY_ISO) { rows = c.rows; OFFLINE = c.em; } else throw e;
   }
-  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg] = rows;
-  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg);
+  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest] = rows;
+  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest);
   await assinarFotos().catch(() => {});
 }
 
 /* Cópia local do último carregamento do dia (para abrir sem internet) */
 let OFFLINE = null;
-const CACHE_KEY = 'hype-pop-cache' + SUFIXO_OFFLINE;
+const CACHE_KEY = 'hype-pop-cache-v2' + SUFIXO_OFFLINE;
+/* A cópia anterior tinha a rotina dos parceiros: sai do aparelho ao abrir e nunca é lida */
+const apagarCacheAntigo = () => { try { localStorage.removeItem('hype-pop-cache' + SUFIXO_OFFLINE); } catch (e) {} };
 function salvarCache(rows){ if (typeof SIM !== 'undefined' && SIM) return; try { const j = JSON.stringify({dia:TODAY_ISO, em:nowMin(), rows}); if (j.length < 2.5e6) localStorage.setItem(CACHE_KEY, j); } catch (e) {} }
 function lerCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { return null; } }
 const limparCache = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} };
@@ -90,6 +94,7 @@ async function buscar(d30){
     [0, () => sb.from('dev_acessos').select('*').order('em', {ascending:false}).limit(40)],
     [1, () => sb.from('cultura_padroes').select('*').order('ordem')],
     [0, () => sb.from('cultura_registros').select('*').gte('data', d30).order('em', {ascending:false})],
+    [0, () => sb.from('fotos_estacao').select('*').gte('data', d30).order('data', {ascending:false})],
   ];
   const fixosOk = real && FIXOS && FIXOS.dia === TODAY_ISO && Date.now() - FIXOS.em < FIXOS_TTL;
   const histOk = real && HIST_DIA && HIST_DIA.dia === TODAY_ISO;
@@ -103,71 +108,90 @@ async function buscar(d30){
   return q;
 }
 
-function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg){
+function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest){
   aplicarTextos(cfg);
 
-  const people = pe.map(p => ({id:p.id, name:p.nome, role:p.papel, label:p.rotulo, turno:p.turno || '', folga:p.folga, socio:p.socio, hue:p.cor, email:p.email || '', active:p.ativo, ordem:p.ordem, fullName:p.nome_completo || p.nome, parceiro:p.parceiro}));
+  // Turno e folga só existem para a equipe CLT; os demais têm a disponibilidade combinada
+  const people = pe.map(p => ({id:p.id, name:p.nome, role:p.papel, label:p.rotulo, vinculo:p.vinculo || 'a_confirmar', disponibilidade:p.disponibilidade || '',
+    turno:p.vinculo === 'clt' ? p.turno || '' : '', folga:p.vinculo === 'clt' ? p.folga : null, socio:p.socio, hue:p.cor, email:p.email || '', active:p.ativo, ordem:p.ordem, fullName:p.nome_completo || p.nome}));
+  const pessoa = id => people.find(p => p.id === id), deParceiro = id => ehParceiro(pessoa(id));
+  ex = ex.filter(x => acompanhada(x, people));
   const pops = po.map(p => {
     const reads = {}; le.filter(r => r.pop_id === p.id).forEach(r => reads[r.pessoa_id] = Math.max(reads[r.pessoa_id] || 0, r.versao));
     return {id:p.id, title:p.titulo, area:p.area, roles:p.cargos, who:p.quem, owner:p.dono, freq:p.frequencia, objective:p.objetivo, materials:p.materiais || [], steps:p.passos || [],
       quality:p.qualidade || [], errors:p.erros || [], tables:p.tabelas, guide:p.guia, version:p.versao, updated:p.atualizado, approved:p.aprovado_por || 'Sócios', reads, versions:pv.filter(v => v.pop_id === p.id)};
   });
   const janelas = Object.fromEntries(ja.map(j => [j.id, j]));
-  const allTpls = ro.map(r => ({id:r.id, title:r.titulo, pop:r.pop_id, kind:r.tipo, verify:r.conferir, days:r.dias, each:r.cada || r.cada_papel || null, also:r.junto, every2:r.quinzenal,
+  const allTpls = ro.map(r => ({id:r.id, title:r.titulo, pop:r.pop_id, kind:r.tipo, verify:r.conferir, days:r.dias, each:r.cada || r.cada_papel || null, also:r.junto?.filter(id => !deParceiro(id)) || null, descontinuada:!!r.descontinuada, every2:r.quinzenal,
     active:r.ativo, rodizio:r.rodizio, ignoraFolga:r.ignora_folga,
     items:it.filter(i => i.rotina_id === r.id && i.ativo).map(i => ({id:i.id, t:i.texto, photo:i.foto, crit:i.critico, ordem:i.ordem, ref:i.foto_ref || null, how:i.instrucao || null})),
     allItems:it.filter(i => i.rotina_id === r.id),
     escala:Object.fromEntries(re.filter(e => e.rotina_id === r.id).map(e => [e.dow, e.pessoa_id])),
-    slots:ja.filter(j => j.rotina_id === r.id && j.ativo !== false).map(j => [hmT(j.inicio), hmT(j.prazo), j.responsavel, j.id, j.dias])}));
+    slots:ja.filter(j => j.rotina_id === r.id && j.ativo !== false).map(j => [hmT(j.inicio), hmT(j.prazo), j.responsavel, j.id, j.dias, j.substituto || null])}));
   const tpls = allTpls.filter(t => t.active || ex.some(x => x.rotina_id === t.id));
   const inst = ex.filter(x => tpls.some(t => t.id === x.rotina_id)).map(x => {
     const checks = {};
     ei.filter(c => c.execucao_id === x.id).forEach(c => checks[c.item_id] = {at:minOf(c.marcado_em), ok:c.ok, photo:c.foto_path || undefined, note:c.obs || ''});
-    return {id:x.id, avulso:!!x.agendamento_id, key:`${x.rotina_id}.${x.pessoa_id}.${x.janela_id ? hmT(janelas[x.janela_id]?.inicio).replace(':', '') : 'AVULSO'}`, tpl:x.rotina_id, who:x.pessoa_id,
+    return {id:x.id, avulso:!!x.agendamento_id, key:`${x.rotina_id}.${x.pessoa_id}.${x.janela_id ? hmT(janelas[x.janela_id]?.inicio).replace(':', '') : 'AVULSO'}`, tpl:x.rotina_id, who:x.pessoa_id, titular:x.titular_id || null, janela:x.janela_id,
       start:minOf(x.inicio), due:minOf(x.prazo), checks, doneAt:minOf(x.concluida_em),
       ver:x.conferido_em ? {at:minOf(x.conferido_em), res:x.conferido_resultado, note:x.conferido_obs || '', by:x.conferido_por} : null,
       sorteada:x.sorteada, notas:x.notas || '',
       redo:x.refazer_em ? {at:minOf(x.refazer_em), note:x.refazer_obs || ''} : null};
   });
-  const occ = oc.map(o => ({id:'OC-' + o.id, num:o.id, data:o.data, at:minOf(o.em), day:o.data !== TODAY_ISO ? dLabelISO(o.data) : null, who:o.pessoa_id, src:o.origem, inst:o.execucao_id,
+  // Ocorrência de rotina do parceiro é história: fica gravada, não aparece. O que o parceiro registra não tem hora (o banco grava 12:00)
+  const occ = oc.filter(o => !o.historico_parceiro && !(deParceiro(o.pessoa_id) && !/^Cliente ·/.test(o.origem || ''))).map(o => ({id:'OC-' + o.id, num:o.id, data:o.data, semHora:deParceiro(o.criado_por), at:deParceiro(o.criado_por) ? null : minOf(o.em),
+    day:o.data !== TODAY_ISO ? dLabelISO(o.data) : null, who:o.pessoa_id, src:o.origem, inst:o.execucao_id,
     title:o.titulo, desc:o.descricao || '', status:o.status, pop:o.pop_id, resp:o.responsavel_id, prazo:o.prazo, foto:o.foto_path, by:o.criado_por,
-    actions:oa.filter(a => a.ocorrencia_id === o.id).map(a => { const iso = recife(Date.parse(a.em)).toISOString().slice(0, 10); return {at:minOf(a.em), day:iso !== TODAY_ISO ? dLabelISO(iso) : null, by:a.por, t:a.texto}; })}));
+    actions:oa.filter(a => a.ocorrencia_id === o.id).map(a => { const iso = recife(Date.parse(a.em)).toISOString().slice(0, 10), sh = deParceiro(a.por);
+      return {data:iso, semHora:sh, at:sh ? null : minOf(a.em), day:iso !== TODAY_ISO ? dLabelISO(iso) : null, by:a.por, t:a.texto}; })}));
   const reminders = lb.filter(l => l.dias.includes(TODAY_WD) || !l.ativo).map(l => ({id:l.id, at:hmT(l.hora), text:l.texto, on:l.ativo, days:l.dias}));
   const allReminders = lb.map(l => ({id:l.id, at:hmT(l.hora), text:l.texto, on:l.ativo, days:l.dias}));
   const remDone = Object.fromEntries(lf.map(l => [l.lembrete_id, minOf(l.em)]));
-  const nudges = co.map(c => ({inst:c.execucao_id, at:minOf(c.em), by:c.por}));
+  const nudges = co.filter(c => inst.some(i => i.id === c.execucao_id)).map(c => ({inst:c.execucao_id, at:minOf(c.em), by:c.por}));
   const r = rg || {};
   const rules = {antes:r.antes ?? 10, escalar:r.escalar ?? 30, conferir:r.conferir ?? 30, meta:Number(r.meta ?? .9), rondas:r.rondas_surpresa ?? true, resumo:hmT(r.resumo) || '21:00', inicio:r.inicio_operacao || null, inicioHora:hmT(r.inicio_hora) || '',
-    nfDia:r.nf_dia_limite ?? 5, nfDas:r.nf_exigir_das ?? true, nfCnpj:r.nf_cnpj || '', nfRazao:r.nf_razao || '', nfDesc:r.nf_descricao || '', amostra:Number(r.conferir_amostra ?? 1), escalarSocios:!!r.escalar_socios, aprendizadoAte:r.aprendizado_ate || null};
+    nfCnpj:r.nf_cnpj || '', nfRazao:r.nf_razao || '', nfDesc:r.nf_descricao || '', amostra:Number(r.conferir_amostra ?? 1), escalarSocios:!!r.escalar_socios, aprendizadoAte:r.aprendizado_ate || null};
 
+  const semDesc = l => (l || []).filter(x => !allTpls.find(t => t.id === x.rotina_id)?.descontinuada);
   const ui = S?.ui || {...{view:'painel', tab:'hoje', f:{}, mode:'app'}, ...uiLoad(), open:null, pop:null, nao:null, more:false, selP:null};
-  S = {people, pops, tpls, allTpls, inst, occ, occ30:{}, reminders, remDone, nudges, rules, hist:hi || [], histDays:null, ui,
-    allReminders, docs:dfis, nfValores:nfv, agenda:ags, defs:defs || [], repo:repo || [], statusEq:Object.fromEntries((steq || []).map(x => [x.pessoa_id, x])), falhas7:f7 || [], falhas14:f14 || [], priv:priv || [], recursos:rec || [], devAcessos:dacc || [], culturaPadroes:cpad || [], culturaReg:creg || [], cfgTextos:cfg, ausencias:au, fechados:df, resumos:rs, fechadoHoje:df.find(x => x.data === TODAY_ISO) || null};
+  S = {people, pops, tpls, allTpls, inst, occ, occ30:{}, reminders, remDone, nudges, rules, hist:semParceiros(hi, people), histDays:null, ui,
+    allReminders, docs:dfis, nfValores:nfv, agenda:ags, defs:defs || [], repo:repo || [], statusEq:Object.fromEntries((steq || []).map(x => [x.pessoa_id, x])), falhas7:semDesc(f7), falhas14:semDesc(f14), priv:priv || [], recursos:rec || [], devAcessos:dacc || [], culturaPadroes:cpad || [], culturaReg:(creg || []).filter(c => ehCLT(pessoa(c.pessoa_id))), fotosEstacao:fest || [], cfgTextos:cfg, ausencias:au.filter(a => !deParceiro(a.pessoa_id)), fechados:df, resumos:rs, fechadoHoje:df.find(x => x.data === TODAY_ISO) || null};
   S.ui.now = horaAgora();
 }
 
 /* Fotos: links temporários para exibir */
 async function assinarFotos(){
   const refs = S.tpls.flatMap(t => t.items.map(x => x.ref));
-  const paths = [...S.inst.flatMap(i => Object.values(i.checks).map(c => c.photo)), ...S.occ.map(o => o.foto), ...refs].filter(Boolean).filter(p => !PHOTO_URL[p] && p !== 'treino');
+  const paths = [...S.inst.flatMap(i => Object.values(i.checks).map(c => c.photo)), ...S.occ.map(o => o.foto), ...S.fotosEstacao.map(f => f.foto_path), ...refs].filter(Boolean).filter(p => !PHOTO_URL[p] && p !== 'treino');
   if (!paths.length) return;
   const {data} = await sb.storage.from('fotos').createSignedUrls(paths, 6 * 3600);
   (data || []).forEach(d => { if (d.signedUrl) PHOTO_URL[d.path] = d.signedUrl; });
 }
 
-/* Reduz a foto da câmera antes de enviar (lado maior 1280 px, JPEG) */
-async function comprimir(file){
-  try {
-    const bmp = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', .8));
-  } catch (e) { return file; }
+/* Reduz a foto da câmera antes de enviar (lado maior 1280 px, JPEG). Redesenhar também tira a data e o local do arquivo. */
+async function redesenhar(file){
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .8));
+}
+async function comprimir(file){ try { return (await redesenhar(file)) || file; } catch (e) { return file; } }
+/* Para o que não pode levar horário: se não der para redesenhar, não envia o arquivo original */
+async function comprimirSemMeta(file){
+  const blob = await redesenhar(file).catch(() => null);
+  if (!blob) throw new Error('Não deu para preparar a foto. Tente tirar de novo.');
+  return blob;
 }
 async function enviarFoto(instId, itemId, file){
-  const blob = await comprimir(file), path = `${TODAY_ISO}/${instId}/${itemId}-${Date.now()}.jpg`;
+  const semHora = ehParceiro(me()), blob = await (semHora ? comprimirSemMeta : comprimir)(file), path = `${TODAY_ISO}/${instId}/${itemId}-${semHora ? crypto.randomUUID() : Date.now()}.jpg`;
   check(await sb.storage.from('fotos').upload(path, blob, {contentType:'image/jpeg'}));
   return path;
+}
+/* Foto da estação: só a imagem e a data. O caminho não tem dia nem hora. */
+async function enviarFotoEstacao(tipo, file){
+  const blob = await comprimirSemMeta(file), path = `estacao/${S.ui.user}/${crypto.randomUUID()}.jpg`;
+  check(await sb.storage.from('fotos').upload(path, blob, {contentType:'image/jpeg'}));
+  check(await sb.rpc('registrar_foto_estacao', {tipo, foto:path}));
 }
 
 /* Tempo real: qualquer mudança da equipe recarrega a tela */
@@ -187,21 +211,27 @@ const filaSalvar = f => { try { localStorage.setItem(FILA_KEY, JSON.stringify(f)
 const semRede = e => !navigator.onLine || /fetch|network|Failed to fetch|Load failed/i.test(String(e?.message || e));
 function enfileirar(fn, args){ const f = fila(); f.push({fn, args, em:Date.now()}); filaSalvar(f); }
 let ENVIANDO = false;
+/* Envia a fila em ordem. Só erro de rede segura a marcação; recusada pelo banco, ela sai da fila e conta como descartada */
 async function esvaziarFila(){
-  if (ENVIANDO || !navigator.onLine) return 0;
-  const f = fila(); if (!f.length) return 0;
-  ENVIANDO = true; let ok = 0;
+  const r = {enviadas:0, descartadas:0};
+  if (ENVIANDO || !navigator.onLine) return r;
+  const f = fila(); if (!f.length) return r;
+  ENVIANDO = true;
   try {
     while (f.length) {
       const x = f[0];
       const {error} = await sb.rpc(x.fn, x.args);
       if (error && semRede(error)) break;
-      f.shift(); filaSalvar(f); ok++;
-      if (error) registrarErro('Fila: ' + error.message, x.fn);
+      f.shift(); filaSalvar(f);
+      if (!error) { r.enviadas++; continue; }
+      r.descartadas++;
+      if (!descontinuada(error)) registrarErro('Fila: ' + error.message, x.fn);
     }
   } finally { ENVIANDO = false; }
-  return ok;
+  return r;
 }
+const avisoFila = r => [r.enviadas ? `${r.enviadas} ${r.enviadas === 1 ? 'marcação enviada' : 'marcações enviadas'}.` : '',
+  r.descartadas ? `${r.descartadas} ${r.descartadas === 1 ? 'marcação antiga saiu do app e não foi registrada' : 'marcações antigas saíram do app e não foram registradas'}.` : ''].filter(Boolean).join(' ');
 
 /* ---------- Notificações no celular ---------- */
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -232,10 +262,6 @@ window.addEventListener('unhandledrejection', e => registrarErro(e.reason?.messa
 /* ---------- Notas fiscais do Salão-Parceiro ---------- */
 function compMenos(n){ const d = recife(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - n, 1)).toISOString().slice(0, 10); }
 const compLabel = c => `${MESES[+c.slice(5, 7) - 1]} de ${c.slice(0, 4)}`;
-const compCurta = c => `${c.slice(5, 7)}/${c.slice(0, 4)}`;
-const compAtual = () => compMenos(1);                      // a nota de um mês é emitida no mês seguinte
-function prazoNF(comp){ const [y, m] = comp.split('-').map(Number), last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(S.rules.nfDia, last))).toISOString().slice(0, 10); }
-function prazoDAS(comp){ const [y, m] = comp.split('-').map(Number); return new Date(Date.UTC(y, m, 20)).toISOString().slice(0, 10); }
 /* Notas quinzenais: período começa no dia 1 (vence dia 16) ou no dia 16 (vence dia 1º do mês seguinte) */
 const isoUTC = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
 const perAtual = () => { const d = recife(), y = d.getUTCFullYear(), m = d.getUTCMonth(); return d.getUTCDate() >= 16 ? isoUTC(y, m, 1) : isoUTC(y, m - 1, 16); };

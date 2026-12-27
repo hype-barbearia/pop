@@ -6,12 +6,14 @@
    ========================================================= */
 const devVendo = () => !!S?.ui?.dev && S.ui.user !== S.ui.dev;
 const devPessoas = () => S.people.filter(p => p.active !== false && p.role !== 'dev');
+const devEquipe = p => !p.socio && !['socio', 'gerente'].includes(p.role);
 const devGrupos = () => [
   ['Sócio administrador', 'Edita tudo: rotinas, POPs, regras, pessoas. Vê o Modo TV.', devPessoas().filter(p => p.role === 'socio')],
   ['Sócio técnico', 'Dois modos no mesmo login: app de barbeiro e painel dos sócios (só leitura).', devPessoas().filter(p => p.socio && p.role !== 'socio')],
   ['Gerência', 'Tela Agora, conferência, ronda, equipe, ausências e ocorrências.', devPessoas().filter(p => p.role === 'gerente')],
-  ['Barbeiros parceiros', 'Tela Hoje, checklists, POPs, histórico e notas fiscais no Perfil.', devPessoas().filter(p => p.role === 'barbeiro' && !p.socio)],
-  ['Atendentes', 'Tela Hoje, checklists, POPs e histórico.', devPessoas().filter(p => p.role === 'atendente')],
+  ['Parceiros', 'Foto da estação, POPs para consulta, registros de clientes e notas fiscais. Sem checklist.', devPessoas().filter(p => devEquipe(p) && ehParceiro(p))],
+  ['Equipe CLT', 'Tela Hoje, checklists, cobertura, POPs e histórico.', devPessoas().filter(p => devEquipe(p) && ehCLT(p))],
+  ['Vínculo a confirmar', 'Só consulta: não recebe checklist até um sócio definir o vínculo.', devPessoas().filter(p => devEquipe(p) && !ehParceiro(p) && !ehCLT(p))],
 ];
 const hmDev = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
@@ -43,7 +45,7 @@ function renderDev(){
     const botoes = p.socio && p.role !== 'socio'
       ? `<button class="btn sm primary" data-act="devVer" data-id="${p.id}" data-mode="app">App de barbeiro</button><button class="btn sm" data-act="devVer" data-id="${p.id}" data-mode="socio">Painel dos sócios</button>`
       : `<button class="btn sm primary" data-act="devVer" data-id="${p.id}">Ver como ${esc(p.name)}</button>`;
-    return `<div class="dv-p">${av(p)}<div class="grow"><b>${esc(p.fullName || p.name)}</b><span class="small muted block">${roleL(p)}${p.folga != null ? ` · folga ${WEEK[p.folga]}` : ''} · hoje: ${list.length ? `${st.done} de ${list.length} feitos${st.atrasado ? `, ${st.atrasado} atrasado` : ''}` : 'sem checklists'}</span>${statusChips(p.id)}</div><div class="btn-row">${botoes}</div></div>`; };
+    return `<div class="dv-p">${av(p)}<div class="grow"><b>${esc(p.fullName || p.name)}</b><span class="small muted block">${roleL(p)}${p.folga != null ? ` · folga ${WEEK[p.folga]}` : ''}${ehParceiro(p) ? '' : ` · hoje: ${list.length ? `${st.done} de ${list.length} feitos${st.atrasado ? `, ${st.atrasado} atrasado` : ''}` : 'sem checklists'}`}</span>${statusChips(p.id)}</div><div class="btn-row">${botoes}</div></div>`; };
   const tabela = (head, rows) => rows.length ? `<div class="tw"><table class="t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nada para mostrar.</p>';
   const quando = t => t ? new Date(t).toLocaleString('pt-BR', {timeZone:'America/Recife', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
   const diag = !d ? '<p class="small muted">Toque em Atualizar para ler o estado do sistema agora.</p>' : `
@@ -53,12 +55,12 @@ function renderDev(){
     <p class="day-h">Tarefas automáticas</p>
     ${tabela(['Tarefa', 'Agenda (UTC)', 'Última vez', 'Resultado', 'Falhas 24 h'], (d.tarefas || []).map(t => [esc(t.job.replace('hype_pop_', '')), `<code>${esc(t.quando)}</code>`, quando(t.ultima), t.ultimo_status === 'succeeded' ? chip('ok', 'good') : chip(esc(t.ultimo_status || '—'), 'bad'), t.falhas_24h ? chip(t.falhas_24h, 'bad') : '0']))}
     <p class="day-h">Últimos avisos</p>
-    ${tabela(['Para', 'Aviso', 'Criado', 'Enviado'], (d.avisos.ultimos || []).map(n => [esc(person(n.pessoa_id)?.name || n.pessoa_id), esc(n.titulo), quando(n.criado_em), n.enviado_em ? quando(n.enviado_em) : chip('pendente', 'warn')]))}
+    ${tabela(['Para', 'Aviso', 'Criado', 'Enviado'], (d.avisos.ultimos || []).filter(n => !ehParceiro(person(n.pessoa_id))).map(n => [esc(person(n.pessoa_id)?.name || n.pessoa_id), esc(n.titulo), quando(n.criado_em), n.enviado_em ? quando(n.enviado_em) : chip('pendente', 'warn')]))}
     <p class="small muted">Respostas do servidor de envio nas últimas 24 h: ${(d.envio_http_24h || []).map(h => `${h.status_code ?? 'sem resposta'} (${h.c})`).join(', ') || 'nenhuma'}.</p>
     <p class="day-h">Acessos e aparelhos</p>
-    ${tabela(['Pessoa', 'Último acesso', 'Aparelhos com aviso'], (d.acessos || []).map(a => [esc(a.nome), a.ultimo_acesso ? quando(a.ultimo_acesso) : chip('nunca entrou', 'warn'), (d.aparelhos || []).find(x => x.pessoa_id === a.pessoa_id)?.n || '0']))}
+    ${tabela(['Pessoa', 'Último acesso', 'Aparelhos com aviso'], (d.acessos || []).filter(a => !ehParceiro(person(a.pessoa_id))).map(a => [esc(a.nome), a.ultimo_acesso ? quando(a.ultimo_acesso) : chip('nunca entrou', 'warn'), (d.aparelhos || []).find(x => x.pessoa_id === a.pessoa_id)?.n || '0']))}
     <p class="day-h">Erros registrados pelo app</p>
-    ${tabela(['Quando', 'Quem', 'Mensagem', 'Onde'], (d.erros || []).map(e => [quando(e.em), esc(person(e.pessoa_id)?.name || '—'), esc(e.msg), esc(e.ctx || '')]))}`;
+    ${tabela(['Quando', 'Quem', 'Mensagem', 'Onde'], (d.erros || []).map(e => [quando(e.em), ehParceiro(person(e.pessoa_id)) ? 'parceiro' : esc(person(e.pessoa_id)?.name || '—'), esc(e.msg), esc(e.ctx || '')]))}`;
   return `${ph('Acesso DEV · sistemas@hypebarbearia.com', 'Painel de desenvolvimento', 'Veja e teste o app exatamente como cada pessoa vê, com os dados reais de hoje. Tudo aqui é só leitura: nenhuma marcação, conferência ou edição é gravada. Para testar os gestos de um checklist sem gravar nada, use o checklist de treino dentro da visão de qualquer pessoa da equipe.')}
     <a class="card soft def-banner" href="versoes.html"><span><b>Versões: produção e teste</b><span class="small muted block">Qual versão está no app da equipe, qual está no teste e o que mudou em cada uma.</span></span><span class="btn sm">Abrir →</span></a>
     <section class="panel"><div class="panel-h"><h2>Ver o app como</h2><p>${devPessoas().length} pessoas</p></div>
@@ -120,9 +122,9 @@ document.addEventListener('change', e => {
 /* ---------- Simulador ---------- */
 function blocoSimulador(){
   return `<section class="panel stack gap14 sim-p"><div class="panel-h"><h2>Simulador</h2><p>${SIM ? 'ligado' : 'desligado'}</p></div>
-    <p class="small">Um dia fictício montado com as pessoas, a rotina e os POPs reais de hoje. Nele, todas as ações funcionam: marcar e concluir checklists, tirar foto, "Não deu", conferir, refazer, cobrar, ronda, ocorrências, reposição, clientes, ausências e assinatura de POPs. <b>Nada vai para o banco</b>: tudo fica neste aparelho e some ao sair do simulador.</p>
+    <p class="small">Um dia fictício montado com as pessoas, a rotina e os POPs reais de hoje. Nele, todas as ações funcionam: marcar e concluir checklists, assumir uma cobertura, tirar foto, "Não deu", conferir, refazer, cobrar, ronda, ocorrências, reposição, clientes, ausências e assinatura de POPs. <b>Nada vai para o banco</b>: tudo fica neste aparelho e some ao sair do simulador.</p>
     ${SIM ? `<div class="row gap6"><button class="btn primary" data-act="simReiniciar">Reiniciar o dia</button><button class="btn" data-act="simSair">Sair do simulador</button></div>
-      <p class="small muted">Use "Ver o app como" acima para agir como cada pessoa: marque como barbeiro, depois confira como gerente.</p>`
+      <p class="small muted">Use "Ver o app como" acima para agir como cada pessoa: marque como atendente, depois confira como gerente.</p>`
     : `<p class="small muted">Começar o dia às:</p><div class="row gap6">${['09:10', '12:15', '15:40', '19:50'].map(h => `<button class="btn sm ${h === '15:40' ? 'primary' : ''}" data-act="simIniciar" data-v="${h}">${h}</button>`).join('')}</div>`}</section>`;
 }
 

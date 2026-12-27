@@ -21,13 +21,13 @@ const NF_ROT = {valor:['Falta o valor', 'warn'], emitir:['Aguardando a nota', 'a
 const NF_PASSO = {valor:0, emitir:1, atrasada:1, recusada:1, conferir:2, ok:3};
 
 function nfResumo(per){
-  const ps = team().filter(p => p.parceiro), et = ps.map(p => nfEtapa(p.id, per));
+  const ps = team().filter(ehParceiro), et = ps.map(p => nfEtapa(p.id, per));
   const c = k => et.filter(e => k.includes(e)).length;
   return {ps, total:ps.length, valores:ps.length - c(['valor']), recebidas:c(['conferir', 'ok']), conferidas:c(['ok']), atrasadas:c(['atrasada']), aconferir:c(['conferir']), semValor:c(['valor']),
     soma:sum(ps, p => +(valorNF(p.id, per) || 0))};
 }
 function nfProximo(r, per){
-  if (!r.total) return 'Nenhum barbeiro marcado como parceiro.';
+  if (!r.total) return 'Ninguém com vínculo de parceiro.';
   if (r.semValor) return `Informe o valor de ${r.semValor} ${r.semValor === 1 ? 'barbeiro' : 'barbeiros'} para eles poderem emitir.`;
   if (r.aconferir) return `Confira ${r.aconferir} ${r.aconferir === 1 ? 'nota enviada' : 'notas enviadas'}.`;
   if (r.atrasadas) return `${r.atrasadas} ${r.atrasadas === 1 ? 'nota está atrasada' : 'notas estão atrasadas'}. Mande um lembrete pelo app.`;
@@ -35,7 +35,11 @@ function nfProximo(r, per){
   return `Aguardando ${r.total - r.recebidas} ${r.total - r.recebidas === 1 ? 'nota' : 'notas'} · ${prazoTxt(perPrazo(per))}.`;
 }
 
-/* ---------- Ações de um documento (nota ou DAS) ---------- */
+/* Comprovantes do DAS que já estavam no app: só consulta. O parceiro não envia mais DAS. */
+const dasEnviados = pid => S.docs.filter(d => d.pessoa_id === pid && d.tipo === 'das');
+const listaDas = l => l.map(d => `<div class="nf-das"><span>DAS de ${compLabel(d.competencia)}</span><button class="btn sm" data-act="verDoc" data-v="${esc(d.arquivo_path)}">Ver arquivo</button></div>`).join('');
+
+/* ---------- Ações de um documento ---------- */
 function nfDocAcoes(d, gestor){
   if (!d) return '';
   const rec = S.ui.nfRec === d.id;
@@ -60,9 +64,7 @@ function nfCartao(p, per, gestor){
       ${editando ? formValor('Salvar valor') : ''}` : ''}`;
   else acao = nfDocAcoes(d, gestor) + (e === 'ok' && d.revisado_por ? `<p class="small muted">Conferida por ${esc(first(person(d.revisado_por)))}${d.revisado_em ? ` em ${dLabelISO(String(d.revisado_em).slice(0, 10))}` : ''}.</p>` : '');
   const difer = d && d.valor != null && v != null && Math.abs(+d.valor - +v) > .005;
-  const das = S.rules.nfDas ? (() => { const comp = compAtual(), dd = docDe(p.id, comp, 'das'), atras = !docOk(dd) && TODAY_ISO > prazoDAS(comp);
-    return `<div class="nf-das"><span>DAS de ${compLabel(comp)}</span>${dd ? docChip(dd) : chip(atras ? 'atrasado' : `pendente · vence ${dLabelISO(prazoDAS(comp))}`, atras ? 'bad' : 'warn')}
-      ${dd ? `<details class="nf-das-d" id="det-das-${p.id}"><summary class="small">ver</summary>${nfDocAcoes(dd, gestor)}</details>` : ''}</div>`; })() : '';
+  const ld = dasEnviados(p.id), das = ld.length ? `<details class="nf-das-d" id="det-das-${p.id}"><summary class="small">Comprovantes do DAS (${ld.length})</summary>${listaDas(ld)}</details>` : '';
   return `<article class="nf-c st-${e}">
     <header class="nf-h">${av(p)}<div class="grow"><b>${esc(p.fullName || p.name)}</b>${chip(rot, tom)}</div><div class="nf-v"><span>valor</span><b class="num">${v != null ? brlTxt(v) : '—'}</b></div></header>
     <ol class="nf-steps" aria-label="Passos da nota de ${esc(p.name)}">${['Valor informado', 'Nota enviada', 'Conferida'].map((t, k) => `<li class="${k < passo ? 'feito' : k === passo ? (e === 'atrasada' || e === 'recusada' ? 'agora bad' : 'agora') : ''}"><i>${k < passo ? '✓' : k + 1}</i><span>${t}</span></li>`).join('')}</ol>
@@ -80,13 +82,13 @@ function blocoNotas(per, phone){
     <div class="nf-top"><div><p class="eyebrow">Quinzena de ${perLabel(per)}</p><h3 class="h-sm">${esc(nfProximo(r, per))}</h3><p class="small muted">Prazo da nota: ${prazoTxt(perPrazo(per))} · total da quinzena <b>${brlTxt(r.soma)}</b></p></div></div>
     <div class="nf-funil">${[['Valores informados', r.valores, ''], ['Notas recebidas', r.recebidas, r.atrasadas ? 'bad' : ''], ['Conferidas', r.conferidas, r.conferidas === r.total && r.total ? 'good' : '']].map(([t, n, k]) =>
       `<div class="nf-f ${k}"><span>${t}</span><b class="num">${n}<small>/${r.total}</small></b><div class="bar"><i style="width:${pc(n, r.total)}%"></i></div></div>`).join('')}</div>
-    ${r.total ? `<div class="nf-grid">${r.ps.map(p => nfCartao(p, per, gestor)).join('')}</div>` : '<p class="muted small">Nenhum profissional-parceiro marcado. Marque em Equipe, na ficha de cada barbeiro.</p>'}
+    ${r.total ? `<div class="nf-grid">${r.ps.map(p => nfCartao(p, per, gestor)).join('')}</div>` : '<p class="muted small">Nenhum profissional-parceiro. O vínculo é definido em Equipe, na ficha da pessoa.</p>'}
   </section>`;
 }
 
 /* ---------- Página dos sócios ---------- */
 function pgNotas(){
-  const per = periodos(6).includes(S.ui.f.per) ? S.ui.f.per : perAtual(), ps = team().filter(p => p.parceiro), hist = periodos(6).slice().reverse();
+  const per = periodos(6).includes(S.ui.f.per) ? S.ui.f.per : perAtual(), ps = team().filter(ehParceiro), hist = periodos(6).slice().reverse();
   const sim = e => ({ok:['✓', 'good', 'conferida'], conferir:['●', 'acc', 'enviada, para conferir'], emitir:['○', '', 'aguardando a nota'], valor:['–', 'mute', 'sem valor'], atrasada:['!', 'bad', 'atrasada'], recusada:['✕', 'bad', 'recusada']}[e]);
   return `${ph(eyebrow(), 'Notas fiscais', 'Salão-Parceiro (Lei 13.352/2016): a cada quinzena a gestão informa o valor da cota-parte de cada barbeiro parceiro, ele emite a NFS-e para a HYPE e envia pelo app. Aqui você acompanha cada um em três passos.')}
     ${!S.rules.nfCnpj || !S.rules.nfRazao ? `<p class="callout"><b>Faltam dados da Hype para a nota${!S.rules.nfCnpj ? ' (CNPJ)' : ''}${!S.rules.nfRazao ? ' (razão social)' : ''}.</b> ${canEdit() ? 'Preencha em Gerência e regras.' : 'O Victor preenche em Gerência e regras.'}</p>` : ''}
@@ -117,8 +119,8 @@ document.addEventListener('submit', e => {
    Visão do barbeiro parceiro (Perfil): a nota da quinzena em três passos
    ========================================================= */
 function perfilNotas(p){
-  const opts = periodos(4), per = opts.includes(S.ui.f.perP) ? S.ui.f.perP : opts[0], comp = compAtual();
-  const e = nfEtapa(p.id, per), nf = docDe(p.id, per, 'nfse'), das = docDe(p.id, comp, 'das'), valor = valorNF(p.id, per), passo = NF_PASSO[e];
+  const opts = periodos(4), per = opts.includes(S.ui.f.perP) ? S.ui.f.perP : opts[0], ld = dasEnviados(p.id);
+  const e = nfEtapa(p.id, per), nf = docDe(p.id, per, 'nfse'), valor = valorNF(p.id, per), passo = NF_PASSO[e];
   const desc = (S.rules.nfDesc || '').replace('{periodo}', perLabel(per)).replace('{mes}', perLabel(per));
   const enviadoEm = d => dLabelISO(recife(Date.parse(d.enviado_em)).toISOString().slice(0, 10));
   const copiar = (rot, txt) => `<div class="nf-dado"><div class="grow"><span>${rot}</span><b>${esc(txt || 'a definir pelos sócios')}</b></div>${txt ? `<button class="btn sm" data-act="copiarTexto" data-v="${esc(txt)}">Copiar</button>` : ''}</div>`;
@@ -141,9 +143,7 @@ function perfilNotas(p){
       <div class="nf-v"><span>valor a emitir</span><b class="num">${valor != null ? brlTxt(valor) : '—'}</b></div></div>
     <ol class="nf-steps">${['Valor informado', 'Nota enviada', 'Conferida'].map((t, k) => `<li class="${k < passo ? 'feito' : k === passo ? (e === 'atrasada' || e === 'recusada' ? 'agora bad' : 'agora') : ''}"><i>${k < passo ? '✓' : k + 1}</i><span>${t}</span></li>`).join('')}</ol>
     <div class="nf-acao">${corpo}</div>
-    ${S.rules.nfDas ? `<div class="nf-das-me ${docOk(das) ? 'ok' : ''}"><div class="grow"><b>DAS do MEI de ${compLabel(comp)}</b><span class="small muted">${das ? `${das.status === 'recusada' ? 'Recusado' : 'Enviado'} em ${enviadoEm(das)}` : `Vence dia ${dLabelISO(prazoDAS(comp))}. Pague e envie o comprovante.`}</span>
-        ${das?.status === 'recusada' && das.obs ? `<span class="nf-motivo">${esc(das.obs)}</span>` : ''}</div>${docChip(das)}
-      ${!docOk(das) ? `<form class="stack gap8 nf-das-f" data-form="doc" data-tipo="das" data-comp="${comp}">${arquivo('das')}<button class="btn primary">Enviar comprovante</button></form>` : ''}</div>` : ''}
+    ${ld.length ? `<details class="prev" id="det-das"><summary class="small"><b>Comprovantes do DAS</b></summary>${listaDas(ld)}</details>` : ''}
     <details class="prev"><summary class="small"><b>Suas últimas quinzenas</b></summary><div class="feed">${periodos(6).map(c => `<div class="feed-i"><div><b>${perLabel(c)}</b><span>${valorNF(p.id, c) != null ? brlTxt(valorNF(p.id, c)) : 'valor não informado'}</span></div><div class="r">${chip(...NF_ROT[nfEtapa(p.id, c)])}</div></div>`).join('')}</div></details></section>`;
 }
 Object.assign(A, {copiarTexto(d){ navigator.clipboard?.writeText(d.v).then(() => toast('Copiado.'), () => toast('Selecione o texto e copie.')); }});

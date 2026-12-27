@@ -1,0 +1,12 @@
+{
+  "name": "hype-pop-testes-banco",
+  "private": true,
+  "description": "Testes do banco do Hype POP: aplica supabase/migrations em PGlite ou, com DATABASE_URL, em Postgres 17.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "pg": "8.23.1"
+  }
+}

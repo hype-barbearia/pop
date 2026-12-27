@@ -23,18 +23,19 @@ async function carregarDia(iso){
       sb.from('execucao_itens').select('*, execucoes!inner(data)').eq('execucoes.data', iso),
       sb.from('cobrancas').select('*, execucoes!inner(data)').eq('execucoes.data', iso).order('em'),
     ])).map(check);
+    const doDia = ex.filter(x => S.allTpls.some(t => t.id === x.rotina_id) && acompanhada(x));   // o mesmo filtro de hoje
     const janelas = Object.fromEntries(S.allTpls.flatMap(t => t.slots.map(s => [s[3], s[0]])));
-    const inst = ex.filter(x => S.allTpls.some(t => t.id === x.rotina_id)).map(x => {
+    const inst = doDia.map(x => {
       const checks = {};
       ei.filter(c => c.execucao_id === x.id).forEach(c => checks[c.item_id] = {at:minOf(c.marcado_em), ok:c.ok, photo:c.foto_path || undefined, note:c.obs || ''});
-      return {id:x.id, avulso:!!x.agendamento_id, key:`${x.rotina_id}.${x.pessoa_id}.${janelas[x.janela_id] || 'AVULSO'}`, tpl:x.rotina_id, who:x.pessoa_id,
+      return {id:x.id, avulso:!!x.agendamento_id, key:`${x.rotina_id}.${x.pessoa_id}.${janelas[x.janela_id] || 'AVULSO'}`, tpl:x.rotina_id, who:x.pessoa_id, titular:x.titular_id || null, janela:x.janela_id,
         start:minOf(x.inicio), due:minOf(x.prazo), checks, doneAt:minOf(x.concluida_em),
         ver:x.conferido_em ? {at:minOf(x.conferido_em), res:x.conferido_resultado, note:x.conferido_obs || '', by:x.conferido_por} : null,
         sorteada:x.sorteada, notas:x.notas || '', passado:true,
         redo:x.refazer_em ? {at:minOf(x.refazer_em), note:x.refazer_obs || ''} : null};
     });
-    const itensUsados = new Set(ei.map(c => c.item_id));
-    DIAS[iso] = {inst, nudges:co.map(c => ({inst:c.execucao_id, at:minOf(c.em), by:c.por})), itensUsados, carregado_em:Date.now()};
+    const itensUsados = new Set(ei.filter(c => inst.some(i => i.id === c.execucao_id)).map(c => c.item_id));
+    DIAS[iso] = {inst, nudges:co.filter(c => inst.some(i => i.id === c.execucao_id)).map(c => ({inst:c.execucao_id, at:minOf(c.em), by:c.por})), itensUsados, carregado_em:Date.now()};
     const fotos = inst.flatMap(i => Object.values(i.checks).map(c => c.photo)).filter(p => p && !PHOTO_URL[p]);
     if (fotos.length) { const {data} = await sb.storage.from('fotos').createSignedUrls(fotos, 6 * 3600); (data || []).forEach(d => { if (d.signedUrl) PHOTO_URL[d.path] = d.signedUrl; }); }
   } catch (e) { DIAS[iso] = {erro:e.message || 'erro', inst:[], nudges:[], itensUsados:new Set()}; }
@@ -74,9 +75,9 @@ function barraDias(){
 
 /* Ocorrências registradas naquele dia */
 function occDoDia(iso){
-  const l = (S.occ || []).filter(o => o.data === iso);
+  const l = (S.occ || []).filter(o => o.data === iso && !ehParceiro(person(o.who)));
   if (!l.length) return '';
-  return `<section class="panel"><div class="panel-h"><h2>Ocorrências deste dia</h2><p>${l.length}</p></div><div class="stack gap6">${l.map(o => `<div class="rem"><span class="num"><b>${hm(o.at)}</b></span><span class="grow"><b>${esc(o.title)}</b><span class="small muted block">${esc(o.src || '')}${o.who ? ' · ' + esc(first(person(o.who))) : ''} · ${o.status === 'resolvida' ? 'resolvida' : 'em aberto'}</span></span>${o.foto && PHOTO_URL[o.foto] ? photo(o.title, o.at, o.foto) : ''}</div>`).join('')}</div></section>`;
+  return `<section class="panel"><div class="panel-h"><h2>Ocorrências deste dia</h2><p>${l.length}</p></div><div class="stack gap6">${l.map(o => `<div class="rem"><span class="num"><b>${o.semHora ? '' : hm(o.at)}</b></span><span class="grow"><b>${esc(o.title)}</b><span class="small muted block">${esc(o.src || '')}${o.who ? ' · ' + esc(first(person(o.who))) : ''} · ${o.status === 'resolvida' ? 'resolvida' : 'em aberto'}</span></span>${o.foto && PHOTO_URL[o.foto] ? photo(o.title, o.at, o.foto) : ''}</div>`).join('')}</div></section>`;
 }
 
 /* Linha do dia: hoje como antes; dia passado com os dados daquele dia */

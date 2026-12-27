@@ -22,17 +22,14 @@ const CULTURA = {
   ],
 };
 
-/* Escala, rodízios e reuniões (POP, págs. 6 e 17) */
+/* Funcionamento e reuniões da equipe CLT (POP-10). O que estiver salvo em Informações da casa vale mais.
+   Turnos e folgas ficam em cada pessoa; disponibilidade de parceiro é combinada e aparece só na ficha. */
 const ESCALA = {
-  horario:'Segunda a sexta, 09h às 20h. Sábado, 09h às 18h, e todos os barbeiros chegam às 08:50.',
+  horario:'Segunda a sexta, 09h às 20h. Sábado, 09h às 18h.',
   posicoes:'Posição padrão: Magda no balcão do Lounge, Suellen no sofá da recepção.',
-  turnos:[['breno','Abertura · 08:50','Quarta'], ['daniel','Abertura · 08:50','Quarta'], ['durval','Fechamento · 10:50','Terça'], ['heberth','Fechamento · 10:50','Terça'],
-    ['robson','Sem horário fixo, em geral da abertura ao fechamento','Segunda'], ['magda','Abertura · almoço 12h às 13h','A definir'], ['suellen','Fechamento · almoço 14h às 15h','A definir']],
-  rodizios:[['Retirada das grades, 08:50','Diário','Barbeiros presentes'], ['Fechamento das grades','Seg · Qua · Sex','Durval e Heberth'], ['Fechamento das grades','Ter · Qui · Sáb','Breno e Daniel'],
-    ['Limpeza da bancada infantil','Diário','Barbeiros, em revezamento (escala por dia a definir)'], ['Aguar as plantas','Seg · Qui','Atendentes, em revezamento (escala por dia a definir)'], ['Limpeza dos gradis e produtos','Seg · Qua · Sex','Atendentes, alternando (escala por dia a definir)'],
-    ['Reunião de técnicas','Seg · quinzenal','Robson']],
-  reunioes:[['Segunda','14:00 às 15:00','Gestão','Semanal'], ['Segunda','19:00 às 19:30','Alinhamento semanal','Semanal'], ['Segunda','19:30 às 20:30','Técnicas com Robson','Quinzenal: 19/10, 02/11, 16/11, 30/11 e 14/12'],
-    ['Terça','09:00 às 11:30','One-on-ones de 30 min: Breno 09:00, Magda 09:30, Daniel 10:00, Heberth 10:30, Suellen 11:00','Semanal. A definir: terça é a folga do Heberth'],
-    ['Quarta','09:00 às 10:00','One-on-ones de 30 min: Durval 09:00, Jessica 09:30','Semanal']],
+  reunioes:[['Segunda','14:00 às 15:00','Gestão','Semanal'], ['Segunda','19:00 às 19:30','Alinhamento semanal','Semanal'],
+    ['A combinar','Agendado no app','Encontro de técnicas com o Robson','Convite: a participação é facultativa'],
+    ['Terça','09:30 às 11:30','One-on-ones de 30 min: Magda 09:30, Suellen 11:00','Semanal'],
+    ['Quarta','09:30 às 10:00','One-on-one de 30 min: Jessica 09:30','Semanal']],
 };
 

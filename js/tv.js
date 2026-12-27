@@ -14,7 +14,7 @@ const TV_SLIDES = [
   ['ocorrencias', 'Ocorrências em aberto', 'O que ainda precisa ser resolvido.', true],
   ['reposicao', 'Reposição', 'Material pedido que ainda não chegou.', false],
   ['pops', 'POPs para assinar', 'Quantos termos de ciência faltam.', false],
-  ['pessoas', 'Por pessoa', 'O % no prazo de cada um, em ordem alfabética. Expõe a equipe na frente de todos: use com cuidado, principalmente com os parceiros.', false],
+  ['pessoas', 'Por pessoa', 'O % no prazo de cada um, em ordem alfabética, só da equipe CLT. Expõe a equipe na frente de todos: use com cuidado.', false],
   ['recado', 'Recado do Victor', 'Uma mensagem sua para fechar a reunião.', true],
 ];
 const TV_AUTO = [[0, 'Só quando eu passar'], [15, 'A cada 15 segundos'], [30, 'A cada 30 segundos'], [60, 'A cada 1 minuto']];
@@ -51,8 +51,11 @@ const slide = (eyebrow, titulo, corpo, extra = '') => `<section class="tvs ${ext
 const vazio = txt => `<p class="tvs-vazio">${txt}</p>`;
 
 function tvSlides(cfg, d){
+  // Parceiro não entra em número, nome nem citação
+  d = {...d, tot:semParceiros(d.tot), porDia:d.porDia.map(r => semParceiros(r)), falhas:d.falhas.filter(f => !rotDescontinuada(f.rotina_id))};
+  const deParceiro = o => ehParceiro(person(o.who));
   const on = k => cfg.on[k], out = [], per = `${tvDataTxt(d.p.de)} a ${tvDataTxt(d.p.ate)}`;
-  const nome = pid => cfg.nomes ? esc(first(person(pid))) : '';
+  const nome = pid => cfg.nomes && !ehParceiro(person(pid)) ? esc(first(person(pid))) : '';
   const t = somar(d.tot), dentro = iso => iso >= d.p.de && iso <= d.p.ate;
   const ron = somar(d.tot.filter(r => r.rotina_id === 'RON'));
   const occP = S.occ.filter(o => o.data && dentro(o.data));
@@ -85,11 +88,11 @@ function tvSlides(cfg, d){
     const el = occP.filter(o => /elogio/.test(o.src || '')), rc = occP.filter(o => /reclama/.test(o.src || ''));
     const fala = o => `<blockquote class="${/elogio/.test(o.src) ? 'good' : 'bad'}">“${esc(o.desc || o.title)}”${o.who && nome(o.who) ? `<cite>sobre ${nome(o.who)}</cite>` : ''}</blockquote>`;
     out.push(slide(per, 'O que os clientes disseram', `<div class="tvs-nums two"><div class="good"><b>${el.length}</b><span>${el.length === 1 ? 'elogio' : 'elogios'}</span></div><div class="${rc.length ? 'bad' : ''}"><b>${rc.length}</b><span>${rc.length === 1 ? 'reclamação' : 'reclamações'}</span></div></div>
-      ${cfg.falas ? `<div class="tvs-quotes">${[...el.slice(0, 3), ...rc.slice(0, 2)].map(fala).join('')}</div>` : ''}${!el.length && !rc.length ? vazio('Nenhum registro de cliente no período. Lembre a equipe de registrar.') : ''}`));
+      ${cfg.falas ? `<div class="tvs-quotes">${[...el.filter(o => !deParceiro(o)).slice(0, 3), ...rc.filter(o => !deParceiro(o)).slice(0, 2)].map(fala).join('')}</div>` : ''}${!el.length && !rc.length ? vazio('Nenhum registro de cliente no período. Lembre a equipe de registrar.') : ''}`));
   }
 
   if (on('ocorrencias')) {
-    const ab = occOpen().filter(o => !/elogio/.test(o.src || '')), res = occP.filter(o => o.status === 'resolvida' && !/elogio/.test(o.src || '')).length;
+    const ab = occOpen().filter(o => !/elogio/.test(o.src || '') && !deParceiro(o)), res = occP.filter(o => !deParceiro(o) && o.status === 'resolvida' && !/elogio/.test(o.src || '')).length;
     out.push(slide(per, 'Ocorrências em aberto', !ab.length ? vazio(`Nenhuma ocorrência em aberto.${res ? ` ${res} resolvidas no período.` : ''}`) : `<ul class="tvs-list dots">${ab.slice(0, 6).map(o =>
       `<li><span><b>${esc(o.title)}</b><small>${esc(o.src || '')}${o.resp && nome(o.resp) ? ` · com ${nome(o.resp)}` : ''}${o.prazo ? ` · prazo ${dLabelISO(o.prazo)}` : ''}</small></span></li>`).join('')}</ul>
       <p class="tvs-sub">${ab.length} em aberto${res ? ` · ${res} resolvidas no período` : ''}</p>`));
@@ -104,7 +107,7 @@ function tvSlides(cfg, d){
 
   if (on('pessoas')) {
     const por = {}; d.tot.forEach(r => (por[r.pessoa_id] ??= []).push(r));
-    const linhas = team().filter(p => por[p.id]).sort((a, b) => a.name.localeCompare(b.name)).map(p => ({p, ...somar(por[p.id])})).filter(x => x.prev);
+    const linhas = equipeCLT().filter(p => por[p.id]).sort((a, b) => a.name.localeCompare(b.name)).map(p => ({p, ...somar(por[p.id])})).filter(x => x.prev);
     out.push(slide(per, 'Por pessoa', !linhas.length ? vazio('Sem dados no período.') : `<div class="tvs-rows">${linhas.map(x =>
       `<div class="tvs-row ${tom(x.ok, x.prev)}"><span class="n">${esc(first(x.p))}</span><span class="b"><i style="width:${100 * x.ok / x.prev}%"></i></span><b>${pctTxt(x.ok, x.prev)}</b><small>${x.ok} de ${x.prev}</small></div>`).join('')}</div>`));
   }
