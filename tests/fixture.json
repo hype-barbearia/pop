@@ -14,7 +14,9 @@
 "ordem": 0,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": false,
-"nome_completo": "Victor Teste"
+"nome_completo": "Victor Teste",
+"vinculo": "socio",
+"disponibilidade": null
 },
 {
 "id": "jessica",
@@ -30,7 +32,9 @@
 "ordem": 1,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": false,
-"nome_completo": "Jessica Teste"
+"nome_completo": "Jessica Teste",
+"vinculo": "clt",
+"disponibilidade": null
 },
 {
 "id": "robson",
@@ -38,79 +42,89 @@
 "email": "t.robson@exemplo.invalid",
 "papel": "barbeiro",
 "rotulo": "Sócio técnico · barbeiro",
-"turno": "sem horário fixo",
-"folga": 1,
+"turno": null,
+"folga": null,
 "socio": true,
 "cor": 28,
 "ativo": true,
 "ordem": 2,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": false,
-"nome_completo": "Robson Teste"
+"nome_completo": "Robson Teste",
+"vinculo": "socio",
+"disponibilidade": null
 },
 {
 "id": "breno",
 "nome": "Breno",
 "email": "t.breno@exemplo.invalid",
 "papel": "barbeiro",
-"rotulo": "Barbeiro de abertura",
-"turno": "abertura, 08:50",
-"folga": 3,
+"rotulo": "Barbeiro parceiro",
+"turno": null,
+"folga": null,
 "socio": false,
 "cor": 345,
 "ativo": true,
 "ordem": 3,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": true,
-"nome_completo": "Breno Teste"
+"nome_completo": "Breno Teste",
+"vinculo": "parceiro",
+"disponibilidade": "Segunda, terça e de quinta a sábado"
 },
 {
 "id": "daniel",
 "nome": "Daniel",
 "email": "t.daniel@exemplo.invalid",
 "papel": "barbeiro",
-"rotulo": "Barbeiro de abertura",
-"turno": "abertura, 08:50",
-"folga": 3,
+"rotulo": "Barbeiro parceiro",
+"turno": null,
+"folga": null,
 "socio": false,
 "cor": 145,
 "ativo": true,
 "ordem": 4,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": true,
-"nome_completo": "Daniel Teste"
+"nome_completo": "Daniel Teste",
+"vinculo": "parceiro",
+"disponibilidade": null
 },
 {
 "id": "durval",
 "nome": "Durval",
 "email": "t.durval@exemplo.invalid",
 "papel": "barbeiro",
-"rotulo": "Barbeiro de fechamento",
-"turno": "fechamento, 10:50",
-"folga": 2,
+"rotulo": "Barbeiro parceiro",
+"turno": null,
+"folga": null,
 "socio": false,
 "cor": 205,
 "ativo": true,
 "ordem": 5,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": true,
-"nome_completo": "Durval Teste"
+"nome_completo": "Durval Teste",
+"vinculo": "parceiro",
+"disponibilidade": null
 },
 {
 "id": "heberth",
 "nome": "Heberth",
 "email": "t.heberth@exemplo.invalid",
 "papel": "barbeiro",
-"rotulo": "Barbeiro de fechamento",
-"turno": "fechamento, 10:50",
-"folga": 2,
+"rotulo": "Barbeiro parceiro",
+"turno": null,
+"folga": null,
 "socio": false,
 "cor": 262,
 "ativo": true,
 "ordem": 6,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": true,
-"nome_completo": "Heberth Teste"
+"nome_completo": "Heberth Teste",
+"vinculo": "parceiro",
+"disponibilidade": null
 },
 {
 "id": "magda",
@@ -126,7 +140,9 @@
 "ordem": 7,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": false,
-"nome_completo": "Magda Teste"
+"nome_completo": "Magda Teste",
+"vinculo": "clt",
+"disponibilidade": null
 },
 {
 "id": "suellen",
@@ -142,7 +158,9 @@
 "ordem": 8,
 "criado_em": "2026-11-13T22:32:37.007519+00:00",
 "parceiro": false,
-"nome_completo": "Suellen Teste"
+"nome_completo": "Suellen Teste",
+"vinculo": "clt",
+"disponibilidade": null
 },
 {
 "id": "sistemas",
@@ -157,7 +175,9 @@
 "socio": false,
 "parceiro": false,
 "turno": null,
-"folga": null
+"folga": null,
+"vinculo": "tecnico",
+"disponibilidade": null
 }
 ],
 "pops": [
@@ -207,7 +227,7 @@
 "crit": true
 },
 {
-"t": "Pontualidade e casa pronta: barbeiros de abertura às 08:50, barbeiros de fechamento às 10:50, sábado todos às 08:50. Bancada limpa antes de sair.",
+"t": "Casa pronta e bancada limpa.",
 "crit": true
 },
 {
@@ -219,7 +239,7 @@
 "erros": [],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 0,
@@ -230,10 +250,9 @@
 "titulo": "Abertura",
 "area": "abertura",
 "cargos": [
-"atendente",
-"barbeiro"
+"atendente"
 ],
-"quem": "Atendente de abertura (Magda) e barbeiros de abertura",
+"quem": "Equipe CLT de abertura",
 "dono": "Jessica",
 "frequencia": "Diário, 08:30 às 09:00",
 "objetivo": "A primeira impressão do dia é construída antes do primeiro cliente entrar.",
@@ -255,13 +274,7 @@
 "t": "Garantir que as playlists da recepção e do lavatório estejam tocando."
 },
 {
-"t": "08:50: barbeiros de abertura chegam e todos os barbeiros presentes retiram as grades."
-},
-{
-"t": "Os barbeiros de abertura ajudam a atendente na organização e conferência da abertura, exceto se já houver cliente para atender."
-},
-{
-"t": "10:50: chegada dos barbeiros de fechamento. Aos sábados, todos chegam às 08:50."
+"t": "Abrir as grades (pessoa da equipe CLT definida na rotina)."
 },
 {
 "t": "11:30: ligar e conferir o VIX da área gourmet."
@@ -271,7 +284,7 @@
 "erros": [],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 1,
@@ -338,9 +351,6 @@
 "materiais": [],
 "passos": [
 {
-"t": "Manter a lista de horário de chegada dos barbeiros: ela define a fila de atendimentos."
-},
-{
 "t": "Horário pedido e confirmado entra na agenda imediatamente. Tem prioridade sobre qualquer outra tarefa.",
 "crit": true
 },
@@ -368,7 +378,7 @@
 "erros": [],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 3,
@@ -376,12 +386,12 @@
 },
 {
 "id": "POP-04",
-"titulo": "Atendimento: atendentes",
+"titulo": "Atendimento",
 "area": "atendimento",
 "cargos": [
 "atendente"
 ],
-"quem": "Magda e Suellen",
+"quem": "Suellen; Magda cobre",
 "dono": "Jessica",
 "frequencia": "A cada cliente e durante o expediente",
 "objetivo": "O cliente sente a HYPE nos detalhes: o sorriso, a bandeja, o café no ponto, o Head Spa oferecido no momento certo.",
@@ -408,22 +418,13 @@
 "t": "Dominar a tabela de preços dos produtos e serviços."
 },
 {
-"t": "Conferir com regularidade a sala de Spa (organização e limpeza) e os banheiros."
-},
-{
-"t": "Aguar as plantas às segundas e quintas, em revezamento."
-},
-{
-"t": "Limpar gradis e produtos às segundas, quartas e sextas, alternando."
-},
-{
 "t": "TV do Lounge, por padrão, nos jogos da ESPN pelo Disney+."
 },
 {
 "t": "Posição padrão: Magda no balcão do Lounge, Suellen no sofá da recepção."
 },
 {
-"t": "Cumprir o horário de almoço: abertura 12h às 13h, fechamento 14h às 15h."
+"t": "Almoço das 14h às 15h, com cobertura da Magda."
 }
 ],
 "qualidade": [
@@ -434,7 +435,7 @@
 ],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 4,
@@ -448,7 +449,7 @@
 "barbeiro"
 ],
 "quem": "Breno, Daniel, Durval, Heberth e Robson",
-"dono": "Robson (técnica) e Jessica (rotina)",
+"dono": "Sócios",
 "frequencia": "Todo o expediente",
 "objetivo": "O barbeiro HYPE é um artista técnico: entrega estética com estratégia e cuida do espaço como cuida do corte.",
 "materiais": [],
@@ -461,7 +462,7 @@
 "crit": true
 },
 {
-"t": "Limpar a bancada infantil diariamente, em revezamento."
+"t": "Bancada infantil limpa por quem usou, no revezamento combinado entre os barbeiros."
 },
 {
 "t": "Atenção constante ao cumprimento dos horários dos clientes."
@@ -473,13 +474,10 @@
 "t": "Cliente chegou? Barbeiros sentados no sofá cedem o lugar imediatamente."
 },
 {
-"t": "Sem atendimento e com atendentes sobrecarregadas: se prontificar a servir água, água com gás e café coado."
-},
-{
 "t": "Videogame: seu cliente chegou, encerre na hora. Mais de um cliente no Lounge sem jogar, encerre na hora."
 },
 {
-"t": "Participar da reunião de técnicas com o Robson, a cada duas semanas, na segunda às 19h30."
+"t": "Convite: encontro de técnicas com o Robson, em horário combinado. A participação é facultativa."
 }
 ],
 "qualidade": [
@@ -488,7 +486,7 @@
 "erros": [],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 5,
@@ -851,9 +849,9 @@
 "area": "fechamento",
 "cargos": [
 "atendente",
-"barbeiro"
+"gerente"
 ],
-"quem": "Atendente de fechamento (Suellen) e barbeiros",
+"quem": "Recepção no caixa e nas comandas; equipe CLT na limpeza final",
 "dono": "Jessica",
 "frequencia": "Diário, 20:00 (sábado 18:00)",
 "objetivo": "Fechar bem é abrir bem no dia seguinte. A casa fica pronta para a equipe da manhã.",
@@ -869,10 +867,7 @@
 "t": "Emitir o relatório da maquineta e grampear as vias de pagamento do dia."
 },
 {
-"t": "Barbeiros: limpar e organizar a própria bancada antes de sair."
-},
-{
-"t": "Fechar as grades conforme a escala: seg, qua e sex Durval e Heberth; ter, qui e sáb Breno e Daniel."
+"t": "Fechar as grades (pessoa da equipe CLT definida na rotina)."
 },
 {
 "t": "Antes de apagar as luzes, todas as comandas do dia fechadas e conferidas com o relatório da maquineta.",
@@ -883,7 +878,7 @@
 "erros": [],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 9,
@@ -894,7 +889,8 @@
 "titulo": "Rotina de reuniões",
 "area": "gestao",
 "cargos": [
-"todos"
+"gerente",
+"atendente"
 ],
 "quem": "Toda a equipe",
 "dono": "Jessica e Robson",
@@ -909,13 +905,13 @@
 "t": "Segunda, 19:00 às 19:30: alinhamento semanal."
 },
 {
-"t": "Segunda, 19:30 às 20:30: técnicas com Robson, a cada duas semanas, logo após o alinhamento."
+"t": "Convite: encontro de técnicas com o Robson, em horário combinado. A participação é facultativa."
 },
 {
-"t": "Terça: one-on-ones de 30 min com Breno 09:00, Magda 09:30, Daniel 10:00, Heberth 10:30 e Suellen 11:00."
+"t": "Terça: one-on-ones de 30 min com Magda 09:30 e Suellen 11:00."
 },
 {
-"t": "Quarta: one-on-ones com Durval 09:00 e Jessica 09:30."
+"t": "Quarta: one-on-one com Jessica 09:30."
 },
 {
 "t": "Pontualidade como em qualquer atendimento.",
@@ -928,10 +924,56 @@
 "erros": [],
 "tabelas": null,
 "guia": null,
-"versao": 1,
+"versao": 2,
 "atualizado": "out/2026",
 "aprovado_por": "Jessica e Victor",
 "ordem": 10,
+"ativo": true
+},
+{
+"id": "POP-11",
+"titulo": "Limpeza",
+"area": "atendimento",
+"cargos": [
+"atendente"
+],
+"quem": "Magda",
+"dono": "Jessica",
+"frequencia": "A cada cliente e durante o expediente",
+"objetivo": "O cliente sente a HYPE nos detalhes: o sorriso, a bandeja, o café no ponto, o Head Spa oferecido no momento certo.",
+"materiais": [],
+"passos": [
+{
+"t": "Banheiros e sala de Spa conferidos às 11h, 14h e 17h."
+},
+{
+"t": "Plantas às segundas e quintas."
+},
+{
+"t": "Gradis e produtos às segundas, quartas e sextas."
+},
+{
+"t": "Porta de vidro e área do Head Spa todos os dias."
+},
+{
+"t": "11:30: ligar e conferir o VIX da área gourmet."
+},
+{
+"t": "Almoço das 12h às 13h."
+}
+],
+"qualidade": [
+"Como oferecer o Head Spa: \"Já que você está aqui, gostaria de aproveitar e fazer o nosso Head Spa? É um momento de relaxamento para fechar o atendimento.\""
+],
+"erros": [
+"Pressionar o cliente para aceitar o Head Spa."
+],
+"tabelas": null,
+"guia": null,
+"versao": 1,
+"atualizado": "out/2026",
+"aprovado_por": "Jessica e Victor",
+"ordem": 11,
 "ativo": true
 }
 ],
@@ -957,7 +999,8 @@
 "ativo": true,
 "ordem": 0,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "BIN",
@@ -979,10 +1022,11 @@
 "cada_papel": null,
 "junto": null,
 "quinzenal": false,
-"ativo": true,
+"ativo": false,
 "ordem": 1,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": true
 },
 {
 "id": "BIS",
@@ -997,17 +1041,18 @@
 "cada_papel": "barbeiro",
 "junto": null,
 "quinzenal": false,
-"ativo": true,
+"ativo": false,
 "ordem": 2,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": true
 },
 {
 "id": "REC",
 "titulo": "Recepção aberta",
 "pop_id": "POP-02",
 "tipo": "check",
-"conferir": true,
+"conferir": false,
 "dias": [
 1,
 2,
@@ -1023,12 +1068,13 @@
 "ativo": true,
 "ordem": 3,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "PLA",
 "titulo": "Plantas aguadas",
-"pop_id": "POP-04",
+"pop_id": "POP-11",
 "tipo": "check",
 "conferir": true,
 "dias": [
@@ -1042,12 +1088,13 @@
 "ativo": true,
 "ordem": 4,
 "ignora_folga": false,
-"rodizio": true
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "GRD",
 "titulo": "Gradis e produtos limpos",
-"pop_id": "POP-04",
+"pop_id": "POP-11",
 "tipo": "check",
 "conferir": true,
 "dias": [
@@ -1062,7 +1109,8 @@
 "ativo": true,
 "ordem": 5,
 "ignora_folga": false,
-"rodizio": true
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "BIF",
@@ -1084,15 +1132,16 @@
 "cada_papel": null,
 "junto": null,
 "quinzenal": false,
-"ativo": true,
+"ativo": false,
 "ordem": 6,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": true
 },
 {
 "id": "AMB",
 "titulo": "Conferência de banheiros e Spa",
-"pop_id": "POP-04",
+"pop_id": "POP-11",
 "tipo": "check",
 "conferir": true,
 "dias": [
@@ -1110,7 +1159,8 @@
 "ativo": true,
 "ordem": 7,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "GOU",
@@ -1133,12 +1183,13 @@
 "ativo": true,
 "ordem": 8,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "POR",
 "titulo": "Porta de vidro e área do Head Spa",
-"pop_id": "POP-04",
+"pop_id": "POP-11",
 "tipo": "check",
 "conferir": true,
 "dias": [
@@ -1156,7 +1207,8 @@
 "ativo": true,
 "ordem": 9,
 "ignora_folga": false,
-"rodizio": true
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "RON",
@@ -1179,7 +1231,8 @@
 "ativo": true,
 "ordem": 10,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "INF",
@@ -1199,17 +1252,18 @@
 "cada_papel": null,
 "junto": null,
 "quinzenal": false,
-"ativo": true,
+"ativo": false,
 "ordem": 11,
 "ignora_folga": false,
-"rodizio": true
+"rodizio": true,
+"descontinuada": true
 },
 {
 "id": "FEC",
-"titulo": "Fechamento da barbearia",
+"titulo": "Caixa e comandas",
 "pop_id": "POP-09",
 "tipo": "check",
-"conferir": true,
+"conferir": false,
 "dias": [
 1,
 2,
@@ -1225,7 +1279,8 @@
 "ativo": true,
 "ordem": 12,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "BFE",
@@ -1245,10 +1300,11 @@
 "cada_papel": "barbeiro",
 "junto": null,
 "quinzenal": false,
-"ativo": true,
+"ativo": false,
 "ordem": 13,
 "ignora_folga": false,
-"rodizio": false
+"rodizio": false,
+"descontinuada": true
 },
 {
 "id": "GRA",
@@ -1268,10 +1324,11 @@
 "cada_papel": null,
 "junto": null,
 "quinzenal": false,
-"ativo": true,
+"ativo": false,
 "ordem": 14,
 "ignora_folga": false,
-"rodizio": true
+"rodizio": true,
+"descontinuada": true
 },
 {
 "id": "GES",
@@ -1289,7 +1346,8 @@
 "ativo": true,
 "ordem": 15,
 "ignora_folga": true,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "ALI",
@@ -1307,7 +1365,8 @@
 "ativo": true,
 "ordem": 16,
 "ignora_folga": true,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "TEC",
@@ -1325,7 +1384,8 @@
 "ativo": true,
 "ordem": 17,
 "ignora_folga": true,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "O1T",
@@ -1343,7 +1403,8 @@
 "ativo": true,
 "ordem": 18,
 "ignora_folga": true,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
 },
 {
 "id": "O1Q",
@@ -1361,7 +1422,80 @@
 "ativo": true,
 "ordem": 19,
 "ignora_folga": true,
-"rodizio": false
+"rodizio": false,
+"descontinuada": false
+},
+{
+"id": "GAB",
+"titulo": "Grades abertas",
+"pop_id": "POP-01",
+"tipo": "check",
+"conferir": true,
+"dias": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"cada": null,
+"cada_papel": null,
+"junto": null,
+"quinzenal": false,
+"ativo": true,
+"ordem": 20,
+"ignora_folga": false,
+"rodizio": false,
+"descontinuada": false
+},
+{
+"id": "GFE",
+"titulo": "Grades fechadas",
+"pop_id": "POP-09",
+"tipo": "check",
+"conferir": true,
+"dias": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"cada": null,
+"cada_papel": null,
+"junto": null,
+"quinzenal": false,
+"ativo": true,
+"ordem": 21,
+"ignora_folga": false,
+"rodizio": false,
+"descontinuada": false
+},
+{
+"id": "LIM",
+"titulo": "Limpeza final",
+"pop_id": "POP-09",
+"tipo": "check",
+"conferir": true,
+"dias": [
+1,
+2,
+3,
+4,
+5,
+6
+],
+"cada": null,
+"cada_papel": null,
+"junto": null,
+"quinzenal": false,
+"ativo": true,
+"ordem": 22,
+"ignora_folga": false,
+"rodizio": false,
+"descontinuada": false
 }
 ],
 "rotina_janelas": [
@@ -1372,7 +1506,8 @@
 "prazo": "09:00:00",
 "responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 2,
@@ -1381,7 +1516,8 @@
 "prazo": "09:00:00",
 "responsavel": null,
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 3,
@@ -1390,16 +1526,18 @@
 "prazo": "09:00:00",
 "responsavel": null,
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 4,
 "rotina_id": "REC",
 "inicio": "09:00:00",
 "prazo": "09:15:00",
-"responsavel": "magda",
+"responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": "suellen"
 },
 {
 "id": 5,
@@ -1408,16 +1546,18 @@
 "prazo": "12:00:00",
 "responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 6,
 "rotina_id": "GRD",
 "inicio": "10:00:00",
 "prazo": "12:00:00",
-"responsavel": "suellen",
+"responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 7,
@@ -1426,7 +1566,8 @@
 "prazo": "11:00:00",
 "responsavel": null,
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 8,
@@ -1435,7 +1576,8 @@
 "prazo": "11:30:00",
 "responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 9,
@@ -1444,16 +1586,18 @@
 "prazo": "14:30:00",
 "responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 10,
 "rotina_id": "AMB",
 "inicio": "17:00:00",
 "prazo": "17:30:00",
-"responsavel": "suellen",
+"responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": "suellen"
 },
 {
 "id": 11,
@@ -1462,7 +1606,8 @@
 "prazo": "11:45:00",
 "responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 12,
@@ -1471,7 +1616,8 @@
 "prazo": "16:00:00",
 "responsavel": "magda",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 13,
@@ -1480,7 +1626,8 @@
 "prazo": "12:30:00",
 "responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 14,
@@ -1489,7 +1636,8 @@
 "prazo": "17:00:00",
 "responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 15,
@@ -1500,7 +1648,8 @@
 "dias": [
 6
 ],
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 16,
@@ -1515,25 +1664,27 @@
 4,
 5
 ],
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 17,
 "rotina_id": "FEC",
 "inicio": "18:00:00",
 "prazo": "18:30:00",
-"responsavel": "suellen",
+"responsavel": "jessica",
 "dias": [
 6
 ],
-"ativo": true
+"ativo": true,
+"substituto": "suellen"
 },
 {
 "id": 18,
 "rotina_id": "FEC",
 "inicio": "20:00:00",
 "prazo": "20:30:00",
-"responsavel": "suellen",
+"responsavel": "jessica",
 "dias": [
 1,
 2,
@@ -1541,7 +1692,8 @@
 4,
 5
 ],
-"ativo": true
+"ativo": true,
+"substituto": "suellen"
 },
 {
 "id": 19,
@@ -1552,7 +1704,8 @@
 "dias": [
 6
 ],
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 20,
@@ -1567,7 +1720,8 @@
 4,
 5
 ],
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 21,
@@ -1578,7 +1732,8 @@
 "dias": [
 6
 ],
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 22,
@@ -1593,7 +1748,8 @@
 4,
 5
 ],
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 23,
@@ -1602,7 +1758,8 @@
 "prazo": "15:00:00",
 "responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 24,
@@ -1611,7 +1768,8 @@
 "prazo": "19:30:00",
 "responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 25,
@@ -1620,7 +1778,8 @@
 "prazo": "11:30:00",
 "responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
 },
 {
 "id": 26,
@@ -1629,7 +1788,74 @@
 "prazo": "10:00:00",
 "responsavel": "jessica",
 "dias": null,
-"ativo": true
+"ativo": true,
+"substituto": null
+},
+{
+"id": 27,
+"rotina_id": "GAB",
+"inicio": "08:30:00",
+"prazo": "09:00:00",
+"responsavel": "magda",
+"dias": null,
+"ativo": true,
+"substituto": null
+},
+{
+"id": 28,
+"rotina_id": "GFE",
+"inicio": "19:30:00",
+"prazo": "19:50:00",
+"responsavel": "suellen",
+"dias": [
+1,
+2,
+3,
+4,
+5
+],
+"ativo": true,
+"substituto": null
+},
+{
+"id": 29,
+"rotina_id": "GFE",
+"inicio": "17:30:00",
+"prazo": "17:50:00",
+"responsavel": "suellen",
+"dias": [
+6
+],
+"ativo": true,
+"substituto": null
+},
+{
+"id": 30,
+"rotina_id": "LIM",
+"inicio": "20:00:00",
+"prazo": "20:30:00",
+"responsavel": "suellen",
+"dias": [
+1,
+2,
+3,
+4,
+5
+],
+"ativo": true,
+"substituto": null
+},
+{
+"id": 31,
+"rotina_id": "LIM",
+"inicio": "18:00:00",
+"prazo": "18:30:00",
+"responsavel": "suellen",
+"dias": [
+6
+],
+"ativo": true,
+"substituto": null
 }
 ],
 "rotina_itens": [
@@ -1800,7 +2026,7 @@
 "texto": "Lista de chegada dos barbeiros atualizada",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2030,7 +2256,7 @@
 "texto": "Bancadas organizadas",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2100,7 +2326,7 @@
 "texto": "Copa limpa e organizada",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2110,7 +2336,7 @@
 "texto": "Lavatório limpo e organizado",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2120,7 +2346,7 @@
 "texto": "Salão limpo e organizado",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2130,7 +2356,7 @@
 "texto": "Cafeteira limpa e pronta para a manhã",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2140,7 +2366,7 @@
 "texto": "Banheiros conferidos",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2197,7 +2423,7 @@
 "id": "ALI.i2",
 "rotina_id": "ALI",
 "ordem": 2,
-"texto": "Presença registrada",
+"texto": "Presença da equipe CLT registrada",
 "foto": false,
 "critico": false,
 "ativo": true,
@@ -2230,7 +2456,7 @@
 "texto": "Presença dos barbeiros registrada",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2250,7 +2476,7 @@
 "texto": "Breno",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2270,7 +2496,7 @@
 "texto": "Daniel",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2280,7 +2506,7 @@
 "texto": "Heberth",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2300,7 +2526,7 @@
 "texto": "Durval",
 "foto": false,
 "critico": false,
-"ativo": true,
+"ativo": false,
 "foto_ref": null
 },
 {
@@ -2308,6 +2534,76 @@
 "rotina_id": "O1Q",
 "ordem": 2,
 "texto": "Jessica, com a sociedade",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "LIM.i1",
+"rotina_id": "LIM",
+"ordem": 1,
+"texto": "Copa limpa e organizada",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "LIM.i2",
+"rotina_id": "LIM",
+"ordem": 2,
+"texto": "Lavatório limpo e organizado",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "LIM.i3",
+"rotina_id": "LIM",
+"ordem": 3,
+"texto": "Salão limpo e organizado",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "LIM.i4",
+"rotina_id": "LIM",
+"ordem": 4,
+"texto": "Cafeteira limpa e pronta para a manhã",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "LIM.i5",
+"rotina_id": "LIM",
+"ordem": 5,
+"texto": "Banheiros conferidos",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "GAB.i1",
+"rotina_id": "GAB",
+"ordem": 1,
+"texto": "Grades abertas",
+"foto": false,
+"critico": false,
+"ativo": true,
+"foto_ref": null
+},
+{
+"id": "GFE.i1",
+"rotina_id": "GFE",
+"ordem": 1,
+"texto": "Grades fechadas",
 "foto": false,
 "critico": false,
 "ativo": true,
@@ -2361,7 +2657,7 @@
 {
 "id": 4,
 "hora": "14:00:00",
-"texto": "Almoço da Suellen: cobrir o sofá da recepção até 15h",
+"texto": "Almoço da Suellen: Magda cobre até 15h",
 "dias": [
 1,
 2,
@@ -2383,7 +2679,7 @@
 "resumo": "21:00:00",
 "inicio_operacao": "2026-11-01",
 "nf_dia_limite": 5,
-"nf_exigir_das": true,
+"nf_exigir_das": false,
 "nf_cnpj": "00000000000000",
 "nf_razao": "",
 "nf_descricao": "Serviços ... {mes}.",
@@ -2423,36 +2719,6 @@
 "pop_leituras": [],
 "dias_fechados": [],
 "rodizio_escala": [
-{
-"rotina_id": "POR",
-"dow": 1,
-"pessoa_id": "magda"
-},
-{
-"rotina_id": "POR",
-"dow": 2,
-"pessoa_id": "suellen"
-},
-{
-"rotina_id": "POR",
-"dow": 3,
-"pessoa_id": "magda"
-},
-{
-"rotina_id": "POR",
-"dow": 4,
-"pessoa_id": "suellen"
-},
-{
-"rotina_id": "POR",
-"dow": 5,
-"pessoa_id": "magda"
-},
-{
-"rotina_id": "POR",
-"dow": 6,
-"pessoa_id": "suellen"
-},
 {
 "rotina_id": "GRA",
 "dow": 1,
@@ -2519,7 +2785,7 @@
 {
 "chave": "escala",
 "valor": {
-"horario": "Segunda a sexta, 09h às 20h. Sábado, 09h às 18h, e todos os barbeiros chegam às 08:50.",
+"horario": "Segunda a sexta, 09h às 20h. Sábado, 09h às 18h.",
 "posicoes": "Posição padrão: Magda no balcão do Lounge, Suellen no sofá da recepção.",
 "reunioes": [
 [
@@ -2535,21 +2801,21 @@
 "Semanal"
 ],
 [
-"Variável",
-"Agendada no app",
-"Técnicas com Robson",
-"Data e horário marcados a cada reunião"
+"A combinar",
+"Agendado no app",
+"Encontro de técnicas com o Robson",
+"Convite: a participação é facultativa"
 ],
 [
 "Terça",
-"09:00 às 11:30",
-"One-on-ones de 30 min: Breno 09:00, Magda 09:30, Daniel 10:00, Heberth 10:30, Suellen 11:00",
+"09:30 às 11:30",
+"One-on-ones de 30 min: Magda 09:30, Suellen 11:00",
 "Semanal"
 ],
 [
 "Quarta",
-"09:00 às 10:00",
-"One-on-ones de 30 min: Durval 09:00, Jessica 09:30",
+"09:30 às 10:00",
+"One-on-one de 30 min: Jessica 09:30",
 "Semanal"
 ]
 ]

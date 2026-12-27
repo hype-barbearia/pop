@@ -9,11 +9,11 @@
 const aprendendo = () => !!S?.rules?.aprendizadoAte && TODAY_ISO <= S.rules.aprendizadoAte;
 const avisoAprendizado = () => !aprendendo() ? '' : `<div class="callout learn"><b>Semana de aprendizado até ${dLabelISO(S.rules.aprendizadoAte)}.</b> ${me()?.role === 'socio' || me()?.socio
   ? 'Atrasos não chegam aos sócios e não entram na média de 4 semanas.' : 'Errou ou esqueceu? Faz parte. Os atrasos desta semana não contam na sua média.'}</div>`;
-const avisoOffline = () => OFFLINE == null ? '' : `<div class="callout warn"><b>Sem internet.</b> Mostrando os dados das ${hm(OFFLINE)}. Pode marcar normalmente: as marcações saem sozinhas quando a conexão voltar.</div>`;
+const avisoOffline = () => OFFLINE == null ? '' : `<div class="callout warn"><b>Sem internet.</b> Mostrando os dados das ${hm(OFFLINE)}. ${semControle(me()) ? '' : 'Pode marcar normalmente: as marcações saem sozinhas quando a conexão voltar.'}</div>`;
 
 /* ---------- Status de acesso, avisos e privacidade ---------- */
-const PRIV_VERSAO = 1;
-const st = pid => S.statusEq?.[pid] || null;
+const PRIV_VERSAO = 2;
+const st = pid => ehParceiro(person(pid)) ? null : S.statusEq?.[pid] || null;   // acesso de parceiro não é mostrado
 function statusChips(pid){
   const s = st(pid); if (!s) return '';
   const acesso = s.ultimo_acesso ? chip(`entrou ${dLabelISO(String(s.ultimo_acesso).slice(0, 10))}`, 'good') : chip('nunca entrou', 'bad');
@@ -23,26 +23,37 @@ function statusChips(pid){
 }
 function avisoAdesao(){
   if (!S.statusEq || !Object.keys(S.statusEq).length) return '';
-  const pessoas = team().filter(p => p.role !== 'socio'), nunca = pessoas.filter(p => !st(p.id)?.ultimo_acesso), semAv = pessoas.filter(p => st(p.id) && !st(p.id).avisos);
+  const pessoas = equipeCLT(), nunca = pessoas.filter(p => !st(p.id)?.ultimo_acesso), semAv = pessoas.filter(p => st(p.id) && !st(p.id).avisos);
   if (!nunca.length && !semAv.length) return '';
   return `<div class="callout def-banner"><span>${nunca.length ? `<b>${nunca.length} ${nunca.length === 1 ? 'pessoa ainda não entrou' : 'pessoas ainda não entraram'} no app:</b> ${nunca.map(x => esc(first(x))).join(', ')}. ` : ''}${semAv.length ? `<b>Sem notificações:</b> ${semAv.map(x => esc(first(x))).join(', ')}.` : ''}</span>${socioView() ? `<button class="btn sm" data-act="nav" data-v="equipe">Ver a equipe</button>` : ''}</div>`;
 }
 
 /* ---------- Aviso de privacidade (LGPD) ---------- */
+/* Quem não tem rotina lê o próprio aviso: o que é registrado e, com a mesma clareza, o que não é */
+const privAtende = p => ({
+  oque:`O app registra a foto da sua estação, só com a data; elogios e reclamações de clientes sobre você, com direito de resposta; e ${ehParceiro(p) ? 'as suas notas fiscais' : 'as reuniões que você conduz'}. Não registra chegada, saída, presença nem desempenho.`,
+  quem:'A foto: você e os sócios. Registros de clientes: você, a gerência e os sócios.'});
 function textoPrivacidade(p){
+  if (atende(p)) { const t = privAtende(p); return `<div class="priv-tx stack gap8">
+    <p><b>O que o app registra:</b> ${t.oque}</p>
+    <p><b>Também ficam guardados:</b> seu nome, e-mail de acesso, os avisos e pedidos de material que você fizer${ehParceiro(p) ? ', só com a data,' : ''} e o aparelho em que você ativou as notificações.</p>
+    <p><b>Quem vê:</b> ${t.quem}${ehParceiro(p) ? ' Notas fiscais: você, a gerência e os sócios.' : ''} Ninguém de fora da Hype tem acesso.</p>
+    <p><b>Fotos:</b> fotografe só a bancada, nunca clientes. As fotos são apagadas sozinhas depois de 90 dias.</p>
+    <p><b>Por quanto tempo:</b> os demais registros ficam enquanto durar a ${ehParceiro(p) ? 'parceria' : 'sociedade'} e pelo prazo que a lei exigir${ehParceiro(p) ? ' (notas fiscais: 5 anos)' : ''}.</p>
+    <p><b>Seus direitos:</b> você pode pedir para ver, corrigir ou saber o que foi registrado sobre você. Fale com os sócios.</p></div>`; }
   return `<div class="priv-tx stack gap8">
-    <p><b>O que o app registra:</b> seu nome, e-mail de acesso, o horário de cada item marcado, as fotos tiradas nos checklists, as ocorrências que você abre ou em que aparece, os destaques e desvios de comportamento que a gerência registrar sobre você, o termo de ciência dos POPs${p?.parceiro ? ', as notas fiscais e comprovantes que você envia' : ''} e o aparelho em que você ativou as notificações.</p>
-    <p><b>Para quê:</b> manter o padrão de qualidade e de higiene da casa, dar a estrutura certa para cada um trabalhar bem, organizar a rotina${p?.parceiro ? ' e cumprir as obrigações fiscais da parceria' : ''}.</p>
-    ${p?.parceiro ? `<p><b>Para o profissional-parceiro:</b> os checklists não são funções do serviço que você presta. São orientações de convivência no espaço. A Hype acompanha esses dados para garantir que você tenha a melhor estrutura e experiência para desempenhar seu trabalho.</p>` : ''}
-    <p><b>Quem vê:</b> você vê os seus registros. A gerente e os sócios veem os de toda a equipe. Ninguém de fora da Hype tem acesso.</p>
+    <p><b>O que o app registra:</b> seu nome, e-mail de acesso, o horário de cada item marcado, as fotos tiradas nos checklists, as ocorrências que você abre ou em que aparece, os destaques e desvios de comportamento que a gerência registrar sobre você, o termo de ciência dos POPs e o aparelho em que você ativou as notificações.</p>
+    <p><b>Para quê:</b> manter o padrão de qualidade e de higiene da casa, dar a estrutura certa para cada um trabalhar bem e organizar a rotina.</p>
+    <p><b>Quem vê:</b> você vê os seus registros. A gerente e os sócios veem os de toda a equipe CLT. Ninguém de fora da Hype tem acesso.</p>
     <p><b>Fotos:</b> fotografe só o ambiente, nunca clientes. As fotos são apagadas sozinhas depois de 90 dias.</p>
-    <p><b>Por quanto tempo:</b> os demais registros ficam enquanto você trabalhar na Hype e pelo prazo que a lei exigir${p?.parceiro ? ' (notas fiscais: 5 anos)' : ''}.</p>
+    <p><b>Por quanto tempo:</b> os demais registros ficam enquanto você trabalhar na Hype e pelo prazo que a lei exigir.</p>
     <p><b>Seus direitos:</b> você pode pedir para ver, corrigir ou saber o que foi registrado sobre você. Fale com os sócios.</p></div>`;
 }
 const privOk = p => !p || p.role === 'socio' || S.priv.some(x => x.pessoa_id === p.id && x.versao >= PRIV_VERSAO);
 const cardPrivacidade = p => privOk(p) ? '' : `<section class="card priv"><p class="now-l">Antes de começar</p><h2 class="h-sm">Aviso de privacidade</h2>
-  <ul class="priv-l"><li>O app registra o horário do que você marca, as fotos do ambiente e as ocorrências.</li><li>Você vê os seus registros; a gerente e os sócios veem os de todos. Ninguém de fora da Hype.</li>
-    <li>Fotografe só o ambiente, nunca clientes. As fotos somem depois de 90 dias.</li>${p.parceiro ? '<li>Para o parceiro: os checklists são orientações de convivência no espaço, não funções do seu serviço.</li>' : ''}</ul>
+  <ul class="priv-l">${atende(p) ? `<li>${privAtende(p).oque}</li><li>${privAtende(p).quem}</li><li>Fotografe só a bancada, nunca clientes. As fotos somem depois de 90 dias.</li>`
+    : `<li>O app registra o horário do que você marca, as fotos do ambiente e as ocorrências.</li><li>Você vê os seus registros; a gerente e os sócios veem os da equipe. Ninguém de fora da Hype.</li>
+    <li>Fotografe só o ambiente, nunca clientes. As fotos somem depois de 90 dias.</li>`}</ul>
   <details class="reg-d"><summary class="sum">Ler o aviso completo</summary>${textoPrivacidade(p)}</details>
   <button class="btn primary big" data-act="priv">Li e entendi</button></section>`;
 const blocoPrivacidadePerfil = p => `<details class="card soft" id="det-priv"><summary class="sum">Privacidade: o que o app registra sobre você</summary>${textoPrivacidade(p)}
@@ -59,7 +70,7 @@ function treinoMarcar(it, extra = {}){ TREINO.checks[it] = {at:NOW(), ok:true, .
 
 /* ---------- Registrar: problema, falta de material, cliente ---------- */
 function blocoRegistrar(gestor){
-  const pessoas = pessoaOpts('', 'Ninguém em especial');
+  const pessoas = pessoaOpts('', 'Ninguém em especial', team());   // cliente pode falar de qualquer pessoa que atende
   return `<section class="card soft reg"><h2 class="sec-h">Registrar</h2>
     ${formOcorrencia(gestor).replace('class="panel" id="det-occ"', 'class="reg-d" id="det-occ"').replace('Registrar ocorrência', 'Um problema na casa')}
     ${recurso('reposicao') ? `<details class="reg-d" id="det-rep"><summary class="sum">Falta material ou produto</summary>
@@ -80,7 +91,7 @@ function blocoReposicao(gestor, titulo = 'Reposição de material'){
   const abertos = S.repo.filter(r => !r.resolvido_em), feitos = S.repo.filter(r => r.resolvido_em);
   if (!recurso('reposicao') || (!abertos.length && !feitos.length)) return '';
   return `<section class="${socioView() ? 'panel' : 'card'} stack gap8"><h2 class="sec-h">${titulo} ${abertos.length ? `<span class="cnt">${abertos.length}</span>` : ''}</h2>
-    ${abertos.map(r => `<div class="rem"><span class="grow"><b>${esc(r.item)}</b><span class="small muted block">${r.obs ? esc(r.obs) + ' · ' : ''}${esc(first(person(r.pedido_por)))} · ${dLabelISO(String(r.em).slice(0, 10))} ${hm(minOf(r.em))}</span></span>
+    ${abertos.map(r => `<div class="rem"><span class="grow"><b>${esc(r.item)}</b><span class="small muted block">${r.obs ? esc(r.obs) + ' · ' : ''}${esc(first(person(r.pedido_por)))} · ${dLabelISO(String(r.em).slice(0, 10))}${ehParceiro(person(r.pedido_por)) ? '' : ` ${hm(minOf(r.em))}`}</span></span>
       ${gestor ? `<button class="btn sm primary" data-act="repOk" data-id="${r.id}">Comprado</button>` : chip('pedido')}</div>`).join('') || '<p class="small muted">Nada faltando agora.</p>'}
     ${feitos.length ? `<p class="small muted">Resolvidos há pouco: ${feitos.map(r => esc(r.item)).join(', ')}.</p>` : ''}</section>`;
 }
@@ -88,7 +99,7 @@ function blocoReposicao(gestor, titulo = 'Reposição de material'){
 /* ---------- Pauta da reunião de segunda ---------- */
 function dadosPauta(){
   const h = history().slice(-6), por = {};
-  h.forEach(d => Object.entries(d.byP).forEach(([pid, x]) => { const o = por[pid] ??= {exp:0, ok:0, late:0, miss:0}; ['exp','ok','late','miss'].forEach(k => o[k] += x[k]); }));
+  h.forEach(d => Object.entries(d.byP).filter(([pid]) => ehCLT(person(pid))).forEach(([pid, x]) => { const o = por[pid] ??= {exp:0, ok:0, late:0, miss:0}; ['exp','ok','late','miss'].forEach(k => o[k] += x[k]); }));
   const tot = h.reduce((a, d) => (a.exp += d.tot.exp, a.ok += d.tot.ok, a), {exp:0, ok:0});
   const cliSemana = S.occ.filter(o => /^Cliente ·/.test(o.src || ''));
   return {
@@ -153,7 +164,7 @@ function scLote(p){
 /* ---------- Cópia dos dados (sócios) ---------- */
 const TABELAS_BACKUP = ['pessoas','pops','pop_versoes','pop_leituras','rotinas','rotina_janelas','rotina_itens','rodizio_escala','rotina_agendamentos','execucoes','execucao_itens',
   'cobrancas','ocorrencias','ocorrencia_acoes','lembretes','lembretes_feitos','regras','ausencias','dias_fechados','resumos','documentos_fiscais','nf_valores','config_textos',
-  'definicoes','reposicao','privacidade_aceite'];
+  'definicoes','reposicao','privacidade_aceite','fotos_estacao'];
 async function baixarCopia(){
   const out = {gerado_em:new Date().toISOString(), tabelas:{}};
   for (const t of TABELAS_BACKUP) {
@@ -167,7 +178,7 @@ async function baixarCopia(){
   return Object.values(out.tabelas).reduce((n, l) => n + l.length, 0);
 }
 const blocoCopia = () => canEdit() ? `<section class="panel"><div class="panel-h"><h2>Cópia de segurança</h2><p>dados do app em um arquivo</p></div>
-  <p class="small">Baixa todos os registros (equipe, rotinas, checklists, ocorrências, notas e regras) num arquivo que fica com você. Guarde num lugar seguro: ele tem dados pessoais da equipe. As fotos e os arquivos das notas continuam no Supabase.</p>
+  <p class="small">Baixa todos os registros (equipe, rotinas, checklists, ocorrências, notas e regras) num arquivo que fica com você. Guarde num lugar seguro: ele tem dados pessoais da equipe. O histórico antigo de rotina dos parceiros não entra no arquivo. As fotos e os arquivos das notas continuam no Supabase.</p>
   <div><button class="btn primary" data-act="copia">Baixar cópia dos dados</button></div></section>` : '';
 
 /* ---------- Ações ---------- */

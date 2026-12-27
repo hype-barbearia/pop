@@ -42,8 +42,9 @@ const NI = {
 };
 const icon = (k, cls = 'ni') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${NI[k]}"/></svg>`;
 
-/* Foto registrada (link temporário do Storage) */
-const photo = (label, at, path) => PHOTO_URL[path] ? `<a class="photo img" href="${esc(PHOTO_URL[path])}" target="_blank" rel="noopener"><img src="${esc(PHOTO_URL[path])}" alt="Foto: ${esc(label)}, ${hm(at)}" loading="lazy"><span>${hm(at)}</span></a>` : `<div class="photo" role="img" aria-label="Foto: ${esc(label)}, ${hm(at)}">${icon('camera')}<span>${hm(at)}</span></div>`;
+/* Foto registrada (link temporário do Storage). txt é a legenda: a hora, ou só a data quando a foto não tem horário */
+const photo = (label, at, path, txt = hm(at)) => { const alt = `Foto: ${esc(label)}${txt ? `, ${txt}` : ''}`, leg = txt ? `<span>${txt}</span>` : '';
+  return PHOTO_URL[path] ? `<a class="photo img" href="${esc(PHOTO_URL[path])}" target="_blank" rel="noopener"><img src="${esc(PHOTO_URL[path])}" alt="${alt}" loading="lazy">${leg}</a>` : `<div class="photo" role="img" aria-label="${alt}">${icon('camera')}${leg}</div>`; };
 
 
 
@@ -52,7 +53,7 @@ function popBody(p, viewer){
   const ppl = popPeople(p), read = ppl.filter(x => (p.reads[x.id] || 0) >= p.version), me = viewer && ppl.find(x => x.id === viewer.id);
   const meRead = me && (p.reads[me.id] || 0) >= p.version;
   const lists = (title, arr, cls = '') => arr.length ? `<section class="stack gap6"><h3 class="h-sm">${title}</h3><ul class="plain ${cls}">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : '';
-  const linked = S.tpls.filter(t => t.pop === p.id);
+  const semRotina = semControle(viewer), linked = S.tpls.filter(t => t.pop === p.id);   // parceiro lê o POP sem os horários da equipe
   return `<article class="stack gap16 popdoc">
     <div class="row gap6">${chip(p.id, 'acc')}${areaChip(p.area)}${chip('versão ' + p.version)}<span class="small muted">Atualizado em ${p.updated} · aprovado por ${esc(p.approved)}</span></div>
     ${me && !meRead ? `<div class="notice warn"><span><b>Nova versão para você ler.</b> Leia com atenção e confirme no fim da página.</span></div>` : ''}
@@ -62,7 +63,7 @@ function popBody(p, viewer){
     ${lists('Padrão de qualidade', p.quality, 'good-list')}${lists('O que não pode acontecer', p.errors, 'bad-list')}
     ${p.guide ? `<section class="stack gap6"><h3 class="h-sm">Guia de indicações</h3><p class="small muted">O serviço resolve na cadeira; o produto mantém o resultado em casa.</p><div class="tw"><table class="t"><thead><tr><th>Sinal percebido</th><th>Serviço</th><th>Produto HYPE Premium</th></tr></thead><tbody>${p.guide.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2] || '')}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
     ${p.tables ? `<section class="stack gap6"><h3 class="h-sm">Tabela de preços</h3><div class="price-grid">${p.tables.map(([g, rows]) => `<div class="price-box"><b>${esc(g)}</b>${rows.map(r => `<div class="row between nowrap small"><span>${esc(r[0])}</span><span class="num">${esc(r[1])}</span></div>`).join('')}</div>`).join('')}</div><p class="small muted">Serviços "a partir de": o valor final é definido na avaliação do profissional.</p></section>` : ''}
-    ${linked.length ? `<section class="stack gap6"><h3 class="h-sm">Checklists ligados a este POP</h3><div class="row gap6">${linked.map(t => chip(`${t.title} · ${t.slots.map(s => s[0]).join(', ')}`)).join('')}</div></section>` : `<p class="small muted">Este POP não tem checklist próprio. É avaliado na ronda da gerente.</p>`}
+    ${semRotina ? '' : linked.length ? `<section class="stack gap6"><h3 class="h-sm">Checklists ligados a este POP</h3><div class="row gap6">${linked.map(t => chip(`${t.title} · ${t.slots.map(s => s[0]).join(', ')}`)).join('')}</div></section>` : `<p class="small muted">Este POP não tem checklist próprio. É avaliado na ronda da gerente.</p>`}
     ${!viewer || viewer.role === 'socio' || viewer.role === 'gerente' || socioView() ? `<section class="stack gap6"><h3 class="h-sm">Termo de ciência: ${read.length} de ${ppl.length} assinaram</h3><div class="row gap6">${ppl.map(x => {
       const ok = (p.reads[x.id] || 0) >= p.version; return `<span class="chip ${ok ? 'good' : 'warn'}">${esc(first(x))} ${ok ? 'assinou' : 'pendente'}</span>`; }).join('')}</div></section>` : ''}
     ${me ? meRead ? `<p class="callout good"><b>Termo de ciência assinado</b> para a versão ${p.version}.</p>` : `<div class="card"><b>Termo de ciência</b><p class="small">Declaro que recebi, li e compreendi este procedimento, versão ${p.version}, e me comprometo a cumpri-lo no exercício da minha função.</p><button class="btn primary big" data-act="read" data-id="${p.id}">Assinar o termo de ciência</button></div>` : ''}
@@ -72,19 +73,19 @@ function popBody(p, viewer){
 /* Linha de ocorrência */
 function occCard(o, {edit = false} = {}){
   const p = person(o.who), stK = {aberta:'bad', tratamento:'warn', resolvida:'good'}[o.status], stL = {aberta:'Aberta', tratamento:'Em tratamento', resolvida:'Resolvida'}[o.status];
-  const when = o.day ? `${o.day}` : `hoje, ${hm(o.at)}`;
-  const acts = o.actions.filter(a => a.day || vis(a.at));
+  const when = o.day || (o.semHora ? 'hoje' : `hoje, ${hm(o.at)}`);
+  const acts = o.actions.filter(occVis);
   const vencida = o.status !== 'resolvida' && o.prazo && o.prazo < TODAY_ISO;
   const quem = `${o.resp ? `Resolve: <b>${esc(first(person(o.resp)))}</b>` : 'Resolve: gerência'}${o.prazo ? ` · prazo ${dLabelISO(o.prazo)}` : ''}${o.by && o.src === 'Equipe' ? ` · registrada por ${esc(first(person(o.by)))}` : ''}`;
   return `<article class="occ ${stK}">
     <div class="row between"><div class="row gap6"><span class="cid">${o.id}</span>${chip(stL, stK)}${vencida ? chip('prazo vencido', 'bad') : ''}${chip(o.src)}${o.pop ? `<button class="chip linkchip" data-act="pop" data-id="${o.pop}">${o.pop}</button>` : ''}</div><span class="small muted">${when}</span></div>
     <div class="row nowrap gap8">${av(p)}<div class="grow"><b>${esc(o.title)}</b><p class="small muted">${esc(first(p))} · ${esc(o.desc)}</p><p class="small">${quem}</p></div></div>
     ${o.foto ? photo(o.title, o.at, o.foto) : ''}
-    ${acts.length ? `<ul class="actions">${acts.map(a => `<li><span class="small muted">${a.day || hm(a.at)} · ${esc(first(person(a.by)))}</span><p>${esc(a.t)}</p></li>`).join('')}</ul>` : '<p class="small warn-t">Nenhuma ação registrada ainda.</p>'}
+    ${acts.length ? `<ul class="actions">${acts.map(a => `<li><span class="small muted">${a.day || (a.semHora ? 'hoje' : hm(a.at))} · ${esc(first(person(a.by)))}</span><p>${esc(a.t)}</p></li>`).join('')}</ul>` : '<p class="small warn-t">Nenhuma ação registrada ainda.</p>'}
     ${edit && o.status !== 'resolvida' ? `<div class="stack gap6">
-      <div class="row gap6"><label class="small muted" for="or-${o.id}">Quem resolve</label><select class="inp w-auto" id="or-${o.id}" data-ocresp="${o.num}">${pessoaOpts(o.resp || '', 'A gerência')}</select>
+      <div class="row gap6"><label class="small muted" for="or-${o.id}">Quem resolve</label><select class="inp w-auto" id="or-${o.id}" data-ocresp="${o.num}">${pessoaOpts(o.resp || '', 'A gerência', naoParceiros())}</select>
         <label class="small muted" for="op-${o.id}">Prazo</label><input class="inp w-auto" type="date" id="op-${o.id}" data-ocprazo="${o.num}" value="${o.prazo || ''}"></div>
-      <label class="sr" for="oa-${o.id}">Ação tomada</label><textarea class="inp" id="oa-${o.id}" rows="2" placeholder="O que foi feito? Ex.: Conversei com o barbeiro e repus o material."></textarea>
+      <label class="sr" for="oa-${o.id}">Ação tomada</label><textarea class="inp" id="oa-${o.id}" rows="2" placeholder="O que foi feito? Ex.: Retornei ao cliente e repus o material."></textarea>
       <div class="row gap6"><button class="btn sm" data-act="occAct" data-id="${o.id}">Registrar ação</button><button class="btn sm ok" data-act="occSolve" data-id="${o.id}">Registrar e resolver</button></div></div>` : ''}
   </article>`;
 }

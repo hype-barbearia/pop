@@ -1,0 +1,64 @@
+/* =========================================================
+   Hype POP · app de quem não tem rotina (parceiro e sócio que atende)
+   Uma foto da estação por dia, os POPs para consulta, os registros de clientes com direito
+   de resposta e, no Perfil, as notas fiscais. Sem checklist, prazo, atraso ou comparação.
+   Nada aqui mostra hora: a foto e o que o parceiro registra têm só a data. A gestão não é
+   informada de quem ainda não enviou a foto.
+   ========================================================= */
+const fotosDe = pid => (S.fotosEstacao || []).filter(f => f.pessoa_id === pid && f.tipo === 'bancada').sort((a, b) => a.data < b.data ? 1 : -1);
+const fotoEstacao = f => photo('estação', null, f.foto_path, f.data === TODAY_ISO ? 'hoje' : dLabelISO(f.data));
+const regsCliente = pid => S.occ.filter(o => o.who === pid && ehRegCliente(o));
+
+/* ---------- Foto da estação ---------- */
+function cartaoEstacao(p){
+  if (!atende(p)) return '';
+  const f = fotosDe(p.id).find(x => x.data === TODAY_ISO);
+  return `<section class="card estacao"><h2>Foto da estação</h2><p class="muted">Quando terminar o último atendimento, fotografe só a bancada, sem clientes.</p>
+    ${f ? fotoEstacao(f) : ''}<button class="btn ${f ? '' : 'primary'} big" data-act="fotoEstacao">${icon('camera', 'ni xs')}${f ? 'Trocar foto' : 'Tirar a foto'}</button></section>`;
+}
+
+/* ---------- Hoje ---------- */
+function pHoje(p){
+  // Só o sócio conduz reunião; parceiro nunca tem checklist, nem como "faz junto"
+  const reunioes = ehParceiro(p) ? [] : S.inst.filter(i => mine(i, p.id) && ehReuniao(tpl(i.tpl))).sort((a, b) => a.start - b.start);
+  return `${heroBand(p, `<p class="hb-eb">${greet()}</p><h1 class="hb-h">${esc(first(p))}</h1>`)}
+    <main class="sheet-c">${cardPrivacidade(p)}
+      ${p.vinculo === 'a_confirmar' ? '<div class="callout"><b>Seu vínculo ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs e pode registrar avisos.</div>' : ''}
+      ${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
+      ${reunioes.length ? `<section class="tl"><h2 class="sec-h">Reuniões que você conduz</h2>${reunioes.map(i => tlItem(i)).join('')}</section>` : ''}
+      ${blocoRegistrar(false)}
+    </main>`;
+}
+
+/* ---------- Registros de clientes ---------- */
+function regCliente(o, responde){
+  const elogio = /elogio/.test(o.src);
+  return `<article class="occ ${elogio ? 'good' : 'warn'}"><div class="row between">${chip(elogio ? 'Elogio' : 'Reclamação', elogio ? 'good' : 'warn')}<span class="small muted">${dLabelISO(o.data)}</span></div>
+    <p>${esc(o.desc || o.title)}</p>
+    ${o.actions.length ? `<ul class="actions">${o.actions.map(a => `<li><span class="small muted">${dLabelISO(a.data)} · ${esc(first(person(a.by)))}</span><p>${esc(a.t)}</p></li>`).join('')}</ul>` : ''}
+    ${responde && !elogio ? `<div class="stack gap6"><label class="small muted" for="rr-${o.num}">Sua resposta. A gerência e os sócios leem junto com o registro.</label><textarea class="inp" id="rr-${o.num}" rows="2"></textarea>
+      <div><button class="btn sm primary" data-act="responderRegistro" data-id="${o.id}">Responder</button></div></div>` : ''}</article>`;
+}
+function pRegistros(p){
+  const regs = regsCliente(p.id), meus = S.occ.filter(o => o.by === p.id && o.who !== p.id);
+  return `<div><p class="eyebrow">O que os clientes disseram sobre você</p><h1 class="p-title">Registros de clientes</h1></div>
+    ${regs.length ? regs.map(o => regCliente(o, true)).join('') : '<section class="card"><p class="muted">Nenhum elogio ou reclamação nos últimos 30 dias.</p></section>'}
+    ${meus.length ? `<section class="card"><h3>Avisos que você registrou</h3><div class="feed">${meus.map(o => `<div class="feed-i"><div><b>${esc(o.title)}</b><span>${esc(o.desc)}</span></div><div class="r"><span class="small muted">${dLabelISO(o.data)}</span></div></div>`).join('')}</div></section>` : ''}`;
+}
+
+/* ---------- Ficha na tela Equipe dos sócios ---------- */
+function fichaAtende(p){
+  const fotos = fotosDe(p.id), regs = regsCliente(p.id);
+  return `<div class="stack gap14">${!canEdit() ? `<dl class="meta-grid"><div><dt>Vínculo</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar')}</dd></div></dl>` : ''}
+    ${fotos.length ? `<div><p class="day-h">Foto da estação</p><div class="photos sm">${fotos.slice(0, 12).map(fotoEstacao).join('')}</div></div>` : ''}
+    <div class="stack gap6"><p class="day-h">Registros de clientes</p>${regs.map(o => regCliente(o, false)).join('') || '<p class="small muted">Nenhum registro nos últimos 30 dias.</p>'}</div></div>`;
+}
+
+Object.assign(A, {
+  fotoEstacao(){ FOTO = {estacao:'bancada'}; const c = $('#cam'); c.value = ''; c.click(); },
+  responderRegistro(d){
+    const o = S.occ.find(x => x.id === d.id), el = $('#rr-' + o?.num), texto = (el?.value || '').trim(); if (!o) return;
+    if (!texto) { toast('Escreva a sua resposta.'); el?.focus(); return; }
+    run(() => rpc('responder_registro', {oc:o.num, texto}), 'Resposta registrada.');
+  },
+});

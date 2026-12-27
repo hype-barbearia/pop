@@ -12,10 +12,12 @@ const SNAV = [
 const eyebrow = () => `Sócios · ${DIA_CURTO} · agora ${hm(NOW())}`;
 const canEdit = () => me()?.role === 'socio';
 const canManage = () => { const p = me(); return !!p && (['socio','gerente'].includes(p.role) || substitutoHoje(p.id)); };
-const substitutoHoje = pid => S.ausencias.some(a => a.substituto === pid && person(a.pessoa_id)?.role === 'gerente' && a.inicio <= TODAY_ISO && TODAY_ISO <= a.fim);
+const substitutoHoje = pid => S.ausencias.some(a => a.substituto === pid && ehCLT(person(pid)) && person(a.pessoa_id)?.role === 'gerente' && a.inicio <= TODAY_ISO && TODAY_ISO <= a.fim);
 const dis = () => canEdit() ? '' : 'disabled';
 const roNote = () => canEdit() ? '' : '<p class="callout small">Você vê tudo nesta tela, mas só o Victor faz alterações.</p>';
-const pessoaOpts = (cur, vazio = '') => `${vazio ? `<option value="">${vazio}</option>` : ''}${team().map(p => `<option value="${p.id}" ${cur === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}`;
+/* Seletor de pessoa: por padrão só a equipe CLT. Quem já estava escolhido e saiu da lista continua visível, para ninguém trocar sem querer */
+const pessoaOpts = (cur, vazio = '', lista = equipeCLT()) => { const fora = cur && !lista.some(p => p.id === cur) && person(cur);
+  return `${vazio ? `<option value="">${vazio}</option>` : ''}${fora ? `<option value="${cur}" selected>${esc(fora.name)} (trocar)</option>` : ''}${lista.map(p => `<option value="${p.id}" ${cur === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}`; };
 const DOW = [1,2,3,4,5,6];
 
 function navBadge(k){
@@ -23,7 +25,7 @@ function navBadge(k){
   if (k === 'ocorrencias') { const n = occOpen().length; return n ? `<span class="count">${n}</span>` : ''; }
   if (k === 'pops') { const n = pendingReads().length; return n ? `<span class="count">${n}</span>` : ''; }
   if (k === 'definir') { const n = S.defs.filter(x => !x.resolvido_em).length + conflitos().length + popsRevisar().length; return n ? `<span class="count bad">${n}</span>` : ''; }
-  if (k === 'notas') { const n = S.docs.filter(d => d.status === 'enviada').length; return n ? `<span class="count">${n}</span>` : ''; }
+  if (k === 'notas') { const n = S.docs.filter(d => d.status === 'enviada' && d.tipo === 'nfse').length; return n ? `<span class="count">${n}</span>` : ''; }
   return '';
 }
 
@@ -44,15 +46,15 @@ function renderSocio(){
 function avisoPush(){
   if (S.ui.push === true) return '';
   if (!pushSuportado() && !ehIOS()) return '';
-  return `<div class="notice push-card"><span><b>Receba os avisos no celular.</b> ${ehIOS() && !instalado() ? 'No iPhone: Compartilhar → Adicionar à Tela de Início, abra por lá e toque em Ativar.' : 'Atrasos, cobranças e o resumo do dia chegam como notificação.'}</span><button class="btn sm primary" data-act="push">Ativar</button></div>`;
+  return `<div class="notice push-card"><span><b>Receba os avisos no celular.</b> ${ehIOS() && !instalado() ? 'No iPhone: Compartilhar → Adicionar à Tela de Início, abra por lá e toque em Ativar.' : ehParceiro(me()) ? 'Os avisos da sua nota fiscal chegam como notificação.' : semControle(me()) ? 'Os avisos da casa chegam como notificação.' : 'Atrasos, cobranças e o resumo do dia chegam como notificação.'}</span><button class="btn sm primary" data-act="push">Ativar</button></div>`;
 }
 const avisoFechado = () => S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b> Nenhum checklist conta para os números.</div>` : '';
 
 /* ---------- Painel ---------- */
 
 function resumo(){
-  const d = dayStats(), g = gerenteStats(), oo = S.occ.filter(o => !o.day && vis(o.at));
-  const ppl = team().map(p => ({p, s:dayStats(i => i.who === p.id)})).filter(x => x.s.due);
+  const d = dayStats(), g = gerenteStats(), oo = S.occ.filter(o => !o.day && occVis(o));
+  const ppl = equipeCLT().map(p => ({p, s:dayStats(i => i.who === p.id)})).filter(x => x.s.due);
   const top = ppl.filter(x => x.s.ok === x.s.due), att = S.inst.filter(i => status(i) === 'atrasado').map(i => `${tpl(i.tpl).title} das ${hm(i.start)}`);
   return esc(`*Hype · ${DIA_CURTO}${NOW() < toMin(S.rules.resumo) ? ` (até ${hm(NOW())})` : ''}*
 Conformidade: ${rateTxt(d.rate)} no prazo (${d.ok} de ${d.due} checklists)
@@ -65,9 +67,10 @@ ${top.length ? `Tudo no prazo hoje: ${top.length} de ${ppl.length} pessoas\n` : 
 
 /* ---------- Linha do dia ---------- */
 function pgHoje(){
-  const f = S.ui.f.st || 'todos', fp = S.ui.f.p || 'todos', n = NOW();
+  const pessoas = naoParceiros().filter(p => ehCLT(p) || S.inst.some(i => i.who === p.id));   // o sócio só entra no dia em que conduz uma reunião
+  const f = S.ui.f.st || 'todos', fp = pessoas.some(p => p.id === S.ui.f.p) ? S.ui.f.p : 'todos', n = NOW();
   const span = DAY_END - DAY_START, x = m => (clamp(m, DAY_START, DAY_END) - DAY_START) / span * 100;
-  const rows = team().map(p => {
+  const rows = pessoas.map(p => {
     const list = S.inst.filter(i => i.who === p.id);
     return `<div class="tl-row"><button class="tl-who" data-act="f" data-k="p" data-v="${fp === p.id ? 'todos' : p.id}">${av(p)}<span>${esc(first(p))}</span></button><div class="tl-track">${list.map(i => {
       const s = status(i), end = isDone(i) ? Math.max(i.doneAt, i.due) : s === 'atrasado' ? n : i.due;
@@ -86,7 +89,7 @@ function pgHoje(){
     <section class="panel"><div class="panel-h"><h2>Por pessoa</h2><div class="legend"><span><i class="dot" style="background:var(--good)"></i>no prazo</span><span><i class="dot" style="background:var(--warn)"></i>com atraso</span><span><i class="dot" style="background:var(--bad)"></i>atrasado</span><span><i class="dot" style="background:var(--accent)"></i>aberto</span><span><i class="dot" style="background:var(--line)"></i>agendado</span><span><i class="dash"></i>agora</span></div></div>
       <div class="tl-wrap" id="tl-wrap"><div class="tl">${axis}${rows}</div></div></section>
     <section class="panel"><div class="panel-h"><div class="row gap8">${segUi('st', [['todos', `Todos ${d.total}`], ['atrasados', `Atrasados ${d.atrasado}`], ['abertos', `Abertos ${d.aberto}`], ['feitos', `Feitos ${d.done}`], ['proximos', `Próximos ${d.agendado}`]], f)}
-      <label class="sr" for="f-p">Pessoa</label><select class="inp w-auto" id="f-p" data-f="p"><option value="todos">Toda a equipe</option>${team().map(p => `<option value="${p.id}" ${fp === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+      <label class="sr" for="f-p">Pessoa</label><select class="inp w-auto" id="f-p" data-f="p"><option value="todos">Toda a equipe</option>${pessoas.map(p => `<option value="${p.id}" ${fp === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>
       ${list.length ? Object.entries(groups).map(([h, arr]) => `<p class="day-h">${h}h</p><div class="stack gap6">${arr.map(i => instCard(i)).join('')}</div>`).join('') : '<p class="muted">Nada com esse filtro.</p>'}</section>`;
 }
 
@@ -95,12 +98,13 @@ function formOcorrencia(gestor){
   return `<details class="panel" id="det-occ"><summary class="sum">Registrar ocorrência</summary>
     <form class="stack gap8" data-form="occ"><div class="form-grid">
       <div class="field span2"><label for="no-t">O que aconteceu</label><input class="inp" id="no-t" required placeholder="Ex.: Cliente reclamou do tempo de espera"></div>
-      <div class="field"><label for="no-w">Quem está envolvido</label><select class="inp" id="no-w">${pessoaOpts('', 'Ninguém em especial')}</select></div>
+      <div class="field"><label for="no-w">Quem está envolvido</label><select class="inp" id="no-w">${pessoaOpts('', 'Ninguém em especial', naoParceiros())}</select></div>
       ${gestor ? `<div class="field"><label for="no-s">Origem</label><select class="inp" id="no-s"><option>Cliente</option><option>Ronda da gerente</option><option>Observação</option></select></div>
-      <div class="field"><label for="no-r">Quem resolve</label><select class="inp" id="no-r">${pessoaOpts('', 'A gerente')}</select></div>
+      <div class="field"><label for="no-r">Quem resolve</label><select class="inp" id="no-r">${pessoaOpts('', 'A gerente', naoParceiros())}</select></div>
       <div class="field"><label for="no-p">Prazo</label><input class="inp" type="date" id="no-p"></div>` : ''}</div>
       <div class="field"><label for="no-d">Detalhes</label><textarea class="inp" id="no-d" rows="2"></textarea></div>
       <div class="field"><label for="no-f">Foto (opcional)</label><input class="inp" type="file" id="no-f" accept="image/*" capture="environment"></div>
+      ${gestor ? '<p class="small muted">Elogio ou reclamação de cliente vai no registro de cliente. Padrão de parceiro é tratado com os sócios.</p>' : ''}
       <div><button class="btn primary">Registrar</button></div></form></details>`;
 }
 function pgOcc(){
@@ -123,13 +127,13 @@ function mesesOpts(cur){
   return out.join('');
 }
 function pgRelatorios(){
-  const mes = S.ui.f.mes || TODAY_ISO.slice(0, 7), dados = REL[mes];
+  const mes = S.ui.f.mes || TODAY_ISO.slice(0, 7), dados = REL[mes] && semParceiros(REL[mes]);
   if (!dados) carregarRelatorio(mes);
   const agg = (rows, key) => { const o = {}; (rows || []).forEach(r => { const k = r[key], x = o[k] ??= {prev:0, ok:0, late:0, miss:0, nao:0}; x.prev += r.previstos; x.ok += r.no_prazo; x.late += r.atraso; x.miss += r.nao_feito; x.nao += r.itens_nao; }); return o; };
-  const porP = agg(dados, 'pessoa_id'), porR = agg(dados, 'rotina_id'), tot = Object.values(porP).reduce((a, x) => ({prev:a.prev + x.prev, ok:a.ok + x.ok, late:a.late + x.late, miss:a.miss + x.miss}), {prev:0, ok:0, late:0, miss:0});
+  const porP = agg((dados || []).filter(r => ehCLT(person(r.pessoa_id))), 'pessoa_id'), porR = agg(dados, 'rotina_id'), tot = Object.values(porR).reduce((a, x) => ({prev:a.prev + x.prev, ok:a.ok + x.ok, late:a.late + x.late, miss:a.miss + x.miss}), {prev:0, ok:0, late:0, miss:0});
   const linha = (nome, x) => `<tr><td>${nome}</td><td class="num">${x.prev}</td><td class="num"><b class="${rateKind(x.prev ? x.ok / x.prev : null)}-t">${rateTxt(x.prev ? x.ok / x.prev : null)}</b></td><td class="num">${x.late}</td><td class="num">${x.miss}</td><td class="num">${x.nao}</td></tr>`;
   const head = '<thead><tr><th></th><th class="num">Previstos</th><th class="num">No prazo</th><th class="num">Com atraso</th><th class="num">Não feitos</th><th class="num">Itens não feitos</th></tr></thead>';
-  return `${ph(eyebrow(), 'Relatórios', 'Os números do mês por pessoa e por checklist. Bom para os one-on-ones de terça e quarta e para a reunião de gestão.', `<label class="sr" for="f-mes">Mês</label><select class="inp w-auto" id="f-mes" data-f="mes">${mesesOpts(mes)}</select><button class="btn" data-act="csv" data-v="${mes}">Baixar planilha (CSV)</button>`)}
+  return `${ph(eyebrow(), 'Relatórios', 'Os números do mês da equipe CLT, por pessoa e por checklist. Bom para os one-on-ones de terça e quarta e para a reunião de gestão.', `<label class="sr" for="f-mes">Mês</label><select class="inp w-auto" id="f-mes" data-f="mes">${mesesOpts(mes)}</select><button class="btn" data-act="csv" data-v="${mes}">Baixar planilha (CSV)</button>`)}
     ${blocoPauta(TODAY_WD === 1)}
     ${!dados ? '<p class="muted">Carregando o relatório…</p>' : !dados.length ? '<p class="callout">Ainda não há dias completos neste mês. O relatório conta até ontem.</p>' : `
     <div class="grid kpis">${kpi('No prazo no mês', rateTxt(tot.prev ? tot.ok / tot.prev : null), `${tot.ok} de ${tot.prev} checklists`, rateKind(tot.prev ? tot.ok / tot.prev : null))}${kpi('Com atraso', tot.late)}${kpi('Não feitos', tot.miss, '', tot.miss ? 'bad' : '')}</div>
@@ -154,14 +158,14 @@ function blocoAusencias(){
   return `<section class="panel" id="ausencias"><div class="panel-h"><h2>Ausências e dias sem expediente</h2><p>atestado, falta, férias, feriado</p></div>
     <div class="grid cols-eq">
       <div class="stack gap8"><p class="day-h">Ausências</p>
-        ${fut.length ? fut.map(a => `<div class="rem"><span class="grow"><b>${esc(person(a.pessoa_id)?.name)}</b> · ${dLabelISO(a.inicio)}${a.fim !== a.inicio ? ` a ${dLabelISO(a.fim)}` : ''}${a.motivo ? ` · ${esc(a.motivo)}` : ''}<span class="small muted block">${a.substituto ? `Cobre: ${esc(person(a.substituto)?.name)}` : 'Sem substituto: as tarefas saem do dia'}</span></span>${canManage() ? `<button class="linkbtn small" data-act="ausDel" data-id="${a.id}">Remover</button>` : ''}</div>`).join('') : '<p class="small muted">Ninguém ausente nos próximos dias.</p>'}
+        ${fut.length ? fut.map(a => `<div class="rem"><span class="grow"><b>${esc(person(a.pessoa_id)?.name)}</b> · ${dLabelISO(a.inicio)}${a.fim !== a.inicio ? ` a ${dLabelISO(a.fim)}` : ''}${a.motivo ? ` · ${esc(a.motivo)}` : ''}<span class="small muted block">${a.substituto ? `Cobre: ${esc(person(a.substituto)?.name)}` : 'Cada checklist vai para o substituto do horário, se houver'}</span></span>${canManage() ? `<button class="linkbtn small" data-act="ausDel" data-id="${a.id}">Remover</button>` : ''}</div>`).join('') : '<p class="small muted">Ninguém ausente nos próximos dias.</p>'}
         ${canManage() ? `<form class="stack gap8 mini-form" data-form="aus"><div class="form-grid">
           <div class="field"><label for="au-p">Quem</label><select class="inp" id="au-p" required>${pessoaOpts('')}</select></div>
           <div class="field"><label for="au-i">De</label><input class="inp" type="date" id="au-i" value="${TODAY_ISO}" required></div>
           <div class="field"><label for="au-f">Até</label><input class="inp" type="date" id="au-f" value="${TODAY_ISO}" required></div>
           <div class="field"><label for="au-s">Quem cobre</label><select class="inp" id="au-s">${pessoaOpts('', 'Ninguém')}</select></div>
           <div class="field span2"><label for="au-m">Motivo</label><input class="inp" id="au-m" placeholder="Ex.: atestado médico"></div></div>
-          <p class="small muted">Os checklists ainda não começados passam para quem cobre. Se a gerente faltar, quem cobre ganha as funções dela no dia.</p>
+          <p class="small muted">Os checklists ainda não começados passam para quem cobre. Sem escolher ninguém, vão para o substituto de cada horário; onde não houver, saem do dia. Se a gerente faltar, quem cobre ganha as funções dela no dia.</p>
           <div><button class="btn sm primary">Registrar ausência</button></div></form>` : ''}</div>
       <div class="stack gap8"><p class="day-h">Dias sem expediente</p>
         ${fech.length ? fech.map(f => `<div class="rem"><span class="grow"><b>${dLabelISO(f.data)}</b>${f.motivo ? ` · ${esc(f.motivo)}` : ''}</span>${canManage() ? `<button class="linkbtn small" data-act="reabrir" data-v="${f.data}">Reabrir</button>` : ''}</div>`).join('') : '<p class="small muted">Nenhum dia fechado à frente.</p>'}
@@ -174,8 +178,8 @@ function blocoAusencias(){
 }
 
 function pgEquipe(){
-  const sel = S.ui.selP;
-  const rows = team().map(p => {
+  const sel = S.ui.selP, outros = team().filter(p => !ehCLT(p));
+  const rows = equipeCLT().map(p => {
     const d = dayStats(i => i.who === p.id), a = histAgg(x => x.byP[p.id]), pr = pendingReads(p.id).length;
     return `<tr class="${sel === p.id ? 'sel' : ''}"><td><button class="who-cell linkrow" data-act="selP" data-v="${p.id}">${av(p)}<span><b>${esc(p.name)}</b><span class="small muted block">${roleL(p)} · ${esc(p.turno)}${p.folga != null ? ` · folga ${WEEK[p.folga]}` : ''}</span>${statusChips(p.id)}</span></button></td>
       <td class="num">${d.done} de ${d.total}${d.atrasado ? ` ${chip(d.atrasado + ' atrasado', 'bad')}` : ''}</td>
@@ -184,38 +188,46 @@ function pgEquipe(){
       <td>${pr ? chip(pr + ' pendente', 'warn') : chip('em dia', 'good')}</td><td>${mailIn(p)}</td></tr>`;
   }).join('');
   const p = sel && person(sel), inativos = S.people.filter(x => x.active === false);
-  return `${ph(eyebrow(), 'Equipe e ausências', 'Quem cumpre a rotina no prazo, quem está ausente e quem ainda não assinou os POPs. O e-mail é o que a pessoa usa para entrar no app.')}
+  return `${ph(eyebrow(), 'Equipe e ausências', 'Equipe CLT: quem cumpre a rotina no prazo, quem está ausente e quem ainda não assinou os POPs. O e-mail é o que a pessoa usa para entrar no app.')}
     <section class="panel"><div class="tw"><table class="t"><thead><tr><th>Pessoa</th><th class="num">Hoje</th><th class="num">No prazo, 4 sem.</th><th class="num">Com atraso</th><th class="num">Não feitos</th><th>Últimos 24 dias</th><th class="num">Sequência</th><th>Termo de ciência</th><th>E-mail de acesso</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="small muted pager-info">Cada tracinho é um dia: verde, tudo no prazo; âmbar, algo com atraso; vermelho, algo não feito. Toque no nome para ver e editar a pessoa.</p></section>
-    ${p ? fichaPessoa(p) + fichaCultura(p) : ''}
+    ${outros.length ? `<section class="panel"><div class="panel-h"><h2>Parceiros e sócio que atende</h2><p>sem checklist, prazo ou comparação</p></div>
+      <div class="stack gap6">${outros.map(x => `<div class="rem"><button class="who-cell linkrow grow" data-act="selP" data-v="${x.id}">${av(x)}<span><b>${esc(x.name)}</b><span class="small muted block">${esc(roleL(x))}</span></span></button>${chip(VINCULO[x.vinculo] || x.vinculo, x.vinculo === 'a_confirmar' ? 'warn' : '')}<span class="mail-c">${mailIn(x)}</span></div>`).join('')}</div>
+      ${outros.some(x => x.vinculo === 'a_confirmar') ? '<p class="small warn-t">Quem está com o vínculo a confirmar não recebe checklist. Defina na ficha da pessoa.</p>' : ''}</section>` : ''}
+    ${p ? fichaPessoa(p) + (ehCLT(p) ? fichaCultura(p) : '') : ''}
     ${blocoAusencias()}
     ${blocoAcessosDev()}
     ${canEdit() ? `<details class="panel" id="det-nova-pessoa"><summary class="sum">Incluir pessoa na equipe</summary>
       <form class="stack gap8" data-form="pessoa"><div class="form-grid">
         <div class="field"><label for="np-nome">Nome</label><input class="inp" id="np-nome" required></div>
         <div class="field"><label for="np-papel">Cargo</label><select class="inp" id="np-papel"><option value="barbeiro">Barbeiro</option><option value="atendente">Atendente</option><option value="gerente">Gerente</option></select></div>
-        <div class="field"><label for="np-rot">Função</label><input class="inp" id="np-rot" placeholder="Ex.: Barbeiro de fechamento"></div>
-        <div class="field"><label for="np-turno">Turno</label><input class="inp" id="np-turno" placeholder="Ex.: fechamento, 10:50"></div>
-        <div class="field"><label for="np-folga">Folga</label><select class="inp" id="np-folga"><option value="">Não definida</option>${DOW.map(d => `<option value="${d}">${WEEK_FULL[d]}</option>`).join('')}</select></div>
+        <div class="field"><label for="np-rot">Função</label><input class="inp" id="np-rot" placeholder="Ex.: Atendente de abertura"></div>
+        ${campoVinculo('np', 'a_confirmar')}
+        <div class="field" data-so="np-clt" hidden><label for="np-turno">Turno</label><input class="inp" id="np-turno" placeholder="Ex.: abertura, 08:30"></div>
+        <div class="field" data-so="np-clt" hidden><label for="np-folga">Folga</label><select class="inp" id="np-folga"><option value="">Não definida</option>${DOW.map(d => `<option value="${d}">${WEEK_FULL[d]}</option>`).join('')}</select></div>
+        <div class="field" data-so="np-outro"><label for="np-disp">Disponibilidade acordada</label><input class="inp" id="np-disp" placeholder="Ex.: terça a sábado"></div>
         <div class="field"><label for="np-email">E-mail de acesso</label><input class="inp" type="email" id="np-email"></div></div>
         <div><button class="btn primary">Incluir</button></div></form></details>` : ''}
     ${inativos.length ? `<details class="panel"><summary class="sum">Pessoas desligadas (${inativos.length})</summary><div class="stack gap6">${inativos.map(x => `<div class="rem"><span class="grow">${esc(x.name)} · ${roleL(x)}</span>${canEdit() ? `<button class="linkbtn small" data-act="reativar" data-id="${x.id}">Reativar</button>` : ''}</div>`).join('')}</div></details>` : ''}`;
 }
+/* Vínculo: decide se a pessoa tem turno e folga (CLT) ou disponibilidade combinada */
+const campoVinculo = (pre, cur) => `<div class="field"><label for="${pre}-vinc">Vínculo</label><select class="inp" id="${pre}-vinc" data-vinc="${pre}">${Object.entries(VINCULO).filter(([k]) => k !== 'tecnico' || cur === k).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
 function fichaPessoa(p){
-  const ed = canEdit();
-  return `<section class="panel"><div class="panel-h"><div class="row nowrap gap8">${av(p, true)}<div><h2>${esc(p.name)}</h2><p>${roleL(p)} · ${esc(p.turno)}</p></div></div><button class="btn sm" data-act="selP" data-v="">Fechar</button></div>
+  const ed = canEdit(), clt = ehCLT(p);
+  return `<section class="panel" id="ficha-pessoa"><div class="panel-h"><div class="row nowrap gap8">${av(p, true)}<div><h2>${esc(p.name)}</h2><p>${esc(roleL(p))} · ${clt ? esc(p.turno || 'turno a definir') : VINCULO[p.vinculo] || ''}</p></div></div><button class="btn sm" data-act="selP" data-v="">Fechar</button></div>
     ${ed ? `<form class="form-grid ficha" data-form="ficha" data-id="${p.id}">
       <div class="field"><label for="fp-nome">Nome</label><input class="inp" id="fp-nome" value="${esc(p.name)}"></div>
       <div class="field"><label for="fp-papel">Cargo</label><select class="inp" id="fp-papel">${['barbeiro','atendente','gerente'].map(x => `<option value="${x}" ${p.role === x ? 'selected' : ''}>${ROLE[x]}</option>`).join('')}</select></div>
       <div class="field"><label for="fp-full">Nome completo</label><input class="inp" id="fp-full" value="${esc(p.fullName || '')}"></div>
       <div class="field"><label for="fp-rot">Função</label><input class="inp" id="fp-rot" value="${esc(p.label || '')}"></div>
-      <label class="toggle"><input type="checkbox" id="fp-parc" ${p.parceiro ? 'checked' : ''}><span><b>Profissional-parceiro</b><span>Envia nota fiscal todo mês (Salão-Parceiro).</span></span></label>
-      <div class="field"><label for="fp-turno">Turno</label><input class="inp" id="fp-turno" value="${esc(p.turno)}"></div>
-      <div class="field"><label for="fp-folga">Folga</label><select class="inp" id="fp-folga"><option value="">Não definida</option>${DOW.map(d => `<option value="${d}" ${p.folga === d ? 'selected' : ''}>${WEEK_FULL[d]}</option>`).join('')}</select></div>
+      ${campoVinculo('fp', p.vinculo)}
+      <div class="field" data-so="fp-clt" ${clt ? '' : 'hidden'}><label for="fp-turno">Turno</label><input class="inp" id="fp-turno" value="${esc(p.turno)}"></div>
+      <div class="field" data-so="fp-clt" ${clt ? '' : 'hidden'}><label for="fp-folga">Folga</label><select class="inp" id="fp-folga"><option value="">Não definida</option>${DOW.map(d => `<option value="${d}" ${p.folga === d ? 'selected' : ''}>${WEEK_FULL[d]}</option>`).join('')}</select></div>
+      <div class="field" data-so="fp-outro" ${clt ? 'hidden' : ''}><label for="fp-disp">Disponibilidade acordada</label><input class="inp" id="fp-disp" value="${esc(p.disponibilidade)}" placeholder="Ex.: terça a sábado"></div>
       <div class="field row gap6 ficha-acts"><button class="btn sm primary">Salvar</button><button type="button" class="btn sm no" data-act="desligar" data-id="${p.id}">Desligar</button></div></form>` : ''}
-    <div class="grid cols-eq"><div class="stack gap6"><p class="day-h">Checklists de hoje</p>${S.inst.filter(i => i.who === p.id).sort((a, b) => a.start - b.start).map(i => instCard(i, {who:false})).join('') || '<p class="small muted">Nenhum hoje.</p>'}</div>
+    ${clt ? `<div class="grid cols-eq"><div class="stack gap6"><p class="day-h">Checklists de hoje</p>${S.inst.filter(i => i.who === p.id).sort((a, b) => a.start - b.start).map(i => instCard(i, {who:false})).join('') || '<p class="small muted">Nenhum hoje.</p>'}</div>
     <div class="stack gap6"><p class="day-h">Ocorrências</p>${S.occ.filter(o => o.who === p.id && occVis(o)).map(o => occCard(o)).join('') || '<p class="muted small">Nenhuma ocorrência recente.</p>'}
-    <p class="day-h">Termo de ciência dos POPs</p><div class="row gap6">${S.pops.filter(x => popPeople(x).some(y => y.id === p.id)).map(x => { const ok = (x.reads[p.id] || 0) >= x.version; return `<button class="chip ${ok ? 'good' : 'warn'} linkchip" data-act="pop" data-id="${x.id}">${x.id} ${ok ? 'assinado' : 'pendente'}</button>`; }).join('')}</div></div></div></section>`;
+    <p class="day-h">Termo de ciência dos POPs</p><div class="row gap6">${S.pops.filter(x => popPeople(x).some(y => y.id === p.id)).map(x => { const ok = (x.reads[p.id] || 0) >= x.version; return `<button class="chip ${ok ? 'good' : 'warn'} linkchip" data-act="pop" data-id="${x.id}">${x.id} ${ok ? 'assinado' : 'pendente'}</button>`; }).join('')}</div></div></div>` : fichaAtende(p)}</section>`;
 }
 
 /* ---------- Gerência e regras ---------- */
@@ -251,7 +263,6 @@ function pgGerente(){
         <section class="panel"><div class="panel-h"><h2>Notas fiscais</h2><p>Salão-Parceiro</p></div>
           <div class="stack gap14">
             <p class="small"><b>Notas quinzenais:</b> do dia 1 ao 15, nota até o dia 16; do dia 16 ao fim do mês, nota até o dia 1º. A gestão informa o valor de cada barbeiro em Notas fiscais.</p>
-            <label class="toggle"><input type="checkbox" id="r-nfdas" data-rule="nfDas" data-kind="bool" ${r.nfDas ? 'checked' : ''} ${d}><span><b>Pedir o comprovante do DAS do MEI</b><span>Vence dia 20. Mostra que o MEI do parceiro está em dia.</span></span></label>
             <div class="field"><label for="r-nfrazao">Razão social da Hype (tomador)</label><input class="inp" id="r-nfrazao" data-rule="nfRazao" data-kind="str" value="${esc(r.nfRazao)}" ${d}></div>
             <div class="field"><label for="r-nfcnpj">CNPJ da Hype</label><input class="inp" id="r-nfcnpj" data-rule="nfCnpj" data-kind="str" value="${esc(r.nfCnpj)}" inputmode="numeric" ${d}></div>
             <div class="field"><label for="r-nfdesc">Descrição sugerida do serviço ({periodo} vira o período da nota)</label><textarea class="inp" id="r-nfdesc" data-rule="nfDesc" data-kind="str" rows="3" ${d}>${esc(r.nfDesc)}</textarea></div>
@@ -279,7 +290,7 @@ function editorPop(p){
     <div class="field"><label for="ep-qa">Padrão de qualidade, um por linha</label><textarea class="inp" id="ep-qa" rows="3">${esc(linhas(p.quality))}</textarea></div>
     <div class="field"><label for="ep-e">O que não pode acontecer, um por linha</label><textarea class="inp" id="ep-e" rows="3">${esc(linhas(p.errors))}</textarea></div>
     <div class="row gap6"><button class="btn primary" name="modo" value="versao">Publicar versão ${p.version + 1}</button><button class="btn" name="modo" value="correcao">Salvar só uma correção</button><button type="button" class="btn" data-act="popEditar" data-v="">Cancelar</button></div>
-    <p class="small muted">Nova versão pede que todos do cargo assinem o termo de ciência de novo. Correção (erro de digitação, por exemplo) mantém a versão e as assinaturas.</p></form>`;
+    <p class="small muted">Nova versão pede que a equipe CLT do cargo assine o termo de ciência de novo. Correção (erro de digitação, por exemplo) mantém a versão e as assinaturas.</p></form>`;
 }
 function pgPops(){
   if (S.ui.pop && pop(S.ui.pop)) {
@@ -289,7 +300,7 @@ function pgPops(){
       <section class="panel">${editando ? editorPop(p) : popBody(p, me())}</section>
       ${p.versions.length ? `<section class="panel"><div class="panel-h"><h2>Versões anteriores</h2><p>guardadas a cada nova publicação</p></div><div class="stack gap6">${p.versions.map(v => `<details class="ver"><summary><b>Versão ${v.versao}</b> <span class="small muted">substituída em ${dLabelISO(recife(Date.parse(v.publicado_em)).toISOString().slice(0, 10))}${v.por ? ` por ${esc(first(person(v.por)))}` : ''}</span></summary><ol class="steps sm">${(v.conteudo.passos || []).map(s => `<li><span>${esc(s.t)}</span>${s.crit ? '<span class="tag crit">crítico</span>' : ''}</li>`).join('')}</ol></details>`).join('')}</div></section>` : ''}`;
   }
-  return `${ph(eyebrow(), 'Biblioteca de POPs', `POP HYPE e as versões publicadas aqui. ${S.pops.length} seções, do abrir ao fechar. A equipe assina o termo de ciência de cada versão no app.`)}
+  return `${ph(eyebrow(), 'Biblioteca de POPs', `POP HYPE e as versões publicadas aqui. ${S.pops.length} seções, do abrir ao fechar. A equipe CLT assina o termo de ciência de cada versão no app; os parceiros consultam.`)}
     <section class="panel cultura"><div class="panel-h"><h2>Cultura HYPE</h2><p>por que fazemos as coisas do jeito HYPE</p></div>
       <div class="grid cols-eq"><div class="stack gap4"><p class="eyebrow">Missão</p><p>${esc(CULTURA.missao)}</p></div><div class="stack gap4"><p class="eyebrow">Visão</p><p>${esc(CULTURA.visao)}</p></div></div>
       <div class="valores">${CULTURA.valores.map(([n, d, f], k) => `<div class="valor"><span class="cid">0${k + 1}</span><b>${n}</b><span class="small">${esc(d)}</span><span class="small muted">"${esc(f)}"</span></div>`).join('')}</div></section>
@@ -305,7 +316,7 @@ function pgPops(){
     <div class="grid pop-grid">${S.pops.map(p => {
       const ppl = popPeople(p), read = ppl.filter(x => (p.reads[x.id] || 0) >= p.version).length;
       return `<button class="pop-card" data-act="pop" data-id="${p.id}"><span class="row between nowrap"><span class="cid">${p.id} · ${AREAS[p.area] || p.area}</span>${chip('v' + p.version)}</span><b>${esc(p.title)}</b><span class="small muted">${esc(p.who)}</span><span class="small muted">${esc(p.freq)}</span>
-        <span class="row between nowrap small"><span>${p.steps.length} passos${p.steps.some(s => s.crit) ? ` · ${p.steps.filter(s => s.crit).length} críticos` : ''}</span><span class="${read < ppl.length ? 'warn-t' : 'good-t'}">${read} de ${ppl.length} assinaram</span></span></button>`;
+        <span class="row between nowrap small"><span>${p.steps.length} passos${p.steps.some(s => s.crit) ? ` · ${p.steps.filter(s => s.crit).length} críticos` : ''}</span><span class="${read < ppl.length ? 'warn-t' : 'good-t'}">${ppl.length ? `${read} de ${ppl.length} assinaram` : 'só consulta'}</span></span></button>`;
     }).join('')}</div>`;
 }
 
@@ -314,10 +325,10 @@ function pgRotina(){
   const d = dis(), ed = canEdit();
   const rows = S.allTpls.filter(t => t.active).flatMap(t => t.slots.map((s, k) => ({t, s, k}))).sort((a, b) => toMin(a.s[0]) - toMin(b.s[0]));
   const diasTxt = (t, s) => { const ds = s[4] || t.days; return (ds.length === 6 ? 'seg a sáb' : ds.length === 5 && !ds.includes(6) ? 'seg a sex' : ds.map(x => WEEK[x]).join(', ')) + (t.every2 ? ', quinzenal' : ''); };
-  const whoOpt = (cur, t) => t.each ? `<span class="muted">${Array.isArray(t.each) ? t.each.map(id => first(person(id))).join(' e ') : 'Cada barbeiro presente'}</span>`
+  const whoOpt = (cur, t) => t.each ? `<span class="muted">${Array.isArray(t.each) ? t.each.map(id => first(person(id))).join(' e ') : `Cada ${(ROLE[t.each] || 'pessoa').toLowerCase()} no dia`}</span>`
     : t.rodizio ? `<span class="muted">Revezamento (escala abaixo)</span>`
     : t.also ? `<span>${[cur.s[2], ...t.also].map(id => first(person(id))).join(' e ')}</span>`
-    : `<label class="sr" for="sw-${t.id}-${cur.k}">Responsável</label><select class="inp w-auto" id="sw-${t.id}-${cur.k}" data-slot="${t.id}|${cur.k}|2" ${d}>${pessoaOpts(cur.s[2])}</select>`;
+    : `<label class="sr" for="sw-${t.id}-${cur.k}">Responsável</label><select class="inp w-auto" id="sw-${t.id}-${cur.k}" data-slot="${t.id}|${cur.k}|2" ${d}>${pessoaOpts(cur.s[2], cur.s[2] ? '' : 'Definir', elegiveis(t))}</select>${cur.s[5] ? `<span class="small muted block">substituto: ${esc(first(person(cur.s[5])))}</span>` : ''}`;
   const rod = S.allTpls.filter(t => t.active && t.rodizio);
   return `${ph(eyebrow(), 'Rotina e checklists', 'A agenda fixa da semana. Toda madrugada o sistema cria os checklists do dia a partir daqui, respeitando folgas, ausências e dias fechados. Mudanças valem a partir de amanhã.')}
     ${roNote()}
@@ -336,19 +347,20 @@ function pgRotina(){
     ${blocoAgenda()}
     <section class="panel"><div class="panel-h"><h2>Escala dos revezamentos</h2><p>quem faz em cada dia da semana</p></div>
       <div class="tw"><table class="t"><thead><tr><th>Tarefa</th>${DOW.map(x => `<th>${WEEK[x]}</th>`).join('')}</tr></thead><tbody>
-        ${rod.map(t => `<tr><td><b>${esc(t.title)}</b><span class="small muted block">${t.days.length === 6 ? 'todo dia' : t.days.map(x => WEEK[x]).join(', ')}</span></td>${DOW.map(x => t.days.includes(x)
-          ? `<td><label class="sr" for="rz-${t.id}-${x}">${esc(t.title)} ${WEEK_FULL[x]}</label><select class="inp w-auto sm-sel" id="rz-${t.id}-${x}" data-rodizio="${t.id}|${x}" ${d}>${pessoaOpts(t.escala[x] || '', `Padrão: ${first(person(t.slots[0]?.[2]))}`)}</select></td>` : '<td class="muted small">não tem</td>').join('')}</tr>`).join('')}
+        ${!rod.length ? `<tr><td colspan="${DOW.length + 1}" class="muted small">Nenhum checklist em revezamento.</td></tr>` : ''}${rod.map(t => `<tr><td><b>${esc(t.title)}</b><span class="small muted block">${t.days.length === 6 ? 'todo dia' : t.days.map(x => WEEK[x]).join(', ')}</span></td>${DOW.map(x => t.days.includes(x)
+          ? `<td><label class="sr" for="rz-${t.id}-${x}">${esc(t.title)} ${WEEK_FULL[x]}</label><select class="inp w-auto sm-sel" id="rz-${t.id}-${x}" data-rodizio="${t.id}|${x}" ${d}>${pessoaOpts(t.escala[x] || '', `Padrão: ${first(person(t.slots[0]?.[2]))}`, elegiveis(t))}</select></td>` : '<td class="muted small">não tem</td>').join('')}</tr>`).join('')}
       </tbody></table></div>
-      <p class="small muted pager-info">Sem nome escolhido, vale o responsável padrão. Se a pessoa estiver de folga ou ausente no dia, a tarefa não é criada para ela.</p></section>
+      <p class="small muted pager-info">Sem nome escolhido, vale o responsável padrão. Se a pessoa estiver de folga ou ausente no dia, a tarefa vai para o substituto do horário; sem substituto, não é criada.</p></section>
     <div class="grid cols-eq">
-      <section class="panel"><div class="panel-h"><h2>Turnos e folgas</h2><p>edite em Equipe</p></div><div class="tw"><table class="t"><thead><tr><th>Profissional</th><th>Turno</th><th>Folga</th></tr></thead><tbody>${team().map(p => `<tr><td><span class="who-cell">${av(p)}${esc(p.name)}</span></td><td class="small">${esc(p.turno)}</td><td class="small">${p.folga != null ? WEEK_FULL[p.folga] : 'a definir'}</td></tr>`).join('')}</tbody></table></div>
+      <section class="panel"><div class="panel-h"><h2>Turnos e folgas</h2><p>equipe CLT · edite em Equipe</p></div><div class="tw"><table class="t"><thead><tr><th>Pessoa</th><th>Turno</th><th>Folga</th></tr></thead><tbody>${equipeCLT().map(p => `<tr><td><span class="who-cell">${av(p)}${esc(p.name)}</span></td><td class="small">${esc(p.turno)}</td><td class="small">${p.folga != null ? WEEK_FULL[p.folga] : 'a definir'}</td></tr>`).join('')}</tbody></table></div>
+        ${team().some(p => atende(p) && p.disponibilidade) ? `<p class="day-h">Disponibilidade acordada</p>${team().filter(p => atende(p) && p.disponibilidade).map(p => `<p class="small"><b>${esc(p.name)}</b> · ${esc(p.disponibilidade)}</p>`).join('')}` : ''}
         <p class="small muted pager-info">${esc(ESCALA.horario)} ${esc(ESCALA.posicoes)}</p></section>
       <section class="panel"><div class="panel-h"><h2>Reuniões</h2><p>POP-10 · acontecem mesmo em dia de folga</p></div><div class="tw"><table class="t"><thead><tr><th>Dia</th><th>Horário</th><th>Reunião</th></tr></thead><tbody>${ESCALA.reunioes.map(r => `<tr><td>${r[0]}</td><td class="nowrap num">${r[1]}</td><td>${esc(r[2])}<span class="small muted block">${esc(r[3])}</span></td></tr>`).join('')}</tbody></table></div></section>
     </div>
-    <section class="panel" id="itens"><div class="panel-h"><h2>Itens de cada checklist</h2><p>${ed ? 'Edite o texto, marque foto obrigatória, inclua ou retire itens.' : 'Itens com foto obrigatória e itens críticos.'}</p></div><div class="grid cols-eq">${S.allTpls.map(t => `<div class="tpl-box ${t.active ? '' : 'off'}"><div class="row between nowrap"><b>${esc(t.title)}</b><span class="row nowrap gap6"><span class="cid">${t.pop}</span>${ed ? `<button class="linkbtn small" data-act="rotEditar" data-v="${t.id}">Editar</button><button class="linkbtn small" data-act="rotAtivo" data-id="${t.id}" data-v="${t.active ? '0' : '1'}">${t.active ? 'Pausar' : 'Reativar'}</button>` : ''}</span></div>
-      <ol class="steps sm">${t.items.map(it => `<li><span>${ed ? `<label class="sr" for="it-${it.id}">Texto do item</label><input class="inp it-in" id="it-${it.id}" data-item="${it.id}" value="${esc(it.t)}">` : esc(it.t)}${it.crit ? ' <span class="tag crit">crítico</span>' : ''}</span>
-        <span class="row nowrap gap6"><label class="ph-toggle ${it.photo ? 'on' : ''}" for="ph-${t.id}-${it.id}"><input type="checkbox" id="ph-${t.id}-${it.id}" data-photo="${t.id}|${it.id}" ${it.photo ? 'checked' : ''} ${d}>${icon('camera', 'ni xs')}foto</label>${ed ? `<button class="linkbtn small" data-act="itemDel" data-id="${it.id}" aria-label="Retirar item">Retirar</button>` : ''}</span></li>`).join('')}</ol>
-      ${ed ? `<form class="row gap6" data-form="item" data-id="${t.id}"><label class="sr" for="ni-${t.id}">Novo item</label><input class="inp grow" id="ni-${t.id}" placeholder="Novo item" required><button class="btn sm">Incluir</button></form>` : ''}</div>`).join('')}</div></section>
+    <section class="panel" id="itens"><div class="panel-h"><h2>Itens de cada checklist</h2><p>${ed ? 'Edite o texto, marque foto obrigatória, inclua ou retire itens.' : 'Itens com foto obrigatória e itens críticos.'}</p></div><div class="grid cols-eq">${S.allTpls.map(t => `<div class="tpl-box ${t.active ? '' : 'off'}"><div class="row between nowrap"><b>${esc(t.title)}</b><span class="row nowrap gap6"><span class="cid">${t.pop}</span>${t.descontinuada ? chip('descontinuada') : ed ? `<button class="linkbtn small" data-act="rotEditar" data-v="${t.id}">Editar</button><button class="linkbtn small" data-act="rotAtivo" data-id="${t.id}" data-v="${t.active ? '0' : '1'}">${t.active ? 'Pausar' : 'Reativar'}</button>` : ''}</span></div>
+      <ol class="steps sm">${t.items.map(it => `<li><span>${ed && !t.descontinuada ? `<label class="sr" for="it-${it.id}">Texto do item</label><input class="inp it-in" id="it-${it.id}" data-item="${it.id}" value="${esc(it.t)}">` : esc(it.t)}${it.crit ? ' <span class="tag crit">crítico</span>' : ''}</span>
+        <span class="row nowrap gap6"><label class="ph-toggle ${it.photo ? 'on' : ''}" for="ph-${t.id}-${it.id}"><input type="checkbox" id="ph-${t.id}-${it.id}" data-photo="${t.id}|${it.id}" ${it.photo ? 'checked' : ''} ${t.descontinuada ? 'disabled' : d}>${icon('camera', 'ni xs')}foto</label>${ed && !t.descontinuada ? `<button class="linkbtn small" data-act="itemDel" data-id="${it.id}" aria-label="Retirar item">Retirar</button>` : ''}</span></li>`).join('')}</ol>
+      ${ed && !t.descontinuada ? `<form class="row gap6" data-form="item" data-id="${t.id}"><label class="sr" for="ni-${t.id}">Novo item</label><input class="inp grow" id="ni-${t.id}" placeholder="Novo item" required><button class="btn sm">Incluir</button></form>` : ''}</div>`).join('')}</div></section>
     ${ed ? `<details class="panel" id="det-nova-rotina"><summary class="sum">Criar checklist novo</summary>
       <form class="stack gap8" data-form="rotina"><div class="form-grid">
         <div class="field span2"><label for="nr-tit">Nome</label><input class="inp" id="nr-tit" required placeholder="Ex.: Conferência do estoque de lâminas"></div>

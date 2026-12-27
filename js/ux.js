@@ -18,28 +18,35 @@ const segs = list => `<div class="segs" role="img" aria-label="Progresso do dia"
 /* ---------- Item da linha do dia ---------- */
 function tlItem(i, {who = false} = {}){
   const t = tpl(i.tpl), s = status(i), g = prog(i);
+  const cobre = i.titular && i.titular !== i.who ? `cobrindo ${esc(first(person(i.titular)))} · ` : '';
   const meta = isDone(i) ? `feito às ${hm(i.doneAt)}${i.doneAt > i.due ? ` · ${mins(i.doneAt - i.due)} de atraso` : ''}` : s === 'agendado' ? `até ${hm(i.due)}` : `${g.d}/${g.n} itens · prazo ${hm(i.due)}`;
   const flag = g.nc ? `<em>${g.nc} não ${t.kind === 'ronda' ? 'conforme' : 'feito'}</em>` : needsVer(i) ? '<em class="wait">aguardando conferência</em>' : '';
   return `<button class="tli s-${SK[s]}" data-act="open" data-id="${i.id}"><span class="tli-t num">${hm(i.start)}</span><span class="tli-dot"></span>
-    <span class="tli-c"><b>${esc(t.title)}</b><small>${who ? esc(whoTxt(i)) + ' · ' : ''}${meta}${flag ? ` · ${flag}` : ''}</small></span><span class="tli-s">${ST[s].l}</span></button>`;
+    <span class="tli-c"><b>${esc(t.title)}</b><small>${who ? esc(whoTxt(i)) + ' · ' : ''}${cobre}${meta}${flag ? ` · ${flag}` : ''}</small></span><span class="tli-s">${ST[s].l}</span></button>`;
+}
+/* Substituto do horário: checklists abertos ou atrasados que a pessoa pode assumir */
+function blocoCobrir(p){
+  const l = S.inst.filter(i => podeAssumir(i, p.id)).sort((a, b) => a.start - b.start);
+  return !l.length ? '' : `<section class="stack gap8"><h2 class="sec-h">Você pode cobrir</h2>${l.map(i => `<article class="cobrir"><div class="grow"><b>${esc(tpl(i.tpl).title)}</b>
+    <span>${esc(first(person(i.who)))} · ${hm(i.start)} às ${hm(i.due)}${status(i) === 'atrasado' ? ' · atrasado' : ''}</span></div><button class="btn primary" data-act="assumir" data-id="${i.id}">Assumir</button></article>`).join('')}</section>`;
 }
 function instCard(i, o = {}){ return tlItem(i, {who:o.who !== false}); }
 
 /* ---------- Casca do app no celular ---------- */
 function renderPhone(p){
-  const isG = p.role === 'gerente', tabs = TABS[isG ? 'gerente' : 'equipe'];
+  const isG = p.role === 'gerente', livre = semControle(p), tabs = TABS[isG ? 'gerente' : livre ? 'atende' : 'equipe'];
   let body;
   if (S.ui.open && inst(S.ui.open)) body = scInst(p);
   else if (S.ui.lote && isG) body = scLote(p);
   else if (S.ui.pop && pop(S.ui.pop)) body = scPop(p);
   else {
-    const fn = ({agora:gAgora, equipe:gEquipe, ocorrencias:gOcc, pops:mPops, hoje:eHoje, hist:eHist, perfil:mPerfil}[S.ui.tab] || (isG ? gAgora : eHoje));
-    body = fn === gAgora || fn === eHoje ? fn(p) : paginaSimples(p, fn(p));
+    const fn = ({agora:gAgora, equipe:gEquipe, ocorrencias:gOcc, pops:mPops, hoje:livre ? pHoje : eHoje, hist:livre ? pRegistros : eHist, perfil:mPerfil}[S.ui.tab] || (isG ? gAgora : livre ? pHoje : eHoje));
+    body = [gAgora, eHoje, pHoje].includes(fn) ? fn(p) : paginaSimples(p, fn(p));
   }
   const feedN = isG ? gerenteFeed().filter(f => f.k === 'bad' || f.k === 'warn').length : 0, myReads = pendingReads(p.id).length;
   const foco = !!(S.ui.open && inst(S.ui.open));
   return `<div class="app ${foco ? 'focus' : ''}">${body}
-    ${foco ? '' : `<nav class="tabbar2" aria-label="Abas">${tabs.map(([k, l, ic]) => { const n = k === 'agora' ? feedN : k === 'pops' ? myReads : k === 'perfil' && p.parceiro ? pendNF(p.id) : 0;
+    ${foco ? '' : `<nav class="tabbar2" aria-label="Abas">${tabs.map(([k, l, ic]) => { const n = k === 'agora' ? feedN : k === 'pops' ? myReads : k === 'perfil' && ehParceiro(p) ? pendNF(p.id) : 0;
       return `<button class="${S.ui.tab === k && !S.ui.open && !S.ui.pop ? 'on' : ''}" data-act="tab" data-v="${k}" aria-label="${l}"><span class="tab-ic">${icon(ic)}${n ? `<span class="count bad">${n}</span>` : ''}</span><span class="tab-l">${l}</span></button>`; }).join('')}</nav>`}</div>`;
 }
 /* Páginas secundárias: o título sobe para a faixa escura */
@@ -59,7 +66,7 @@ function eHoje(p){
   const lbl = !atual ? '' : st === 'atrasado' ? `Atrasado · prazo era ${hm(atual.due)}` : st === 'aberto' ? `Agora · até ${hm(atual.due)}` : atual.start - NOW() <= 60 ? `Em ${mins(atual.start - NOW())} · ${hm(atual.start)}` : `Próximo · ${hm(atual.start)}`;
   const agora = atual ? `<button class="now s-${SK[st]}" data-act="open" data-id="${atual.id}">
       <span class="now-l">${lbl}</span><b class="now-t">${esc(tpl(atual.tpl).title)}</b>
-      <span class="now-m">${g.n} ${g.n === 1 ? 'item' : 'itens'}${g.d ? ` · ${g.d} feito${g.d > 1 ? 's' : ''}` : ''}${tpl(atual.tpl).items.some(x => x.photo) ? ' · com foto' : ''}</span>
+      <span class="now-m">${atual.titular && atual.titular !== atual.who ? `cobrindo ${esc(first(person(atual.titular)))} · ` : ''}${g.n} ${g.n === 1 ? 'item' : 'itens'}${g.d ? ` · ${g.d} feito${g.d > 1 ? 's' : ''}` : ''}${tpl(atual.tpl).items.some(x => x.photo) ? ' · com foto' : ''}</span>
       ${bar(g.d / g.n, st === 'atrasado' ? 'bad' : '')}<span class="now-cta">${g.d ? 'Continuar' : st === 'agendado' ? 'Ver o checklist' : 'Começar agora'} →</span></button>`
     : list.length ? `<div class="now done"><span class="now-l">Dia completo</span><b class="now-t">Tudo feito, ${esc(first(p))}.</b><span class="now-m">${done.filter(i => status(i) === 'feito').length} de ${list.length} no prazo hoje.</span></div>`
     : `<div class="now done"><span class="now-l">Hoje</span><b class="now-t">Nenhum checklist para você.</b><span class="now-m">Aproveite para ler e assinar os POPs.</span></div>`;
@@ -76,7 +83,7 @@ function eHoje(p){
       ${tambem.length ? `<section class="tl"><h2 class="sec-h">Também para agora</h2>${tambem.map(i => tlItem(i)).join('')}</section>` : ''}
       ${depois.length ? `<section class="tl"><h2 class="sec-h">Depois</h2>${depois.map(i => tlItem(i)).join('')}</section>` : ''}
       ${done.length ? `<details class="tl" id="det-feitos"><summary class="sec-h">Feitos hoje (${done.length})</summary>${done.map(i => tlItem(i)).join('')}</details>` : ''}
-      ${blocoRegistrar(false)}
+      ${blocoCobrir(p)}${blocoRegistrar(false)}
     </main>`;
 }
 
@@ -84,7 +91,7 @@ function eHoje(p){
 function scInst(p){
   const i = inst(S.ui.open), t = tpl(i.tpl), mode = mine(i, p.id) ? 'exec' : p.role === 'gerente' ? 'verify' : 'view', g = prog(i), s = status(i);
   return `<header class="hb slim ck"><div class="hb-top"><button class="hb-back" data-act="close" aria-label="Voltar">${icon('voltar')}</button><span class="hb-date">${tipoNome(t)} · ${hm(i.start)} às ${hm(i.due)}</span><span class="tag-st s-${SK[s]}">${ST[s].l}</span></div>
-      <div class="ck-head"><div><h1 class="hb-h">${esc(t.title)}</h1><p class="hb-sub">${esc(whoTxt(i))}${isDone(i) ? ` · concluído às ${hm(i.doneAt)}` : ''}</p></div>${ring(g.d / g.n, 76, `${g.d}/${g.n}`, true)}</div></header>
+      <div class="ck-head"><div><h1 class="hb-h">${esc(t.title)}</h1><p class="hb-sub">${esc(whoTxt(i))}${i.titular && i.titular !== i.who ? ` · cobrindo ${esc(first(person(i.titular)))}` : ''}${isDone(i) ? ` · concluído às ${hm(i.doneAt)}` : ''}</p></div>${ring(g.d / g.n, 76, `${g.d}/${g.n}`, true)}</div></header>
     <main class="sheet-c">${instBody(i, mode)}</main>`;
 }
 function scPop(p){
@@ -106,7 +113,7 @@ function instBody(i, mode){
         ${canAct ? `<button class="it-undo" data-act="uncheck" data-id="${i.id}" data-it="${it.id}">Desfazer</button>` : ''}</div>`;
     if (canAct && S.ui.nao === i.id + '|' + it.id) return `<div class="it open"><span class="it-ck" aria-hidden="true"></span><span class="it-tx stack gap8"><b>${esc(it.t)}</b>
         <label class="small muted" for="nao-note">${ronda ? 'O que está fora do padrão?' : reu ? 'O que houve?' : 'Por que não deu?'} A gerência recebe como ocorrência.</label>
-        <textarea class="inp" id="nao-note" rows="2" placeholder="${ronda ? 'Ex.: Bancada 3 com ferramenta fora da embalagem' : reu ? 'Ex.: Breno de folga, remarcado para quinta' : 'Ex.: Acabou o álcool 70%'}"></textarea>
+        <textarea class="inp" id="nao-note" rows="2" placeholder="${ronda ? 'Ex.: lounge com copos na mesa' : reu ? 'Ex.: Magda de folga, remarcado para quinta' : 'Ex.: Acabou o álcool 70%'}"></textarea>
         ${ronda || reu || !recurso('reposicao') ? '' : `<label class="toggle sm"><input type="checkbox" id="nao-rep"><span>É falta de material: pedir reposição</span></label>`}
         <span class="row gap6"><button class="btn primary" data-act="naoSave" data-id="${i.id}" data-it="${it.id}">Registrar</button><button class="btn" data-act="naoCancel">Cancelar</button></span></span></div>`;
     if (canAct) return `<div class="it todo"><button class="it-main" data-act="check" data-id="${i.id}" data-it="${it.id}"><span class="it-ck" aria-hidden="true">${it.photo ? icon('camera', 'ni xs') : ''}</span>
@@ -149,7 +156,7 @@ function gAgora(p){
       ${!urg.length && !conf.length ? `<div class="now done"><span class="now-l">Fila vazia</span><b class="now-t">Casa no padrão agora.</b><span class="now-m">Nenhum atraso e nada para conferir.</span></div>` : ''}
       ${grupo('Resolver agora', urg)}${conf.length > 1 && recurso('lote') ? `<button class="btn big lote-b" data-act="lote">Conferir em lote (${conf.length}) · fotos lado a lado</button>` : ''}${grupo('Conferir', conf)}${grupo('Lembretes e avisos', resto)}
       ${blocoReposicao(true)}
-      ${mine_.length ? `<section class="tl"><h2 class="sec-h">Seus checklists</h2>${mine_.map(i => tlItem(i)).join('')}</section>` : ''}
+      ${mine_.length ? `<section class="tl"><h2 class="sec-h">Seus checklists</h2>${mine_.map(i => tlItem(i)).join('')}</section>` : ''}${blocoCobrir(p)}
       ${fixos.length ? `<section class="card soft"><h2 class="sec-h">Lembretes do dia</h2>${fixos.map(r => { const ok = vis(S.remDone[r.id]), due = toMin(r.at) <= NOW();
         return `<div class="rem"><span class="num"><b>${r.at}</b></span><span class="grow">${esc(r.text)}</span>${ok ? chip('feito ' + hm(S.remDone[r.id]), 'good') : due ? `<button class="btn sm primary" data-act="remDone" data-id="${r.id}">Feito</button>` : chip('mais tarde')}</div>`; }).join('')}</section>` : ''}
       ${blocoRegistrar(true)}
@@ -165,7 +172,7 @@ function feedCard(f){
 
 /* ---------- Gerente: Equipe em cartões que abrem (atrasados já abertos) ---------- */
 function gEquipe(p){
-  const ppl = team().filter(x => x.id !== p.id), pr = pendingReads();
+  const ppl = equipeCLT().filter(x => x.id !== p.id), pr = pendingReads();
   const com = ppl.filter(x => S.inst.some(i => i.who === x.id)), sem = ppl.filter(x => !com.includes(x));
   const card = x => {
     const d = dayStats(i => i.who === x.id), list = S.inst.filter(i => i.who === x.id).sort((a, b) => a.start - b.start);

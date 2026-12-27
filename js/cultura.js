@@ -42,7 +42,7 @@ const blocoCulturaReg = () => !recurso('cultura') ? '' : `<details class="reg-d"
     ${(() => { const hoje = (S.culturaReg || []).filter(r => r.data === TODAY_ISO); return hoje.length ? `<p class="day-h">Registrados hoje</p>${listaCultura(hoje)}` : ''; })()}</details>`;
 
 /* Ficha da pessoa (Equipe, sócios) */
-const fichaCultura = p => `<section class="panel stack gap8"><div class="panel-h"><h2>${p.parceiro ? 'Convivência' : 'Cultura'} · 30 dias</h2><p>${resumoCultura(p.id, 30)}</p></div>
+const fichaCultura = p => `<section class="panel stack gap8"><div class="panel-h"><h2>Cultura · 30 dias</h2><p>${resumoCultura(p.id, 30)}</p></div>
     ${listaCultura(culturaDe(p.id, 30))}
     ${souGestorApp() ? `<details class="reg-d"><summary class="sum">Registrar destaque ou desvio de ${esc(first(p))}</summary>${formCultura(p.id)}</details>` : ''}</section>`;
 
@@ -50,7 +50,7 @@ const fichaCultura = p => `<section class="panel stack gap8"><div class="panel-h
 function perfilCultura(p){
   const regs = culturaDe(p.id, 30);
   if (!regs.length) return '';
-  return `<section class="card soft stack gap8"><h2 class="sec-h">${p.parceiro ? 'Convivência' : 'Cultura'}: destaques e pontos de atenção</h2>
+  return `<section class="card soft stack gap8"><h2 class="sec-h">Cultura: destaques e pontos de atenção</h2>
     <div class="feed">${regs.map(r => `<div class="feed-i"><div><b>${r.tipo === 'destaque' ? chip('Destaque', 'good') : chip('Ponto de atenção', 'warn')} ${esc(padraoTxt(r.padrao_id))}</b><span>${r.nota ? esc(r.nota) + ' · ' : ''}${dLabelISO(r.data)}</span></div></div>`).join('')}</div>
     <p class="small muted">Últimos 30 dias. Dúvidas, converse com a Jessica no one-on-one.</p></section>`;
 }
@@ -58,7 +58,7 @@ function perfilCultura(p){
 /* One-on-one: ao lado do nome da pessoa, o resumo da semana */
 function umAUm(it){
   if (!souGestorApp()) return '';
-  const tx = String(it.t || '').toLowerCase(), p = S.people.find(x => x.role !== 'dev' && tx.startsWith(firstName(x.name).toLowerCase()));
+  const tx = String(it.t || '').toLowerCase(), p = S.people.find(x => ehCLT(x) && tx.startsWith(firstName(x.name).toLowerCase()));
   return p ? `<small class="it-how">Últimos 7 dias: ${resumoCultura(p.id, 7)}</small>` : '';
 }
 
@@ -67,8 +67,8 @@ function blocoReuniao(i, mode){
   if (!ehReuniao(tpl(i.tpl)) || String(i.id).startsWith('TREINO')) return '';
   const pode = mode === 'exec' || (mode === 'verify' && souGestorApp());
   if (!pode) return i.notas ? `<div class="callout"><b>Combinados</b><p class="small pre">${esc(i.notas)}</p></div>` : '';
-  return `<div class="card soft stack gap8"><label class="small muted" for="rn-${i.id}"><b>Combinados e presença</b> · o que foi decidido, quem estava</label>
-    <textarea class="inp" id="rn-${i.id}" rows="3" placeholder="Ex.: todos presentes; a partir de amanhã o café é passado às 08:45">${esc(i.notas || '')}</textarea>
+  return `<div class="card soft stack gap8"><label class="small muted" for="rn-${i.id}">${ehCLT(person(i.who)) ? '<b>Combinados e presença</b> · o que foi decidido, quem da equipe CLT estava' : '<b>Combinados</b> · o que foi decidido. A participação é facultativa: não anote presença'}</label>
+    <textarea class="inp" id="rn-${i.id}" rows="3" placeholder="Ex.: a partir de amanhã o café é passado às 08:45">${esc(i.notas || '')}</textarea>
     <div><button class="btn sm" data-act="reuNotas" data-id="${i.id}">Salvar combinados</button></div></div>`;
 }
 
@@ -80,10 +80,10 @@ function blocoTipos(){
     <div class="tipos">
       ${c(`Checklist <span class="cnt">${n('check')}</span>`, 'Tarefa recorrente com horário e responsável. Feito ou Não deu, com foto quando precisa; a gerente confere.')}
       ${c(`Ronda <span class="cnt">${n('ronda')}</span>`, 'A gerente percorre a casa e vê se está no padrão: Conforme ou Não conforme.')}
-      ${c(`Reunião <span class="cnt">${n('reuniao')}</span>`, 'Alinhamento, one-on-one, técnicas: aconteceu ou não, presença e combinados.')}
+      ${c(`Reunião <span class="cnt">${n('reuniao')}</span>`, 'Alinhamento, one-on-one, técnicas: aconteceu ou não, e os combinados. Técnicas é convite, sem lista de presença.')}
       ${c(`Lembrete <span class="cnt">${S.reminders.filter(r => r.on).length}</span>`, 'Só um aviso no celular da gerente na hora, sem itens.', `<button class="linkbtn small" data-act="nav" data-v="gerente">Editar lembretes →</button>`)}
       ${c('Instrução', 'O "como fazer" de cada item. A pessoa lê no checklist e não marca. Edite em cada checklist, abaixo do item.')}
-      ${c(`Cultura <span class="cnt">${padroes().length}</span>`, 'Comportamento não é checklist. São padrões da casa; a gerência registra só o desvio ou o destaque, por pessoa.', `<button class="linkbtn small" data-act="nav" data-v="info">Editar padrões →</button>`)}
+      ${c(`Cultura <span class="cnt">${padroes().length}</span>`, 'Comportamento não é checklist. São padrões da casa; a gerência registra só o desvio ou o destaque, por pessoa da equipe CLT.', `<button class="linkbtn small" data-act="nav" data-v="info">Editar padrões →</button>`)}
     </div></section>`;
 }
 
@@ -91,7 +91,7 @@ function blocoTipos(){
 function editorPadroes(){
   const ed = canEdit(), d = ed ? '' : 'disabled', lista = (S.culturaPadroes || []).filter(x => x.ativo);
   return `<section class="panel stack gap8" id="padroes"><div class="panel-h"><h2>Padrões de comportamento</h2><p>cultura que não vira checklist</p></div>
-    <p class="small muted">A gerência registra quando alguém sai do padrão (desvio) ou se destaca. Para os parceiros, são combinados de convivência no espaço.</p>
+    <p class="small muted">A gerência registra quando alguém sai do padrão (desvio) ou se destaca. Vale para a equipe CLT: padrão de parceiro é tratado com os sócios.</p>
     <div class="stack gap6">${lista.map(x => `<div class="rem"><span class="grow stack gap6"><label class="sr" for="cp-t-${x.id}">Padrão</label><input class="inp" id="cp-t-${x.id}" data-cpad="${x.id}|texto" value="${esc(x.texto)}" ${d}>
         <label class="sr" for="cp-d-${x.id}">O que significa</label><input class="inp" id="cp-d-${x.id}" data-cpad="${x.id}|detalhe" value="${esc(x.detalhe || '')}" placeholder="O que significa na prática" ${d}></span>
         ${ed ? `<button class="linkbtn small" data-act="cpadDel" data-id="${x.id}">Retirar</button>` : ''}</div>`).join('') || '<p class="small muted">Nenhum padrão ainda.</p>'}</div>

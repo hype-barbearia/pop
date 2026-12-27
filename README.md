@@ -6,7 +6,10 @@ Sistema de Procedimentos Operacionais Padrão da Hype Barbearia. Reúne os POPs 
 
 - **Sócios** (Victor, e Robson pelo botão "Painel dos sócios"): painel do dia, linha do tempo, ocorrências, equipe, gerente, biblioteca de POPs e rotina.
 - **Gerente** (Jessica): lembretes do momento, cobrança de atrasos, conferência dos checklists, rondas dos 10 inegociáveis e ocorrências.
-- **Equipe**: checklists do dia com foto quando exigido, POPs do cargo com termo de ciência e histórico pessoal.
+- **Equipe CLT**: checklists do dia com foto quando exigido, cobertura ("Assumir"), POPs do cargo com termo de ciência e histórico pessoal.
+- **Parceiros** (e Robson, quando atende): foto da estação só com a data, POPs para consulta e registros de clientes com direito de resposta; o parceiro também tem as notas fiscais. Sem checklist, horário, atraso, cobrança ou comparação.
+
+Cargo, vínculo e acesso de gestão são coisas separadas: o vínculo fica em `pessoas.vinculo`, é definido pelos sócios e não se deduz do cargo. A decisão está em [docs/decisoes/2026-12-27-vinculos.md](docs/decisoes/2026-12-27-vinculos.md).
 
 A base dos POPs é o documento "HYPE Cultura e POP" v1.0 (outubro de 2026). A concepção completa está em [docs/CONCEITO.md](docs/CONCEITO.md).
 
@@ -27,7 +30,7 @@ A base dos POPs é o documento "HYPE Cultura e POP" v1.0 (outubro de 2026). A co
 
 ## O que o sistema faz (versão de 16/11/2026)
 
-- **Checklists do dia** criados toda madrugada, respeitando folga, sábado (08:50 e fechamento às 18h), dias sem expediente, ausências com substituto e a escala dos revezamentos.
+- **Checklists do dia** criados toda madrugada, só para a equipe CLT (e sócio, em reunião), respeitando folga, sábado (fechamento às 18h), dias sem expediente, ausências, o substituto de cada horário e a escala dos revezamentos. Rotinas: abertura, grades, recepção, plantas, gradis, banheiros e Spa, porta de vidro, VIX da área gourmet, ronda, caixa e comandas, limpeza final e reuniões.
 - **Notificações no celular** (Web Push): hora do checklist, atraso para a pessoa e para a gerente, escalonamento aos sócios, cobrança na hora, conferência pendente, lembretes fixos, aviso da ronda e resumo do dia às 21h. No iPhone o app precisa estar na Tela de Início.
 - **Funciona sem internet** para marcar itens e concluir: as marcações ficam guardadas e saem quando a conexão volta. Foto precisa de internet.
 - **Victor** edita tudo: equipe, e-mails, folgas, POPs (com versões guardadas), itens dos checklists, rotinas novas, escala dos revezamentos e regras. **Robson** vê tudo e não altera. **Jessica** confere, cobra, faz as rondas, trata ocorrências e registra ausências e dias fechados.
@@ -36,9 +39,9 @@ A base dos POPs é o documento "HYPE Cultura e POP" v1.0 (outubro de 2026). A co
 - **Fotos** com mais de 90 dias são apagadas toda madrugada.
 - **Erros** que aparecem no celular de alguém ficam registrados na tabela `erros_app`.
 
-- **Perfil** para cada pessoa: dados, e-mail, folga, termos assinados e notificações. Para os barbeiros parceiros, as **notas fiscais quinzenais do Salão-Parceiro**: do dia 1 ao 15, nota até o dia 16; do dia 16 ao fim do mês, nota até o dia 1º. A gestão informa o valor de cada barbeiro em **Notas fiscais**, ele recebe o aviso, emite a NFS-e para a Hype e envia número e arquivo. A gestão confere e aceita ou recusa com motivo. Também há o comprovante mensal do DAS do MEI (vence dia 20).
+- **Perfil** para cada pessoa: dados, e-mail e notificações; na equipe CLT, turno, folga e termos assinados; nos demais, a disponibilidade acordada. Para os barbeiros parceiros, as **notas fiscais quinzenais do Salão-Parceiro**: do dia 1 ao 15, nota até o dia 16; do dia 16 ao fim do mês, nota até o dia 1º. A gestão informa o valor de cada barbeiro em **Notas fiscais**, ele recebe o aviso, emite a NFS-e para a Hype e envia número e arquivo. A gestão confere e aceita ou recusa com motivo. O comprovante do DAS não é mais pedido; os já enviados continuam disponíveis para consulta.
 
-- **Tudo editável pelo Victor:** nome, POP, tipo, dias, quem faz (fixo, revezamento, lista ou cargo), horários (incluir, remover, dias específicos), itens (texto, foto, crítico, ordem) e conferência de cada checklist; **agenda avulsa** para o que não tem horário fixo (como a reunião de técnicas); lembretes (hora, texto, dias, apagar); POPs (texto, área, quem assina, preços, indicações, arquivar); **Informações da casa** (cultura, horário, posições, reuniões, áreas); pessoas (cargo, função, turno, folga, parceiro, e-mail); regras e início da operação.
+- **Tudo editável pelo Victor:** nome, POP, tipo, dias, quem faz (fixo, revezamento, lista ou cargo), horários (incluir, remover, dias específicos), itens (texto, foto, crítico, ordem) e conferência de cada checklist; **agenda avulsa** para o que não tem horário fixo (como a reunião de técnicas); lembretes (hora, texto, dias, apagar); POPs (texto, área, quem assina, preços, indicações, arquivar); **Informações da casa** (cultura, horário, posições, reuniões, áreas); pessoas (cargo, função, vínculo, turno e folga ou disponibilidade, e-mail); regras e início da operação.
 
 Peças no Supabase: função `notificar` (Edge Function), seis tarefas automáticas `hype_pop_*` (lista e horários em [supabase/README.md](supabase/README.md)), buckets privados `fotos` e `documentos`, chaves das notificações em `privado.config`.
 
@@ -91,6 +94,7 @@ Mudança no banco: crie um arquivo novo em `supabase/migrations/` e aplique no S
 
 - `node tests/coerencia.js` confere que a lista de scripts é a mesma no `index.html`, no `sw.js` e nos testes.
 - `node tests/smoke.js` abre todas as telas de todos os tipos de acesso (sócio, Robson, gerente, barbeiro, atendente) com dados de exemplo e falha se alguma quebrar.
+- `(cd tests/banco && npm ci && node --test)` aplica as migrações num banco em memória e testa as regras de acesso e as funções. Com `DATABASE_URL` de um Postgres 17, roda também os testes de concorrência.
 - `node tests/mock.js victor` gera `dist/mock-victor.html` para conferir o visual no navegador, sem internet (hora parada às 15:40).
 - No GitHub, `.github/workflows/publicar.yml` roda os testes a cada envio para a `main` e só publica em pop.hypebarbearia.com se passarem.
 - `supabase/migrations/018_funcoes_completas.sql` guarda a versão final, inteira, das funções que foram ajustadas por troca de texto.

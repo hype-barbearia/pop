@@ -4,6 +4,7 @@
 const TABS = {
   gerente:[['agora','Agora','sino'], ['equipe','Equipe','equipe'], ['ocorrencias','Ocorrências','alerta'], ['pops','POPs','livro'], ['perfil','Perfil','perfil']],
   equipe:[['hoje','Hoje','check'], ['pops','POPs','livro'], ['hist','Histórico','hist'], ['perfil','Perfil','perfil']],
+  atende:[['hoje','Hoje','check'], ['pops','POPs','livro'], ['hist','Registros','hist'], ['perfil','Perfil','perfil']],   // parceiro e sócio que atende
 };
 const greet = () => NOW() < 12 * 60 ? 'Bom dia' : NOW() < 18 * 60 ? 'Boa tarde' : 'Boa noite';
 
@@ -58,20 +59,20 @@ function eHist(p){
 /* ---------- Perfil (todos) ---------- */
 const pendNF = pid => { const p = perAtual(); return valorNF(pid, p) != null && !docOk(docDe(pid, p, 'nfse')) ? 1 : 0; };
 const docOk = d => d && d.status !== 'recusada';
-const docChip = d => !d ? chip('pendente', 'warn') : d.status === 'aceita' ? chip('aceita', 'good') : d.status === 'recusada' ? chip('recusada', 'bad') : chip('enviada, aguardando conferência', 'acc');
 function mPerfil(p){
   const assin = S.pops.filter(x => popPeople(x).some(y => y.id === p.id)), ok = assin.filter(x => (x.reads[p.id] || 0) >= x.version).length;
-  const aus = S.ausencias.filter(a => a.pessoa_id === p.id && a.fim >= TODAY_ISO);
+  const clt = ehCLT(p), aus = clt ? S.ausencias.filter(a => a.pessoa_id === p.id && a.fim >= TODAY_ISO) : [];
   return `<div><p class="eyebrow">Perfil</p><h1 class="p-title">${esc(p.fullName)}</h1></div>
     <section class="card perfil"><div class="row nowrap gap8">${av(p, true)}<div><b>${esc(p.fullName)}</b><p class="small muted">${roleL(p)}</p></div></div>
       <dl class="meta-grid"><div><dt>E-mail de acesso</dt><dd>${esc(p.email || 'não cadastrado')}</dd></div><div><dt>Cargo</dt><dd>${ROLE[p.role]}</dd></div>
-        <div><dt>Turno</dt><dd>${esc(p.turno || 'a definir')}</dd></div><div><dt>Folga</dt><dd>${p.folga != null ? WEEK_FULL[p.folga] : 'a definir'}</dd></div>
-        <div><dt>Termo de ciência</dt><dd>${ok} de ${assin.length} POPs assinados</dd></div>
+        ${clt ? `<div><dt>Turno</dt><dd>${esc(p.turno || 'a definir')}</dd></div><div><dt>Folga</dt><dd>${p.folga != null ? WEEK_FULL[p.folga] : 'a definir'}</dd></div>
+        <div><dt>Termo de ciência</dt><dd>${ok} de ${assin.length} POPs assinados</dd></div>`
+        : `<div><dt>Vínculo</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar com os sócios')}</dd></div>`}
         <div><dt>Notificações</dt><dd>${S.ui.push ? 'ativas neste aparelho' : `<button class="btn sm primary" data-act="push">Ativar neste aparelho</button>`}</dd></div></dl>
       ${aus.length ? `<p class="small">Ausência registrada: ${aus.map(a => `${dLabelISO(a.inicio)}${a.fim !== a.inicio ? ` a ${dLabelISO(a.fim)}` : ''}${a.motivo ? ` (${esc(a.motivo)})` : ''}`).join(', ')}</p>` : ''}
-      <p class="small muted">Para corrigir algum dado, fale com a Jessica.</p></section>
-    ${p.parceiro ? perfilNotas(p) : ''}
-    ${perfilCultura(p)}
+      <p class="small muted">Para corrigir algum dado, fale com ${clt ? 'a Jessica' : 'os sócios'}.</p></section>
+    ${ehParceiro(p) ? perfilNotas(p) : ''}
+    ${clt ? perfilCultura(p) : ''}
     <section class="card soft stack gap8"><h2 class="sec-h">Aparência</h2>${seletorTema()}<p class="small muted">Automático segue o modo claro ou escuro do celular.</p></section>
     ${blocoPrivacidadePerfil(p)}
     <button class="btn" data-act="sair">Sair do app</button>`;

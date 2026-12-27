@@ -29,11 +29,11 @@ function decisoes(){
   const nDef = S.defs.filter(x => !x.resolvido_em).length, nCf = conflitos().length, nRev = popsRevisar().length;
   if (nDef + nCf + nRev) add(nCf ? 'warn' : '', `${nDef + nCf + nRev} ${nDef + nCf + nRev === 1 ? 'ponto esperando decisão' : 'pontos esperando decisão'}`,
     [nCf ? `${nCf} ${nCf === 1 ? 'conflito' : 'conflitos'} de horário` : '', nDef ? `${nDef} em aberto` : '', nRev ? `${nRev} POP para revisar` : ''].filter(Boolean).join(' · '), ['Decidir', 'nav', 'definir']);
-  const notas = (S.docs || []).filter(x => x.status === 'enviada');
+  const notas = (S.docs || []).filter(x => x.status === 'enviada' && x.tipo === 'nfse');
   if (notas.length) add('', `${notas.length} ${notas.length === 1 ? 'nota fiscal para aceitar' : 'notas fiscais para aceitar'}`, notas.slice(0, 4).map(x => first(person(x.pessoa_id))).join(', '), ['Revisar', 'nav', 'notas']);
   const atrasoOcc = occOpen().filter(o => (o.prazo && o.prazo < TODAY_ISO) || (o.day && !o.actions.length));
   if (atrasoOcc.length) add('warn', `${atrasoOcc.length} ${atrasoOcc.length === 1 ? 'ocorrência parada' : 'ocorrências paradas'}`, 'Com o prazo vencido ou sem nenhuma ação desde ontem.', ['Ver', 'nav', 'ocorrencias']);
-  const pessoas = team(), nunca = pessoas.filter(p => S.statusEq?.[p.id] && !S.statusEq[p.id].ultimo_acesso), semAv = pessoas.filter(p => S.statusEq?.[p.id] && !S.statusEq[p.id].avisos);
+  const pessoas = equipeCLT(), nunca = pessoas.filter(p => S.statusEq?.[p.id] && !S.statusEq[p.id].ultimo_acesso), semAv = pessoas.filter(p => S.statusEq?.[p.id] && !S.statusEq[p.id].avisos);
   if (nunca.length || semAv.length) add('', nunca.length ? `${nunca.length} ${nunca.length === 1 ? 'pessoa ainda não entrou' : 'pessoas ainda não entraram'} no app` : `${semAv.length} sem notificações ativas`,
     [nunca.length ? nunca.map(first).join(', ') : '', semAv.length && nunca.length ? `sem avisos: ${semAv.map(first).join(', ')}` : ''].filter(Boolean).join(' · ') || semAv.map(first).join(', '), ['Ver a equipe', 'nav', 'equipe']);
   if (S.ui.push !== true && (typeof pushSuportado !== 'function' || pushSuportado() || ehIOS())) add('', 'Receba os atrasos e o resumo no celular', 'As notificações deste aparelho estão desligadas.', ['Ativar', 'push', '']);
@@ -59,7 +59,7 @@ function blocoSaude(){
   const h = histAgg(x => x.tot), g = gerenteStats();
   const occ30 = S.occ.filter(o => !/^Cliente · elogio/.test(o.src || '')), resolv = occ30.filter(o => o.status === 'resolvida').length;
   const elog = S.occ.filter(o => /elogio/.test(o.src || '')).length, recl = S.occ.filter(o => /reclama/.test(o.src || '')).length;
-  const pessoas = team(), noApp = pessoas.filter(p => S.statusEq?.[p.id]?.ultimo_acesso).length;
+  const pessoas = equipeCLT(), noApp = pessoas.filter(p => S.statusEq?.[p.id]?.ultimo_acesso).length;
   const totalReads = S.pops.reduce((n, p) => n + popPeople(p).length, 0), pend = pendingReads().length, assin = totalReads ? (totalReads - pend) / totalReads : null;
   const linha = (t, v, s, k = '', extra = '') => `<div class="sd ${k}"><div class="sd-t"><span>${t}</span><b class="num">${v}</b></div>${extra}${s ? `<p>${s}</p>` : ''}</div>`;
   return `<section class="panel saude"><div class="panel-h"><h2>Saúde da operação</h2><p>últimos 30 dias</p></div>

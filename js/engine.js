@@ -38,7 +38,7 @@ const nudgesOf = id => S.nudges.filter(x => x.inst === id && vis(x.at));
 /* Conferência por amostra: sorteada = false quer dizer que não caiu no sorteio */
 const pedeConf = i => tpl(i.tpl).verify && i.sorteada !== false;
 const needsVer = i => pedeConf(i) && isDone(i) && !verVis(i);
-const occVis = o => o.day || vis(o.at);
+const occVis = o => o.day || o.semHora || vis(o.at);        // vale também para as ações de uma ocorrência
 const occOpen = () => S.occ.filter(o => occVis(o) && o.status !== 'resolvida');
 const lateMin = i => NOW() - i.due;
 
@@ -75,7 +75,8 @@ function streak(pid){
 }
 
 /* Leituras de POP pendentes */
-const popPeople = p => team().filter(x => p.roles.includes('todos') || p.roles.includes(x.role));
+/* O termo de ciência é da equipe CLT; parceiro e sócio só consultam os POPs */
+const popPeople = p => equipeCLT().filter(x => p.roles.includes('todos') || p.roles.includes(x.role));
 function pendingReads(pid){
   const out = [];
   S.pops.forEach(p => popPeople(p).forEach(x => { if ((p.reads[x.id] || 0) < p.version && (!pid || pid === x.id)) out.push({pop:p, who:x}); }));
@@ -106,7 +107,7 @@ function gerenteFeed(){
   });
   S.reminders.filter(r => !preInicio() && r.on && toMin(r.at) <= n && !vis(S.remDone[r.id])).forEach(r =>
     out.push({k:n - toMin(r.at) > 30 ? 'warn' : '', ord:2, at:toMin(r.at), title:`${r.at} · ${r.text}`, sub:'Lembrete fixo definido pelos sócios.', rem:r.id}));
-  occOpen().filter(o => !o.actions.length).forEach(o => out.push({k:'warn', ord:1, at:o.at, title:`Ocorrência sem ação: ${o.title}`, sub:`${o.id} · ${first(person(o.who))} · ${o.src}`, occ:o.id}));
+  occOpen().filter(o => !o.actions.length).forEach(o => out.push({k:'warn', ord:1, at:o.at, title:`Ocorrência sem ação: ${o.title}`, sub:`${o.id}${ehParceiro(person(o.who)) ? '' : ` · ${first(person(o.who))}`} · ${o.src}`, occ:o.id}));
   const pr = pendingReads();
   if (pr.length) out.push({k:'', ord:4, at:0, title:`${pr.length} ${pr.length === 1 ? 'termo de ciência pendente' : 'termos de ciência pendentes'}`, sub:(() => { const by = {}; pr.forEach(x => by[first(x.who)] = (by[first(x.who)] || 0) + 1); return Object.entries(by).map(([n, c]) => `${n} (${c})`).join(', '); })(), tab:'equipe'});
   return out.sort((a, b) => a.ord - b.ord || b.at - a.at);

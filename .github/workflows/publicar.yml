@@ -3,7 +3,7 @@
 #   branch main  → pop.hypebarbearia.com (produção), com as etiquetas vX.Y (do CHANGELOG.md) e producao-AAAA.MM.DD-HHMM
 # Cada site recebe versao.json (ferramentas/versao.js), lido pela página versoes.html.
 # Nos dois casos: confere a sintaxe, abre todas as telas de todos os acessos com dados de exemplo
-# (tests/smoke.js) e só então publica. Se algum teste falhar, o que está no ar continua igual.
+# (tests/smoke.js), testa as regras do banco (tests/banco) e só então publica. Se algum teste falhar, o que está no ar continua igual.
 name: Testar e publicar
 
 on:
@@ -24,6 +24,13 @@ concurrency:
 jobs:
   testar:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +42,13 @@ jobs:
         run: node tests/coerencia.js
       - name: Todas as telas, todos os acessos
         run: node tests/smoke.js
+      # Uma vez em PGlite (o mesmo que roda no computador) e outra em Postgres 17, que inclui os testes de concorrência
+      - name: Regras do banco
+        working-directory: tests/banco
+        run: |
+          npm ci
+          node --test
+          DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres node --test
 
   # ---------- Produção ----------
   publicar:
