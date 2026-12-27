@@ -1,5 +1,5 @@
 # Hype POP · testa e publica, em dois ambientes
-#   branch teste → teste.pop.hypebarbearia.com (banco "Hype POP Teste", nada chega à equipe)
+#   branch dev   → teste.pop.hypebarbearia.com (banco "Homologação")
 #   branch main  → pop.hypebarbearia.com (produção), com as etiquetas vX.Y (do CHANGELOG.md) e producao-AAAA.MM.DD-HHMM
 # Cada site recebe versao.json (ferramentas/versao.js), lido pela página versoes.html.
 # Nos dois casos: confere a sintaxe, abre todas as telas de todos os acessos com dados de exemplo
@@ -8,7 +8,7 @@ name: Testar e publicar
 
 on:
   push:
-    branches: [main, teste]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 
@@ -82,23 +82,24 @@ jobs:
             echo "Versão publicada na produção: $V ($DATA)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  # ---------- Teste ----------
+  # ---------- Homologação ----------
   publicar-teste:
     needs: testar
-    if: github.event_name == 'push' && github.ref == 'refs/heads/teste'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Montar o site de teste
+      - name: Montar o site de homologação
         run: |
           mkdir _site
           cp -r index.html versoes.html sw.js manifest.webmanifest icon.svg icon-180.png icon-512.png .nojekyll css js _site/
           node ferramentas/versao.js _site teste
           cp ambientes/teste/config.js _site/js/config.js
           echo "teste.pop.hypebarbearia.com" > _site/CNAME
-          sed -i "s/const CACHE = 'hype-pop-app-[^']*'/const CACHE = 'hype-pop-teste-${GITHUB_SHA::7}'/" _site/sw.js
-          sed -i 's/"name": "Hype POP"/"name": "Hype POP · TESTE"/; s/"short_name": "Hype POP"/"short_name": "POP Teste"/' _site/manifest.webmanifest
+          sed -i "s/const CACHE = 'hype-pop-app-[^']*'/const CACHE = 'hype-pop-homologacao-${GITHUB_SHA::7}'/" _site/sw.js
+          sed -i 's/"name": "Hype POP"/"name": "Hype POP · HOMOLOGAÇÃO"/; s/"short_name": "Hype POP"/"short_name": "POP Homolog."/' _site/manifest.webmanifest
           grep -q "ambiente: 'teste'" _site/js/config.js
+          grep -q "https://dqnvftaagtmnqmtzqdcx.supabase.co" _site/js/config.js
           ! grep -q fwecscsvfxocgjspdsis _site/js/config.js
       - name: Publicar em teste.pop.hypebarbearia.com
         env:

@@ -44,16 +44,16 @@ Peças no Supabase: função `notificar` (Edge Function), seis tarefas automáti
 
 ## Ambientes: teste e produção
 
-| | Teste | Produção |
+| | Homologação | Produção |
 |---|---|---|
 | Site | https://teste.pop.hypebarbearia.com (selo laranja "Ambiente de teste") | https://pop.hypebarbearia.com |
-| Branch | `teste` | `main` |
-| Banco (Supabase) | projeto "Hype POP Teste" (`fdqyrywibppciaqgxhsg`, São Paulo) | projeto "Hype Barbearia" (`fwecscsvfxocgjspdsis`) |
+| Branch | `dev` | `main` |
+| Banco (Supabase) | projeto "Homologação" (`dqnvftaagtmnqmtzqdcx`) | projeto "Hype Barbearia" (`fwecscsvfxocgjspdsis`) |
 | Configuração do app | `ambientes/teste/config.js` (trocado na publicação) | `js/config.js` |
-| Dados | cópia da configuração real (rotina, POPs, regras, textos, equipe), sem e-mails da equipe, fotos ou notas | reais |
-| Notificações | chaves próprias do teste; só chegam a quem ativar no site de teste | equipe |
+| Dados | configuração inicial do repositório, com perfis fictícios e sem registros de produção | reais |
+| Notificações | desativadas | equipe |
 
-O banco de teste tem o mesmo esquema da produção, conferido objeto por objeto (funções, colunas, regras de acesso, índices, tarefas automáticas). Entram nele: Victor (`victor@`) e o DEV (`sistemas@`). Para ver como cada pessoa, use o "ver como" do DEV.
+O banco de homologação usa o esquema de produção. Para testar o login, cadastre um e-mail de teste em um perfil na homologação. Para ver as telas dos outros perfis, use o “Ver como” do DEV.
 
 ### Versões
 
@@ -61,19 +61,19 @@ Cada versão tem um número no [CHANGELOG.md](CHANGELOG.md) (`## vX.Y · data ·
 
 ### Como uma mudança vai para a produção
 
-1. **Teste:** a mudança vai para a branch `teste`. O GitHub testa e publica em teste.pop.hypebarbearia.com em cerca de um minuto. Mudança no banco: a migração nova é aplicada **primeiro no banco de teste**.
+1. **Homologação:** a mudança vai para a branch `dev`. O GitHub testa e publica em teste.pop.hypebarbearia.com. Mudança no banco: a migração nova é aplicada **primeiro na homologação**.
 2. **Conferência:** você testa no site de teste, no celular e no computador.
-3. **Produção:** aprovado, `teste` é mesclada na `main` (`git checkout main && git merge teste && git push`). O GitHub testa, publica em pop.hypebarbearia.com e cria as etiquetas `vX.Y` (número da versão no CHANGELOG.md) e `producao-AAAA.MM.DD-HHMM`. A migração é aplicada no banco de produção nesse momento.
-   Antes de promover, confira no site de teste: entrar com o seu e-mail; "ver como" Victor, Jessica, um barbeiro e uma atendente; abrir e marcar um checklist; a tela que mudou, no celular e no computador; nenhum aviso de erro no painel DEV.
-4. **Voltar atrás:** cada publicação tem a sua tag. Para voltar o app: `git revert` do commit na `main` e push (ou publicar uma tag antiga). As tags ficam em https://github.com/hype-barbearia/pop/tags.
+3. **Produção:** depois da conferência, promova `dev` para `main` por pull request. O GitHub testa, publica em pop.hypebarbearia.com e cria as etiquetas `vX.Y` (número da versão no CHANGELOG.md) e `producao-AAAA.MM.DD-HHMM`. Se o app novo depender de uma migração compatível com a versão em uso, aplique-a antes de mesclar.
+   Antes de promover, confira na homologação: login, “Ver como” para cada perfil, abrir e marcar um checklist, a tela que mudou no celular e no computador, e os erros no painel DEV.
+4. **Voltar atrás:** cada publicação tem a sua tag. Para voltar o app, reverta o commit por pull request para `main` ou publique uma tag anterior. As tags ficam em https://github.com/hype-barbearia/pop/tags.
 
 O site de teste é publicado no repositório `hype-barbearia/pop-teste` (só o site pronto; o código fica todo aqui), com a chave `TESTE_DEPLOY_KEY` dos segredos do repositório.
 
-Se o projeto de teste ficar 7 dias sem uso, o Supabase o pausa (plano gratuito): reative em supabase.com, no projeto "Hype POP Teste", em Restore.
+Se a homologação for pausada por inatividade no plano gratuito, reative o projeto “Homologação” no painel do Supabase.
 
 ## Publicar uma mudança
 
-Edite os arquivos e faça push para `teste` (ou para `main`, se for só texto ou ajuste sem risco). O GitHub testa e publica sozinho em cerca de um minuto; se um teste falhar, a versão no ar continua a mesma. Registre a mudança em [CHANGELOG.md](CHANGELOG.md).
+Envie as mudanças para `dev` e promova para `main` por pull request. Se um teste falhar, o workflow não publica. Registre a mudança em [CHANGELOG.md](CHANGELOG.md).
 
 Arquivo novo em `js/`: inclua nos três lugares (`index.html`, lista `ARQUIVOS` do `sw.js` e de `tests/ambiente.js`); `tests/coerencia.js` barra a publicação se faltar em algum. A versão da cópia offline (`CACHE` no `sw.js`) é trocada sozinha pelo commit a cada publicação.
 

@@ -1,6 +1,6 @@
 # Banco de dados (Supabase)
 
-Dois projetos com o mesmo esquema: **Hype Barbearia** (`fwecscsvfxocgjspdsis`, produção) e **Hype POP Teste** (`fdqyrywibppciaqgxhsg`, teste). Toda migração nova roda primeiro no teste e, depois de aprovada, na produção. As chaves de `privado.config` (segredo do agendador, chaves das notificações, `url_projeto`) são diferentes em cada um e não ficam no repositório.
+Dois ambientes ativos: **Hype Barbearia** (`fwecscsvfxocgjspdsis`, produção) e **Homologação** (`dqnvftaagtmnqmtzqdcx`, branch `dev`). Toda migração nova roda primeiro na homologação e, depois de aprovada, na produção. A homologação parte do esquema de produção com cadastros fictícios, tarefas agendadas desativadas e um segredo próprio para a Edge Function. Segredos e chaves privadas ficam em `privado.config`, fora do repositório.
 
 ## Como o banco está organizado
 

@@ -2,6 +2,8 @@
    Dados: Supabase (login, leitura, ações e tempo real)
    ========================================================= */
 const sb = supabase.createClient(HYPE_CONFIG.url, HYPE_CONFIG.key, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+// A homologação reutiliza o domínio do site antigo, mas tem outro banco.
+const SUFIXO_OFFLINE = HYPE_CONFIG.ambiente === 'teste' ? `-${new URL(HYPE_CONFIG.url).hostname}` : '';
 const UI_KEY = 'hype-pop-ui';
 const uiLoad = () => { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch (e) { return {}; } };
 const uiSave = () => { try { const {view, tab, f, mode, verComo} = S.ui; localStorage.setItem(UI_KEY, JSON.stringify({view, tab, f, mode, verComo})); } catch (e) {} };
@@ -34,7 +36,7 @@ async function carregar(){
 
 /* Cópia local do último carregamento do dia (para abrir sem internet) */
 let OFFLINE = null;
-const CACHE_KEY = 'hype-pop-cache';
+const CACHE_KEY = 'hype-pop-cache' + SUFIXO_OFFLINE;
 function salvarCache(rows){ if (typeof SIM !== 'undefined' && SIM) return; try { const j = JSON.stringify({dia:TODAY_ISO, em:nowMin(), rows}); if (j.length < 2.5e6) localStorage.setItem(CACHE_KEY, j); } catch (e) {} }
 function lerCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { return null; } }
 const limparCache = () => { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} };
@@ -179,7 +181,7 @@ function tempoReal(){
 }
 
 /* ---------- Fila para quando a internet cair ---------- */
-const FILA_KEY = 'hype-pop-fila';
+const FILA_KEY = 'hype-pop-fila' + SUFIXO_OFFLINE;
 const fila = () => { try { return JSON.parse(localStorage.getItem(FILA_KEY)) || []; } catch (e) { return []; } };
 const filaSalvar = f => { try { localStorage.setItem(FILA_KEY, JSON.stringify(f)); } catch (e) {} };
 const semRede = e => !navigator.onLine || /fetch|network|Failed to fetch|Load failed/i.test(String(e?.message || e));
@@ -212,6 +214,7 @@ async function pushAtivo(){
   const reg = await navigator.serviceWorker.getRegistration(); return !!(reg && await reg.pushManager.getSubscription());
 }
 async function ativarPush(){
+  if (!HYPE_CONFIG.vapid) throw new Error('As notificações estão desativadas neste ambiente.');
   if (!pushSuportado()) throw new Error(ehIOS() && !instalado() ? 'No iPhone, primeiro adicione o app à tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá.' : 'Este navegador não recebe notificações.');
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') throw new Error('As notificações foram bloqueadas. Libere nas configurações do navegador.');
