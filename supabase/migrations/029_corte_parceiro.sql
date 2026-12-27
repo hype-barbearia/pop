@@ -46,10 +46,10 @@ end $$;
 drop trigger if exists marcar_acompanhamento on execucoes;
 create trigger marcar_acompanhamento before insert or update of pessoa_id on execucoes for each row execute function marcar_acompanhamento();
 
--- Ação em execução não acompanhada, ou feita por parceiro (inclusive app antigo e fila sem internet)
+-- Ação em execução não acompanhada, de quem virou parceiro, ou feita por parceiro (inclusive app antigo e fila sem internet)
 create or replace function exigir_rotina(e uuid) returns void language plpgsql stable security definer set search_path = public as $$
 begin
-  if vinculo_de(eu()) = 'parceiro' or exists (select 1 from execucoes x where x.id = e and not x.acompanha) then perform recusar_descontinuada(); end if;
+  if vinculo_de(eu()) = 'parceiro' or exists (select 1 from execucoes x where x.id = e and (not x.acompanha or vinculo_de(x.pessoa_id) = 'parceiro')) then perform recusar_descontinuada(); end if;
 end $$;
 
 create or replace function recusar_parceiro(p text) returns void language plpgsql stable security definer set search_path = public as $$
@@ -322,7 +322,7 @@ begin
   select * into rg from regras where id = 1;
   if exists (select 1 from dias_fechados where data = d) then return 0; end if;
   for x in select e.*, r.titulo, r.conferir, p.nome from execucoes e join rotinas r on r.id = e.rotina_id join pessoas p on p.id = e.pessoa_id
-           where e.data = d and e.acompanha loop
+           where e.data = d and e.acompanha and p.vinculo <> 'parceiro' loop
     if x.inicio <= agora and x.inicio > agora - interval '15 min' and x.concluida_em is null and x.rotina_id <> 'RON' then
       perform notificar(x.pessoa_id, 'ini:' || x.id, 'Hora do checklist: ' || x.titulo, 'Prazo até ' || to_char(x.prazo at time zone 'America/Recife', 'HH24:MI') || '.');
     end if;

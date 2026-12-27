@@ -1,5 +1,7 @@
 # Hype POP: concepção do sistema
 
+> **Desde a v1.9 (27/12/2026)**, a rotina com horário, atraso, cobrança e ronda vale só para a equipe CLT. O que este documento diz sobre checklist, chegada, grades e bancada de barbeiros fica como registro da concepção original. Vale a [decisão sobre vínculos](decisoes/2026-12-27-vinculos.md).
+
 Sistema de Procedimentos Operacionais Padrão da Hype Barbearia. Reúne todos os POPs da casa, transforma cada um em checklists com horário e responsável, e mostra aos sócios, de longe, se a operação está rodando como foi definido.
 
 ## 1. O problema

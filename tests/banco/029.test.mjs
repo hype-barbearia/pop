@@ -224,6 +224,15 @@ test('execução CLT vencida gera os avisos de atraso', async () => {
   assert.ok(chaves.includes(`atrg:${execABR}:jessica`));
 });
 
+test('quem vira parceiro com checklist aberto não recebe atraso nem cobrança', async () => {
+  await b.q(`update pessoas set vinculo = 'parceiro' where id = 'magda'`);
+  try {
+    await b.q('select gerar_notificacoes()');
+    assert.deepEqual((await b.q('select chave from notificacoes')).filter(n => n.chave.includes(execABR)), []);
+    await assert.rejects(b.como('jessica', () => b.q('select cobrar($1)', [execABR])), HP001);
+  } finally { await b.q(`update pessoas set vinculo = 'clt' where id = 'magda'`); }
+});
+
 test('avisos antigos sobre o parceiro saem do app; os da equipe CLT ficam', async () => {
   const doParceiro = c => c.includes(execBFE) || c.startsWith('cob:') || c.startsWith('das:');
   assert.ok(avisosAntes.some(c => c === 'atr:' + execBFE) && avisosAntes.some(c => c.startsWith('cob:')));

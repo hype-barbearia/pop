@@ -46,7 +46,7 @@ function renderSocio(){
 function avisoPush(){
   if (S.ui.push === true) return '';
   if (!pushSuportado() && !ehIOS()) return '';
-  return `<div class="notice push-card"><span><b>Receba os avisos no celular.</b> ${ehIOS() && !instalado() ? 'No iPhone: Compartilhar → Adicionar à Tela de Início, abra por lá e toque em Ativar.' : semControle(me()) ? 'Registros de clientes e avisos da casa chegam como notificação.' : 'Atrasos, cobranças e o resumo do dia chegam como notificação.'}</span><button class="btn sm primary" data-act="push">Ativar</button></div>`;
+  return `<div class="notice push-card"><span><b>Receba os avisos no celular.</b> ${ehIOS() && !instalado() ? 'No iPhone: Compartilhar → Adicionar à Tela de Início, abra por lá e toque em Ativar.' : ehParceiro(me()) ? 'Os avisos da sua nota fiscal chegam como notificação.' : semControle(me()) ? 'Os avisos da casa chegam como notificação.' : 'Atrasos, cobranças e o resumo do dia chegam como notificação.'}</span><button class="btn sm primary" data-act="push">Ativar</button></div>`;
 }
 const avisoFechado = () => S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b> Nenhum checklist conta para os números.</div>` : '';
 

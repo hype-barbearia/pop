@@ -4,6 +4,16 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v1.9 · 27/12/2026 · Vínculos: parceiros sem controle de rotina (migrações 026 a 030)
+- Cada pessoa tem um vínculo (equipe CLT, parceiro, sócio, a confirmar), definido pelos sócios na ficha. Só a equipe CLT recebe checklist; sócio, só reunião.
+- Parceiros: saem chegada, grades, bancada com horário, atraso, cobrança, refazer, desvio de cultura, termo de ciência e qualquer número ou comparação. O histórico continua gravado no banco e não aparece mais no app.
+- App do parceiro: foto da estação só com a data, POPs para consulta, registros de clientes com direito de resposta, notas fiscais e comprovantes do DAS já enviados. O DAS deixa de ser pedido.
+- "Assumir": o substituto de cada horário assume o checklist da titular, sem duplicar. Folga e ausência já mandam o checklist para o substituto.
+- Grades e limpeza final passam à equipe CLT; o fechamento vira "Caixa e comandas" e "Limpeza final". POPs revisados e o novo POP-11 (Limpeza); os textos anteriores ficam guardados.
+- Marcações antigas guardadas sem internet que saíram do app são avisadas como não registradas, uma vez, sem travar as outras.
+- Fotos: cada pessoa vê só as que já pode ver no app.
+- Aviso de privacidade novo: todos confirmam a leitura de novo.
+
 ## v1.8 · 30/11/2026 · Dias anteriores na Linha do dia
 - Linha do dia dos sócios com navegação entre os dias: anterior, próximo, escolher uma data e voltar para hoje.
 - O dia passado aparece como dia encerrado: resumo (no prazo, com atraso, não feitos, conferidos), barras por pessoa, lista de checklists e ocorrências do dia.

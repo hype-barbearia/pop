@@ -224,6 +224,7 @@ async function testar(who){
     }
     ver('parceiro-hoje', `S.ui.tab='hoje'`, 'Foto da estação');
     ok(html().includes('Receba os avisos'), 'breno/hoje: faltou o convite das notificações');
+    ctx.navigator.standalone = true; r('render()'); ok(html().includes('Os avisos da sua nota fiscal chegam como notificação.'), 'breno/hoje: o convite promete aviso que o app não envia'); ctx.navigator.standalone = false;
     ok(html().includes('Quando terminar o último atendimento, fotografe só a bancada, sem clientes.') && !/checklist|treino|POPs? para assinar|class="segs"/i.test(html()), 'breno/hoje: faltou a orientação da foto ou sobrou checklist');
     ok(html().includes('Não registra chegada, saída, presença nem desempenho.'), 'breno/hoje: faltou o aviso de privacidade novo');
     ok(!/<option value="(breno|daniel)"/.test(sem(html(), REG_CLIENTE)), 'breno/hoje: um parceiro pode ser apontado numa ocorrência');
