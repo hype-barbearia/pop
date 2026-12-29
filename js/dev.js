@@ -14,7 +14,7 @@ const devGrupos = () => [
   ['Profissional de SPA', 'Foto da sala, padrões do SPA, registros de clientes e notas fiscais. Sem checklist.', devPessoas().filter(ehSpa)],
   ['Parceiros', 'Foto da estação, POPs para consulta, registros de clientes e notas fiscais. Sem checklist.', devPessoas().filter(p => devEquipe(p) && ehParceiro(p))],
   ['Equipe CLT', 'Tela Hoje, checklists, cobertura, POPs e histórico.', devPessoas().filter(p => devEquipe(p) && ehCLT(p))],
-  ['Vínculo a confirmar', 'Só consulta: não recebe checklist até um sócio definir o vínculo.', devPessoas().filter(p => devEquipe(p) && !ehParceiro(p) && !ehCLT(p))],
+  ['Contrato a confirmar', 'Só consulta: não recebe checklist até um sócio definir o tipo de contrato.', devPessoas().filter(p => devEquipe(p) && !ehParceiro(p) && !ehCLT(p))],
 ];
 const hmDev = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 

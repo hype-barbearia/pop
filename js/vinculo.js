@@ -5,7 +5,8 @@
    Parceiro não entra em checklist, atraso, cobrança, cultura, presença nem comparação.
    O banco aplica as mesmas regras; os filtros daqui valem para dados antigos e para o simulador.
    ========================================================= */
-const VINCULO = {clt:'Equipe CLT', parceiro:'Parceiro', socio:'Sócio', tecnico:'Acesso técnico', a_confirmar:'A confirmar'};
+// Na tela se chama "Tipo de contrato": parceiro é PJ e não tem vínculo empregatício
+const VINCULO = {clt:'CLT', parceiro:'Parceiro (PJ)', socio:'Sócio', tecnico:'Acesso técnico', a_confirmar:'A confirmar'};
 const ehCLT = p => p?.vinculo === 'clt';
 const ehParceiro = p => p?.vinculo === 'parceiro';
 const atende = p => p?.role === 'barbeiro' && ['parceiro', 'socio'].includes(p.vinculo);   // barbeiro parceiro ou sócio que atende

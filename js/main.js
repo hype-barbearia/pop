@@ -319,7 +319,7 @@ document.addEventListener('submit', async e => {
   if (f === 'aus') { const de = $('#au-i').value, ate = $('#au-f').value; if (ate < de) { toast('A data final precisa ser igual ou depois da inicial.'); return; }
     run(() => rpc('registrar_ausencia', {pessoa:$('#au-p').value, de, ate, motivo:$('#au-m').value.trim() || null, substituto:$('#au-s').value || null}), 'Ausência registrada.'); }
   if (f === 'fechar') { run(() => rpc('fechar_dia', {d:$('#fd-d').value, motivo:$('#fd-m').value.trim() || null}), 'Dia marcado como sem expediente.'); }
-  if ((f === 'pessoa' || f === 'ficha') && spaSemVinculo(f === 'pessoa' ? 'np' : 'fp')) { toast('Confirme o vínculo antes de liberar o acesso.'); return; }
+  if ((f === 'pessoa' || f === 'ficha') && spaSemVinculo(f === 'pessoa' ? 'np' : 'fp')) { toast('Defina o tipo de contrato antes de liberar o acesso.'); return; }
   if (f === 'pessoa') { const nome = $('#np-nome').value.trim(); if (!nome) return;
     const base = nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'pessoa'; let id = base, k = 2; while (person(id)) id = base + k++;
     run(async () => check(await sb.from('pessoas').insert({id, nome, papel:$('#np-papel').value, rotulo:$('#np-rot').value.trim() || null, ...camposVinculo('np'), email:$('#np-email').value.trim().toLowerCase() || null, cor:Math.floor(Math.random() * 360), ordem:S.people.length})), `${nome} entrou na equipe.`); }

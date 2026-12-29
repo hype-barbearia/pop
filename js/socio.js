@@ -193,7 +193,7 @@ function pgEquipe(){
       <p class="small muted pager-info">Cada tracinho é um dia: verde, tudo no prazo; âmbar, algo com atraso; vermelho, algo não feito. Toque no nome para ver e editar a pessoa.</p></section>
     ${outros.length ? `<section class="panel"><div class="panel-h"><h2>Parceiros e sócio que atende</h2><p>sem checklist, prazo ou comparação</p></div>
       <div class="stack gap6">${outros.map(x => `<div class="rem"><button class="who-cell linkrow grow" data-act="selP" data-v="${x.id}">${av(x)}<span><b>${esc(x.name)}</b><span class="small muted block">${esc(roleL(x))}</span></span></button>${chip(VINCULO[x.vinculo] || x.vinculo, x.vinculo === 'a_confirmar' ? 'warn' : '')}<span class="mail-c">${mailIn(x)}</span></div>`).join('')}</div>
-      ${outros.some(x => x.vinculo === 'a_confirmar') ? '<p class="small warn-t">Quem está com o vínculo a confirmar não recebe checklist. Defina na ficha da pessoa.</p>' : ''}</section>` : ''}
+      ${outros.some(x => x.vinculo === 'a_confirmar') ? '<p class="small warn-t">Quem está com o tipo de contrato a confirmar não recebe checklist. Defina na ficha da pessoa.</p>' : ''}</section>` : ''}
     ${p ? fichaPessoa(p) + (ehCLT(p) && !ehSpa(p) ? fichaCultura(p) : '') : ''}
     ${blocoAusencias()}
     ${blocoAcessosDev()}
@@ -211,7 +211,7 @@ function pgEquipe(){
     ${inativos.length ? `<details class="panel"><summary class="sum">Pessoas desligadas (${inativos.length})</summary><div class="stack gap6">${inativos.map(x => `<div class="rem"><span class="grow">${esc(x.name)} · ${roleL(x)}</span>${canEdit() ? `<button class="linkbtn small" data-act="reativar" data-id="${x.id}">Reativar</button>` : ''}</div>`).join('')}</div></details>` : ''}`;
 }
 /* Vínculo: decide se a pessoa tem turno e folga (CLT) ou disponibilidade combinada */
-const campoVinculo = (pre, cur) => `<div class="field"><label for="${pre}-vinc">Vínculo</label><select class="inp" id="${pre}-vinc" data-vinc="${pre}">${Object.entries(VINCULO).filter(([k]) => k !== 'tecnico' || cur === k).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+const campoVinculo = (pre, cur) => `<div class="field"><label for="${pre}-vinc">Tipo de contrato</label><select class="inp" id="${pre}-vinc" data-vinc="${pre}">${Object.entries(VINCULO).filter(([k]) => k !== 'tecnico' || cur === k).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
 function fichaPessoa(p){
   const ed = canEdit(), clt = ehCLT(p), rotina = clt && !ehSpa(p);
   return `<section class="panel" id="ficha-pessoa"><div class="panel-h"><div class="row nowrap gap8">${av(p, true)}<div><h2>${esc(p.name)}</h2><p>${esc(roleL(p))} · ${clt ? esc(p.turno || 'turno a definir') : VINCULO[p.vinculo] || ''}</p></div></div><button class="btn sm" data-act="selP" data-v="">Fechar</button></div>
