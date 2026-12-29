@@ -3,7 +3,7 @@ import {after, before, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {abrirBanco, lerCorte} from './ambiente.mjs';
 
-const SEGUNDA = '2026-12-28';
+const SEGUNDA = '2040-12-10';
 const ALTERADOS = ['POP-00', 'POP-01', 'POP-03', 'POP-04', 'POP-05', 'POP-09', 'POP-10'];
 const ate029 = async () => {
   const b = await abrirBanco({ate: '028'});

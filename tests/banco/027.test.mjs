@@ -12,7 +12,7 @@ before(async () => {
 after(() => b?.fechar());
 beforeEach(() => b.exec(`delete from execucoes; delete from ausencias; update pessoas set folga = null where id in ('jessica', 'suellen')`));
 
-const SEGUNDA = '2026-12-28';
+const SEGUNDA = '2040-12-10';
 const recDe = data => b.q(`select pessoa_id, titular_id from execucoes where rotina_id = 'REC' and data = $1`, [data]);
 const quem = e => b.q('select pessoa_id, titular_id from execucoes where id = $1', [e]);
 const recAberta = (extra = {}) => criarExecucao(b, {rotina: 'REC', pessoa: 'jessica', inicioMin: -5, prazoMin: 10, ...extra});
@@ -73,8 +73,8 @@ test('gerar o dia de novo não recria a execução da titular depois de assumida
 });
 
 test('ausência sem substituto explícito usa o substituto da janela', async () => {
-  await b.q(`insert into ausencias (pessoa_id, inicio, fim) values ('jessica', '2026-12-28', '2026-12-28')`);
-  await b.q(`select gerar_dia('2026-12-28')`); await b.q(`select gerar_dia('2026-12-28')`);
+  await b.q(`insert into ausencias (pessoa_id, inicio, fim) values ('jessica', '2040-12-10', '2040-12-10')`);
+  await b.q(`select gerar_dia('2040-12-10')`); await b.q(`select gerar_dia('2040-12-10')`);
   assert.deepEqual(await recDe(SEGUNDA), [{pessoa_id: 'suellen', titular_id: 'jessica'}]);
 });
 
@@ -105,9 +105,9 @@ test('ausência registrada depois da geração leva ao substituto da janela', as
 
 test('o substituto explícito da ausência prevalece sobre o da janela', async () => {
   await b.q('select gerar_dia($1)', [SEGUNDA]);
-  await ausentar(SEGUNDA, '2026-12-29', 'magda');
-  await b.q(`select gerar_dia('2026-12-29')`);
-  for (const d of [SEGUNDA, '2026-12-29']) assert.deepEqual(await recDe(d), [{pessoa_id: 'magda', titular_id: 'jessica'}]);
+  await ausentar(SEGUNDA, '2040-12-11', 'magda');
+  await b.q(`select gerar_dia('2040-12-11')`);
+  for (const d of [SEGUNDA, '2040-12-11']) assert.deepEqual(await recDe(d), [{pessoa_id: 'magda', titular_id: 'jessica'}]);
 });
 
 test('ausência sem ninguém para cobrir retira do dia o que não começou', async () => {
@@ -124,7 +124,7 @@ test('ausência não tira da titular o que ela já começou', async () => {
 });
 
 test('gerar_dia não gera GAB, GFE nem LIM, que nascem inativas', async () => {
-  await b.q('select gerar_dia($1)', [SEGUNDA]); await b.q(`select gerar_dia('2027-01-02')`);
+  await b.q('select gerar_dia($1)', [SEGUNDA]); await b.q(`select gerar_dia('2040-12-15')`);
   assert.deepEqual(await b.q(`select id from execucoes where rotina_id in ('GAB', 'GFE', 'LIM')`), []);
   assert.deepEqual(await b.q(`select r.id, r.titulo, r.pop_id, r.ativo, r.conferir, to_char(j.inicio, 'HH24:MI') inicio, to_char(j.prazo, 'HH24:MI') prazo, j.dias, j.responsavel
     from rotinas r join rotina_janelas j on j.rotina_id = r.id where r.id in ('GAB', 'GFE', 'LIM') order by r.id, j.inicio desc`), [
