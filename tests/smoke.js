@@ -227,6 +227,21 @@ async function testar(who){
     }
   }
 
+  /* E-mail fictício que entra sem código: só no site de teste */
+  async function loginDeTeste(){
+    const pedidos = []; ctx.__p = pedidos;
+    r(`sb.auth.signInWithOtp = async a => { __p.push(['codigo', a.email]); return {}; }; sb.auth.signInWithPassword = async a => { __p.push(['senha', a.email, a.password]); return {}; }`);
+    const entrar = async email => { pedidos.length = 0; r(`$('#email').value = '${email}'`);
+      (ouvintes.submit || []).forEach(f => f({target:{dataset:{form:'login'}, querySelector:() => ({})}, preventDefault(){}})); await espera(); return pedidos.map(x => x[0]).join(); };
+    ok(r(`HYPE_CONFIG.ambiente`) === 'producao' && await entrar('socio@teste.hype') === 'codigo', 'produção: o e-mail fictício não pode pular o código');
+    r(`HYPE_CONFIG.senhaTeste = 'x'`);
+    ok(await entrar('socio@teste.hype') === 'codigo', 'produção: nem com senha configurada o código pode ser pulado');
+    r(`HYPE_CONFIG.ambiente = 'teste'`);
+    ok(await entrar('Socio@Teste.Hype ') === 'senha' && pedidos[0][1] === 'socio@teste.hype' && pedidos[0][2] === 'x', 'teste: o e-mail fictício deveria entrar direto');
+    ok(await entrar('alguem@exemplo.invalid') === 'codigo', 'teste: os outros e-mails continuam recebendo o código');
+    r(`HYPE_CONFIG.ambiente = 'producao'; HYPE_CONFIG.senhaTeste = ''`);
+  }
+
   /* Profissional de SPA: só os próprios padrões, a foto da sala, os registros e a nota fiscal */
   async function profissionalSpa(){
     const VEDADO = /Abertura da barbearia|Barbeiros: posturas gerais|comanda|Falta material|Um problema na casa|Cliente elogiou/i;
@@ -321,6 +336,7 @@ async function testar(who){
     ls[r('CACHE_KEY')] = nova; await r('iniciar_()'); ok(r('OFFLINE') != null && ctx.document.querySelector('#app').innerHTML.includes('Sem internet'), 'cópia local: a cópia nova não abriu sem internet');
     ctx.__from = from; r('sb.from = __from'); ctx.navigator.onLine = true; await r('iniciar_()');
   }
+  if (who === 'victor') await loginDeTeste();
   console.log(`${falhas ? '✗' : '✓'} ${who}: ${r('S.inst.length')} checklists · ${telas.join(' ')}`);
 }
 

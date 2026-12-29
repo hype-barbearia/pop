@@ -287,6 +287,12 @@ document.addEventListener('submit', async e => {
   if (f === 'login') {
     const email = $('#email').value.trim().toLowerCase(); if (!email) return;
     const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Enviando…';
+    // Só no site de teste: os e-mails fictícios @teste.hype entram sem código
+    if (HYPE_CONFIG.ambiente === 'teste' && HYPE_CONFIG.senhaTeste && email.endsWith('@teste.hype')) {
+      const {error} = await sb.auth.signInWithPassword({email, password:HYPE_CONFIG.senhaTeste});
+      if (error) { btn.disabled = false; btn.textContent = 'Receber o código de acesso'; toast('Este e-mail de teste não existe.'); }
+      return;
+    }
     const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.origin + location.pathname}});
     if (error) { btn.disabled = false; btn.textContent = 'Receber o código de acesso'; toast(esc(error.message.includes('rate') ? 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.' : error.message)); return; }
     guardarEmail(email); try { localStorage.setItem('hype-otp-em', Date.now()); } catch (x) {} telaLogin(email); return;
