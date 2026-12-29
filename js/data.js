@@ -150,7 +150,7 @@ function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, 
   const nudges = co.filter(c => inst.some(i => i.id === c.execucao_id)).map(c => ({inst:c.execucao_id, at:minOf(c.em), by:c.por}));
   const r = rg || {};
   const rules = {antes:r.antes ?? 10, escalar:r.escalar ?? 30, conferir:r.conferir ?? 30, meta:Number(r.meta ?? .9), rondas:r.rondas_surpresa ?? true, resumo:hmT(r.resumo) || '21:00', inicio:r.inicio_operacao || null, inicioHora:hmT(r.inicio_hora) || '',
-    nfCnpj:r.nf_cnpj || '', nfRazao:r.nf_razao || '', nfDesc:r.nf_descricao || '', amostra:Number(r.conferir_amostra ?? 1), escalarSocios:!!r.escalar_socios, aprendizadoAte:r.aprendizado_ate || null};
+    nfCnpj:r.nf_cnpj || '', nfRazao:r.nf_razao || '', nfDesc:r.nf_descricao || '', nfDescSpa:r.nf_descricao_spa || '', amostra:Number(r.conferir_amostra ?? 1), escalarSocios:!!r.escalar_socios, aprendizadoAte:r.aprendizado_ate || null};
 
   const semDesc = l => (l || []).filter(x => !allTpls.find(t => t.id === x.rotina_id)?.descontinuada);
   const ui = S?.ui || {...{view:'painel', tab:'hoje', f:{}, mode:'app'}, ...uiLoad(), open:null, pop:null, nao:null, more:false, selP:null};

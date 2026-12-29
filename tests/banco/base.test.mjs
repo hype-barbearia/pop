@@ -16,13 +16,13 @@ test('migrações reproduzem as funções da produção', async () => {
 });
 
 test('como() aplica a RLS da pessoa', async () => {
-  await b.q(`select gerar_dia('2026-12-28')`);
+  await b.q(`select gerar_dia('2040-12-10')`);
   const [r] = await b.como('breno', () => b.q(`select eu(), (select count(*)::int from execucoes where pessoa_id <> 'breno') alheias`));
   assert.deepEqual(r, {eu: 'breno', alheias: 0});
 });
 
 test('como() devolve o papel de dono, inclusive depois de um erro', async () => {
-  await assert.rejects(b.como('breno', () => b.q(`select gerar_dia('2026-12-28')`)), /permission denied/);
+  await assert.rejects(b.como('breno', () => b.q(`select gerar_dia('2040-12-10')`)), /permission denied/);
   assert.deepEqual(await b.q(`select current_user = session_user dono, eu()`), [{dono: true, eu: null}]);
 });
 

@@ -259,8 +259,8 @@ document.addEventListener('change', e => {
     const k = el.dataset.rule, kind = el.dataset.kind; let v = kind === 'bool' ? el.checked : kind === 'str' ? el.value : +el.value;
     if (kind === 'pct') v = clamp(v, 50, 100) / 100; if (kind === 'amostra') v = clamp(v, 10, 100) / 100; if (kind !== 'bool' && kind !== 'str' && isNaN(v)) return;
     const col = {antes:'antes', escalar:'escalar', conferir:'conferir', meta:'meta', rondas:'rondas_surpresa', resumo:'resumo', inicio:'inicio_operacao',
-      inicioHora:'inicio_hora', aprendizadoAte:'aprendizado_ate', amostra:'conferir_amostra', escalarSocios:'escalar_socios', nfCnpj:'nf_cnpj', nfRazao:'nf_razao', nfDesc:'nf_descricao'}[k];
-    if (kind === 'str' && !v) v = k === 'nfDesc' ? '' : null;
+      inicioHora:'inicio_hora', aprendizadoAte:'aprendizado_ate', amostra:'conferir_amostra', escalarSocios:'escalar_socios', nfCnpj:'nf_cnpj', nfRazao:'nf_razao', nfDesc:'nf_descricao', nfDescSpa:'nf_descricao_spa'}[k];
+    if (kind === 'str' && !v) v = k.startsWith('nfDesc') ? '' : null;
     upd('regras', {[col]:v}, 'id', 1, 'Regra atualizada.'); return;
   }
   if (el.dataset.rem) { upd('lembretes', {ativo:el.checked}, 'id', +el.dataset.rem, el.checked ? 'Lembrete ativado.' : 'Lembrete pausado.'); return; }
@@ -274,6 +274,7 @@ document.addEventListener('change', e => {
   if (el.dataset.email) { const v = el.value.trim().toLowerCase() || null; upd('pessoas', {email:v}, 'id', el.dataset.email, v ? `Acesso liberado para ${v}.` : 'Acesso removido.'); return; }
 });
 
+const spaSemVinculo = pre => $(`#${pre}-papel`)?.value === 'spa' && $(`#${pre}-vinc`).value === 'a_confirmar';
 /* Vínculo da ficha e da inclusão. CLT tem turno e folga; os demais, disponibilidade acordada.
    Quem deixa de ser CLT perde turno e folga; para quem já não era, eles não são tocados. */
 function camposVinculo(pre, antes){
@@ -312,6 +313,7 @@ document.addEventListener('submit', async e => {
   if (f === 'aus') { const de = $('#au-i').value, ate = $('#au-f').value; if (ate < de) { toast('A data final precisa ser igual ou depois da inicial.'); return; }
     run(() => rpc('registrar_ausencia', {pessoa:$('#au-p').value, de, ate, motivo:$('#au-m').value.trim() || null, substituto:$('#au-s').value || null}), 'Ausência registrada.'); }
   if (f === 'fechar') { run(() => rpc('fechar_dia', {d:$('#fd-d').value, motivo:$('#fd-m').value.trim() || null}), 'Dia marcado como sem expediente.'); }
+  if ((f === 'pessoa' || f === 'ficha') && spaSemVinculo(f === 'pessoa' ? 'np' : 'fp')) { toast('Confirme o vínculo antes de liberar o acesso.'); return; }
   if (f === 'pessoa') { const nome = $('#np-nome').value.trim(); if (!nome) return;
     const base = nome.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'pessoa'; let id = base, k = 2; while (person(id)) id = base + k++;
     run(async () => check(await sb.from('pessoas').insert({id, nome, papel:$('#np-papel').value, rotulo:$('#np-rot').value.trim() || null, ...camposVinculo('np'), email:$('#np-email').value.trim().toLowerCase() || null, cor:Math.floor(Math.random() * 360), ordem:S.people.length})), `${nome} entrou na equipe.`); }

@@ -4,7 +4,7 @@
 const vm = require('vm');
 const {dados, SUPABASE_FALSO, codigoApp} = require('./ambiente');
 
-const PERFIS = ['victor', 'robson', 'jessica', 'breno', 'magda', 'suellen', 'sistemas'];
+const PERFIS = ['victor', 'robson', 'jessica', 'breno', 'magda', 'suellen', 'sistemas', 'spa1'];
 /* Controle de rotina que nunca pode aparecer para o parceiro. Não afrouxar para um teste passar. */
 const PROIBIDO = /atrasad|com atraso|no prazo|cobr(ou|ança)|refazer|aguardando conferência|sequência|dias perfeitos|meta da casa|desvio|entrou \d/i;
 /* Retira da página um trecho em que o parceiro pode aparecer (notas fiscais, registro de cliente) antes de procurar o nome dele */
@@ -91,6 +91,8 @@ async function testar(who){
     r(`S.recursos.find(x => x.chave === 'treino').estado = 'dev'`); r(`render()`);
     ok(r(`document.querySelector('#app').innerHTML.includes('checklist de treino')`), 'sistemas: recurso "só DEV" não apareceu para o DEV');
     ok(!r(`team().some(p => p.role === 'dev')`), 'sistemas: o DEV apareceu na lista da equipe');
+  } else if (who === 'spa1') {
+    await profissionalSpa();
   } else if (r('socioView()')) {
     for (const v of ['painel', 'definir', 'hoje', 'ocorrencias', 'relatorios', 'equipe', 'notas', 'gerente', 'pops', 'rotina', 'info'])
       ver(v, `S.ui.view='${v}'; S.ui.open=null; S.ui.pop=null; S.ui.rotEdit=null;`);
@@ -146,6 +148,16 @@ async function testar(who){
       ok(!/id="jr-4"[\s\S]*?<option value="robson"[\s\S]*?<\/select>/.test(html().split('id="js-4"')[0].slice(html().indexOf('id="jr-4"'))), `${who}/rotina-substituto: o sócio pode receber rotina que não é reunião`);
       ver('rotina-reuniao', `S.ui.rotEdit='GES'`, '<option value="robson"');
       r(`S.ui.rotEdit=null`);
+      // SPA: cargo na inclusão, texto fiscal próprio nas regras e conta só com vínculo confirmado
+      ver('spa-inclusao', `S.ui.view='equipe'; S.ui.selP=null`, '<option value="spa">Profissional de SPA</option>');
+      for (const [form, dados_] of [['pessoa', {}], ['ficha', {id:'spa1'}]]) {
+        T.CHAMADAS.length = 0;
+        r(`$('#np-nome').value='Nova'; $('#np-papel').value='spa'; $('#np-vinc').value='a_confirmar'; $('#np-email').value='n@exemplo.invalid'; $('#fp-papel').value='spa'; $('#fp-vinc').value='a_confirmar'; $('#fp-nome').value='Tuila'`);
+        await enviarForm(form, dados_);
+        ok(!chamou('insert:pessoas').length && !chamou('update:pessoas').length && ctx.document.querySelector('#toast').innerHTML.includes('Confirme o vínculo antes de liberar o acesso.'), `${who}/${form}: conta de SPA sem vínculo foi enviada`);
+      }
+      ok(!r(`equipeCLT().some(p => p.role === 'spa')`) && !r(`elegiveis({kind:'check'}).some(p => p.role === 'spa')`), `${who}: o SPA entrou nos seletores de rotina`);
+      ver('spa-regras', `S.ui.view='gerente'`, 'Descrição do serviço de SPA');
       ver('copia', `S.ui.view='info'`, 'Baixar cópia dos dados');
       ver('modo-tv', `S.ui.view='tv'`, 'Iniciar apresentação');
       // Todos os slides ligados, com dados de uma semana de exemplo
@@ -213,6 +225,33 @@ async function testar(who){
     ver('treino-fim', `TREINO.checks.T2={at:NOW(),ok:true}; TREINO.checks.T3={at:NOW(),ok:false,note:'teste'}; A.finish({id:'TREINO'})`);
     ok(r(`TREINO === null && S.inst.every(i => i.id !== 'TREINO')`), `${who}/treino: deixou rastro nos números`);
     }
+  }
+
+  /* Profissional de SPA: só os próprios padrões, a foto da sala, os registros e a nota fiscal */
+  async function profissionalSpa(){
+    const VEDADO = /Abertura da barbearia|Barbeiros: posturas gerais|comanda|Falta material|Um problema na casa|Cliente elogiou/i;
+    T.DB.ocorrencias.push({id:90, data:r('TODAY_ISO'), em:new Date().toISOString(), pessoa_id:'spa1', origem:'Cliente · reclamação', titulo:'Reclamação de cliente', descricao:'Sala fria', criado_por:'jessica', status:'aberta'});
+    await r('recarregar(true)');
+    for (const t of ['hoje', 'pops', 'hist', 'perfil']) { r(`S.ui.tab='${t}'; S.ui.open=null; S.ui.pop=null; render()`); telas.push(`${t}:${html().length}`);
+      ok(html().length > 200, `spa1/${t}: tela vazia`);
+      ok(!PROIBIDO.test(html()) && !VEDADO.test(html()), `spa1/${t}: apareceu o que é de outra função (${(PROIBIDO.exec(html()) || VEDADO.exec(html()))?.[0]})`); }
+    ver('spa-hoje', `S.ui.tab='hoje'`, 'Foto da sala');
+    ok(html().includes('fotografe a sala, sem clientes') && !html().includes('bancada'), 'spa1/hoje: faltou a orientação da foto da sala ou falou em bancada');
+    ver('spa-pops', `S.ui.tab='pops'`, 'Padrões do SPA');
+    ver('spa-pop', `S.ui.pop='POP-12'`, 'Passo a passo');
+    ok(!/ciência|Assinar|Checklists ligados|ronda/i.test(html()), 'spa1/POP-12: o POP pede ciência ou mostra checklist');
+    ver('spa-registros', `S.ui.pop=null; S.ui.tab='hist'`, 'Responder');
+    T.CHAMADAS.length = 0; ctx.createImageBitmap = async () => ({width:4000, height:3000}); await r(`enviarFotoEstacao(tipoFoto(me()), {})`);
+    ok(chamou('registrar_foto_estacao')[0]?.[1].tipo === 'sala', 'spa1: a foto não foi registrada como sala');
+    // Texto fiscal: nunca o de barbearia; sem texto aprovado, não há envio
+    const per = r('periodos(4)[0]');
+    r(`S.nfValores.push({pessoa_id:'spa1', periodo:'${per}', valor:100}); S.ui.tab='perfil'; render()`);
+    ok(r(`descricaoNF(person('spa1'), '${per}')`) === null, 'spa1: descrição fiscal deveria ser nula sem texto aprovado');
+    ok(html().includes('O texto da nota para serviços de SPA ainda não foi aprovado. Fale com os sócios antes de emitir.') && !/barbearia prestados|data-tipo="nfse"/.test(html()), 'spa1/perfil: faltou o aviso do texto fiscal, ou sobrou o texto de barbearia ou o envio');
+    r(`S.rules.nfDescSpa = 'Texto SPA {periodo}'; render()`);
+    ok(html().includes('Texto SPA ' + r(`perLabel('${per}')`)) && html().includes('data-tipo="nfse"'), 'spa1/perfil: o texto aprovado do SPA não apareceu');
+    r(`S.rules.nfDesc = 'Serviços de barbearia {periodo}'`);
+    ok(r(`descricaoNF({role:'barbeiro'}, '${per}')`).includes('Serviços de barbearia'), 'barbeiro: a descrição fiscal mudou');
   }
 
   /* O app do parceiro: sem controle de rotina, com foto da estação e direito de resposta */

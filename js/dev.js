@@ -6,11 +6,12 @@
    ========================================================= */
 const devVendo = () => !!S?.ui?.dev && S.ui.user !== S.ui.dev;
 const devPessoas = () => S.people.filter(p => p.active !== false && p.role !== 'dev');
-const devEquipe = p => !p.socio && !['socio', 'gerente'].includes(p.role);
+const devEquipe = p => !p.socio && !['socio', 'gerente', 'spa'].includes(p.role);
 const devGrupos = () => [
   ['Sócio administrador', 'Edita tudo: rotinas, POPs, regras, pessoas. Vê o Modo TV.', devPessoas().filter(p => p.role === 'socio')],
   ['Sócio técnico', 'Dois modos no mesmo login: app de barbeiro e painel dos sócios (só leitura).', devPessoas().filter(p => p.socio && p.role !== 'socio')],
   ['Gerência', 'Tela Agora, conferência, ronda, equipe, ausências e ocorrências.', devPessoas().filter(p => p.role === 'gerente')],
+  ['Profissional de SPA', 'Foto da sala, padrões do SPA, registros de clientes e notas fiscais. Sem checklist.', devPessoas().filter(ehSpa)],
   ['Parceiros', 'Foto da estação, POPs para consulta, registros de clientes e notas fiscais. Sem checklist.', devPessoas().filter(p => devEquipe(p) && ehParceiro(p))],
   ['Equipe CLT', 'Tela Hoje, checklists, cobertura, POPs e histórico.', devPessoas().filter(p => devEquipe(p) && ehCLT(p))],
   ['Vínculo a confirmar', 'Só consulta: não recebe checklist até um sócio definir o vínculo.', devPessoas().filter(p => devEquipe(p) && !ehParceiro(p) && !ehCLT(p))],

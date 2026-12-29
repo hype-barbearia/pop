@@ -3,7 +3,7 @@ import {after, before, beforeEach, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {abrirBanco, criarExecucao, lerCorte} from './ambiente.mjs';
 
-const SEGUNDA = '2026-12-28', SABADO = '2027-01-02';
+const SEGUNDA = '2040-12-10', SABADO = '2040-12-15';
 const PARCEIROS = ['breno', 'daniel', 'durval', 'heberth'];
 const TODOS = ['breno', 'daniel', 'jessica', 'magda', 'robson', 'sistemas', 'suellen', 'victor'];
 const HP001 = e => e.code === 'HP001' && e.message === 'Esta ação saiu do app e não foi registrada.';

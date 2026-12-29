@@ -3,7 +3,7 @@
    Rotinas (nome, POP, dias, quem faz, janelas, itens), agenda avulsa,
    lembretes, POPs (área, cargos, preços, indicações) e textos da casa.
    ========================================================= */
-const CARGOS = [['barbeiro','Barbeiros'], ['atendente','Atendentes'], ['gerente','Gerente'], ['todos','Toda a equipe']];
+const CARGOS = [['barbeiro','Barbeiros'], ['atendente','Atendentes'], ['gerente','Gerente'], ['spa','SPA'], ['todos','Toda a equipe']];
 const diasBox = (name, sel, base = DOW) => `<span class="dias-box">${base.map(x => `<label class="toggle sm"><input type="checkbox" name="${name}" value="${x}" ${sel.includes(x) ? 'checked' : ''}><span>${WEEK[x]}</span></label>`).join('')}</span>`;
 const linhasTab = rows => (rows || []).map(r => r.join(' | ')).join('\n');
 const parseTab = (txt, n) => txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const c = l.split('|').map(x => x.trim()); while (c.length < n) c.push(''); return c.slice(0, n); });

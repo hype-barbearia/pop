@@ -61,7 +61,7 @@ const pendNF = pid => { const p = perAtual(); return valorNF(pid, p) != null && 
 const docOk = d => d && d.status !== 'recusada';
 function mPerfil(p){
   const assin = S.pops.filter(x => popPeople(x).some(y => y.id === p.id)), ok = assin.filter(x => (x.reads[p.id] || 0) >= x.version).length;
-  const clt = ehCLT(p), aus = clt ? S.ausencias.filter(a => a.pessoa_id === p.id && a.fim >= TODAY_ISO) : [];
+  const clt = ehCLT(p) && !ehSpa(p), aus = clt ? S.ausencias.filter(a => a.pessoa_id === p.id && a.fim >= TODAY_ISO) : [];
   return `<div><p class="eyebrow">Perfil</p><h1 class="p-title">${esc(p.fullName)}</h1></div>
     <section class="card perfil"><div class="row nowrap gap8">${av(p, true)}<div><b>${esc(p.fullName)}</b><p class="small muted">${roleL(p)}</p></div></div>
       <dl class="meta-grid"><div><dt>E-mail de acesso</dt><dd>${esc(p.email || 'não cadastrado')}</dd></div><div><dt>Cargo</dt><dd>${ROLE[p.role]}</dd></div>

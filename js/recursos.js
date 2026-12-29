@@ -31,14 +31,14 @@ function avisoAdesao(){
 /* ---------- Aviso de privacidade (LGPD) ---------- */
 /* Quem não tem rotina lê o próprio aviso: o que é registrado e, com a mesma clareza, o que não é */
 const privAtende = p => ({
-  oque:`O app registra a foto da sua estação, só com a data; elogios e reclamações de clientes sobre você, com direito de resposta; e ${ehParceiro(p) ? 'as suas notas fiscais' : 'as reuniões que você conduz'}. Não registra chegada, saída, presença nem desempenho.`,
+  oque:`O app registra a foto da sua ${ehSpa(p) ? 'sala' : 'estação'}, só com a data; elogios e reclamações de clientes sobre você, com direito de resposta; e ${ehParceiro(p) || ehSpa(p) ? 'as suas notas fiscais' : 'as reuniões que você conduz'}. Não registra chegada, saída, presença nem desempenho.`,
   quem:'A foto: você e os sócios. Registros de clientes: você, a gerência e os sócios.'});
 function textoPrivacidade(p){
-  if (atende(p)) { const t = privAtende(p); return `<div class="priv-tx stack gap8">
+  if (atende(p) || ehSpa(p)) { const t = privAtende(p); return `<div class="priv-tx stack gap8">
     <p><b>O que o app registra:</b> ${t.oque}</p>
-    <p><b>Também ficam guardados:</b> seu nome, e-mail de acesso, os avisos e pedidos de material que você fizer${ehParceiro(p) ? ', só com a data,' : ''} e o aparelho em que você ativou as notificações.</p>
+    <p><b>Também ficam guardados:</b> seu nome, e-mail de acesso, ${ehSpa(p) ? 'as suas respostas aos registros' : 'os avisos e pedidos de material que você fizer'}${ehParceiro(p) ? ', só com a data,' : ''} e o aparelho em que você ativou as notificações.</p>
     <p><b>Quem vê:</b> ${t.quem}${ehParceiro(p) ? ' Notas fiscais: você, a gerência e os sócios.' : ''} Ninguém de fora da Hype tem acesso.</p>
-    <p><b>Fotos:</b> fotografe só a bancada, nunca clientes. As fotos são apagadas sozinhas depois de 90 dias.</p>
+    <p><b>Fotos:</b> fotografe só ${ehSpa(p) ? 'a sala' : 'a bancada'}, nunca clientes. As fotos são apagadas sozinhas depois de 90 dias.</p>
     <p><b>Por quanto tempo:</b> os demais registros ficam enquanto durar a ${ehParceiro(p) ? 'parceria' : 'sociedade'} e pelo prazo que a lei exigir${ehParceiro(p) ? ' (notas fiscais: 5 anos)' : ''}.</p>
     <p><b>Seus direitos:</b> você pode pedir para ver, corrigir ou saber o que foi registrado sobre você. Fale com os sócios.</p></div>`; }
   return `<div class="priv-tx stack gap8">
@@ -51,7 +51,7 @@ function textoPrivacidade(p){
 }
 const privOk = p => !p || p.role === 'socio' || S.priv.some(x => x.pessoa_id === p.id && x.versao >= PRIV_VERSAO);
 const cardPrivacidade = p => privOk(p) ? '' : `<section class="card priv"><p class="now-l">Antes de começar</p><h2 class="h-sm">Aviso de privacidade</h2>
-  <ul class="priv-l">${atende(p) ? `<li>${privAtende(p).oque}</li><li>${privAtende(p).quem}</li><li>Fotografe só a bancada, nunca clientes. As fotos somem depois de 90 dias.</li>`
+  <ul class="priv-l">${atende(p) || ehSpa(p) ? `<li>${privAtende(p).oque}</li><li>${privAtende(p).quem}</li><li>Fotografe só ${ehSpa(p) ? 'a sala' : 'a bancada'}, nunca clientes. As fotos somem depois de 90 dias.</li>`
     : `<li>O app registra o horário do que você marca, as fotos do ambiente e as ocorrências.</li><li>Você vê os seus registros; a gerente e os sócios veem os da equipe. Ninguém de fora da Hype.</li>
     <li>Fotografe só o ambiente, nunca clientes. As fotos somem depois de 90 dias.</li>`}</ul>
   <details class="reg-d"><summary class="sum">Ler o aviso completo</summary>${textoPrivacidade(p)}</details>

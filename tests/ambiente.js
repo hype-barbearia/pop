@@ -76,7 +76,15 @@ const SUPABASE_FALSO = `function criarSupabaseFalso(DB, WHO){
   const q = t => { const o = {_s:false}; ['select','eq','gte','lte','order','limit','is','in','or','neq'].forEach(k => o[k] = () => o); o.range = () => o;
     o.maybeSingle = () => { o._s = true; return o; }; o.single = o.maybeSingle;
     ['update','insert','upsert','delete'].forEach(k => o[k] = v => { T.CHAMADAS.push([k + ':' + t, v]); return o; });
-    o.then = (r, j) => Promise.resolve({data:o._s ? DB[t] : (DB[t] || []), error:null}).then(r, j); return o; };
+    o.then = (r, j) => Promise.resolve({data:o._s ? (eSpa(t) ? null : DB[t]) : visivel(t), error:null}).then(r, j); return o; };
+  // O Supabase falso não tem RLS; para o SPA ele imita o que o banco fecha (031), que o app precisa aguentar vazio
+  const FECHADAS = ['rotinas', 'rotina_janelas', 'rotina_itens', 'rotina_agendamentos', 'rodizio_escala', 'execucoes', 'execucao_itens', 'cobrancas', 'lembretes', 'regras_fechadas',
+    'reposicao', 'ausencias', 'cultura_padroes', 'pop_versoes', 'pop_leituras'];
+  const spa = () => (DB.pessoas.find(p => p.id === WHO) || {}).papel === 'spa';
+  const eSpa = t => spa() && FECHADAS.includes(t);
+  const visivel = t => { const l = DB[t] || []; if (!spa()) return l; if (FECHADAS.includes(t)) return [];
+    if (t === 'pops') return l.filter(p => p.cargos.includes('spa')); if (t === 'ocorrencias') return l.filter(o => o.pessoa_id === WHO);
+    if (t === 'pessoas') return l.filter(p => p.id === WHO || ['socio', 'gerente'].includes(p.papel)); return l; };
   const rpc = (f, a) => { T.CHAMADAS.push([f, a]); const error = T.FALHA && T.FALHA(f, a); if (error) return Promise.resolve({data:null, error});
     return Promise.resolve({data:(DB._rpc && DB._rpc[f]) || (f === 'historico' || f === 'relatorio' ? [] : 0), error:null}); };
   return {T, createClient:() => ({from:q, rpc,

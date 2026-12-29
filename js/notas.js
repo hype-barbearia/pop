@@ -1,7 +1,7 @@
 /* =========================================================
    Hype POP · notas fiscais do Salão-Parceiro (visão da gestão)
-   A quinzena como um caminho de três passos por barbeiro:
-   1. Valor informado pela gestão  →  2. Nota enviada pelo barbeiro  →  3. Conferida pela gestão
+   A quinzena como um caminho de três passos por profissional:
+   1. Valor informado pela gestão  →  2. Nota enviada pelo profissional  →  3. Conferida pela gestão
    Cada cartão mostra em que passo a pessoa está e só o botão daquele passo.
    ========================================================= */
 const diasAte = iso => Math.round((Date.parse(iso + 'T12:00:00Z') - Date.parse(TODAY_ISO + 'T12:00:00Z')) / 864e5);
@@ -28,7 +28,7 @@ function nfResumo(per){
 }
 function nfProximo(r, per){
   if (!r.total) return 'Ninguém com vínculo de parceiro.';
-  if (r.semValor) return `Informe o valor de ${r.semValor} ${r.semValor === 1 ? 'barbeiro' : 'barbeiros'} para eles poderem emitir.`;
+  if (r.semValor) return `Informe o valor de ${r.semValor} ${r.semValor === 1 ? 'profissional' : 'profissionais'} para poderem emitir.`;
   if (r.aconferir) return `Confira ${r.aconferir} ${r.aconferir === 1 ? 'nota enviada' : 'notas enviadas'}.`;
   if (r.atrasadas) return `${r.atrasadas} ${r.atrasadas === 1 ? 'nota está atrasada' : 'notas estão atrasadas'}. Mande um lembrete pelo app.`;
   if (r.conferidas === r.total) return 'Tudo conferido nesta quinzena.';
@@ -39,6 +39,13 @@ function nfProximo(r, per){
 const dasEnviados = pid => S.docs.filter(d => d.pessoa_id === pid && d.tipo === 'das');
 const listaDas = l => l.map(d => `<div class="nf-das"><span>DAS de ${compLabel(d.competencia)}</span><button class="btn sm" data-act="verDoc" data-v="${esc(d.arquivo_path)}">Ver arquivo</button></div>`).join('');
 
+/* Descrição do serviço na nota, por cargo. O SPA tem texto próprio: sem aprovação, não se usa o de barbearia */
+function descricaoNF(p, per){
+  const t = ehSpa(p) ? S.rules.nfDescSpa : S.rules.nfDesc;
+  if (ehSpa(p) && !t) return null;
+  return (t || '').replace('{periodo}', perLabel(per)).replace('{mes}', perLabel(per));
+}
+
 /* ---------- Ações de um documento ---------- */
 function nfDocAcoes(d, gestor){
   if (!d) return '';
@@ -46,7 +53,7 @@ function nfDocAcoes(d, gestor){
   return `<div class="nf-doc">${d.numero ? `<span>nº <b>${esc(d.numero)}</b></span>` : ''}${d.valor != null ? `<span>valor na nota <b>${brlTxt(d.valor)}</b></span>` : ''}<span>enviada ${dLabelISO(String(d.enviado_em).slice(0, 10))}</span></div>
     <div class="nf-btns"><button class="btn sm" data-act="verDoc" data-v="${esc(d.arquivo_path)}">Ver arquivo</button>
       ${gestor && d.status === 'enviada' && !rec ? `<button class="btn sm primary" data-act="revDoc" data-id="${d.id}" data-v="aceita">Aceitar</button><button class="btn sm no" data-act="nfRecusar" data-id="${d.id}">Recusar…</button>` : ''}</div>
-    ${rec ? `<div class="nf-rec"><label class="small" for="rev-${d.id}">Por que recusar? O barbeiro recebe este motivo.</label><input class="inp" id="rev-${d.id}" placeholder="Ex.: número da nota ilegível, valor diferente">
+    ${rec ? `<div class="nf-rec"><label class="small" for="rev-${d.id}">Por que recusar? O profissional recebe este motivo.</label><input class="inp" id="rev-${d.id}" placeholder="Ex.: número da nota ilegível, valor diferente">
       <div class="nf-btns"><button class="btn sm no" data-act="revDoc" data-id="${d.id}" data-v="recusada">Recusar com este motivo</button><button class="btn sm" data-act="nfRecusar" data-id="">Cancelar</button></div></div>` : ''}`;
 }
 
@@ -90,7 +97,7 @@ function blocoNotas(per, phone){
 function pgNotas(){
   const per = periodos(6).includes(S.ui.f.per) ? S.ui.f.per : perAtual(), ps = team().filter(ehParceiro), hist = periodos(6).slice().reverse();
   const sim = e => ({ok:['✓', 'good', 'conferida'], conferir:['●', 'acc', 'enviada, para conferir'], emitir:['○', '', 'aguardando a nota'], valor:['–', 'mute', 'sem valor'], atrasada:['!', 'bad', 'atrasada'], recusada:['✕', 'bad', 'recusada']}[e]);
-  return `${ph(eyebrow(), 'Notas fiscais', 'Salão-Parceiro (Lei 13.352/2016): a cada quinzena a gestão informa o valor da cota-parte de cada barbeiro parceiro, ele emite a NFS-e para a HYPE e envia pelo app. Aqui você acompanha cada um em três passos.')}
+  return `${ph(eyebrow(), 'Notas fiscais', 'Salão-Parceiro (Lei 13.352/2016): a cada quinzena a gestão informa o valor da cota-parte de cada profissional-parceiro, que emite a NFS-e para a HYPE e envia pelo app. Aqui você acompanha cada um em três passos.')}
     ${!S.rules.nfCnpj || !S.rules.nfRazao ? `<p class="callout"><b>Faltam dados da Hype para a nota${!S.rules.nfCnpj ? ' (CNPJ)' : ''}${!S.rules.nfRazao ? ' (razão social)' : ''}.</b> ${canEdit() ? 'Preencha em Gerência e regras.' : 'O Victor preenche em Gerência e regras.'}</p>` : ''}
     ${blocoNotas(per, false)}
     ${ps.length ? `<section class="panel"><div class="panel-h"><h2>Histórico das quinzenas</h2><p>toque numa quinzena para abrir</p></div>
@@ -98,7 +105,7 @@ function pgNotas(){
       <tbody>${ps.map(p => `<tr><td><span class="who-cell">${av(p)}${esc(p.name)}</span></td>${hist.map(c => { const [s, k, t] = sim(nfEtapa(p.id, c)); const v = valorNF(p.id, c);
         return `<td class="num"><span class="nf-s ${k}" title="${perLabel(c)}: ${t}">${s}</span>${v != null ? `<small class="block muted">${nf2(v)}</small>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="legend"><span><span class="nf-s good">✓</span> conferida</span><span><span class="nf-s acc">●</span> para conferir</span><span><span class="nf-s">○</span> aguardando</span><span><span class="nf-s bad">!</span> atrasada ou recusada</span><span><span class="nf-s mute">–</span> sem valor</span></div></section>` : ''}
-    <p class="small muted">Os arquivos ficam numa pasta privada de cada barbeiro. Quem envia vê só os seus; a gerente e os sócios veem todos. Confirme as regras de emissão com a contabilidade da HYPE.</p>`;
+    <p class="small muted">Os arquivos ficam numa pasta privada de cada profissional. Quem envia vê só os seus; a gerente e os sócios veem todos. Confirme as regras de emissão com a contabilidade da HYPE.</p>`;
 }
 
 /* ---------- Ações ---------- */
@@ -121,7 +128,7 @@ document.addEventListener('submit', e => {
 function perfilNotas(p){
   const opts = periodos(4), per = opts.includes(S.ui.f.perP) ? S.ui.f.perP : opts[0], ld = dasEnviados(p.id);
   const e = nfEtapa(p.id, per), nf = docDe(p.id, per, 'nfse'), valor = valorNF(p.id, per), passo = NF_PASSO[e];
-  const desc = (S.rules.nfDesc || '').replace('{periodo}', perLabel(per)).replace('{mes}', perLabel(per));
+  const desc = descricaoNF(p, per);
   const enviadoEm = d => dLabelISO(recife(Date.parse(d.enviado_em)).toISOString().slice(0, 10));
   const copiar = (rot, txt) => `<div class="nf-dado"><div class="grow"><span>${rot}</span><b>${esc(txt || 'a definir pelos sócios')}</b></div>${txt ? `<button class="btn sm" data-act="copiarTexto" data-v="${esc(txt)}">Copiar</button>` : ''}</div>`;
   const arquivo = tipo => `<label class="nf-file" for="df-${tipo}"><input type="file" id="df-${tipo}" accept="application/pdf,.pdf,.xml,text/xml,image/*" required data-arq="${tipo}"><span class="nf-file-t" id="dft-${tipo}">Escolher o arquivo (PDF, XML ou foto)</span></label>`;
@@ -130,7 +137,9 @@ function perfilNotas(p){
         <div class="field"><label for="dv-nfse">Valor da nota</label><div class="affix"><span>R$</span><input id="dv-nfse" inputmode="decimal" value="${valor != null ? nf2(valor) : ''}"></div></div></div>
       ${arquivo('nfse')}<button class="btn primary big">Enviar a nota para a gestão</button></form>`;
   const titulo = {valor:'A gestão ainda vai informar o valor', emitir:'Hora de emitir a sua nota', atrasada:'Sua nota está atrasada', conferir:'Nota enviada, aguardando a conferência', recusada:'A nota voltou: corrija e envie de novo', ok:'Nota conferida. Tudo certo nesta quinzena.'}[e];
-  const corpo = e === 'valor' ? '<p class="small muted">Você recebe um aviso no celular assim que o valor estiver aqui.</p>'
+  const semTexto = desc === null && ['emitir', 'atrasada', 'recusada'].includes(e);
+  const corpo = semTexto ? '<p class="callout warn">O texto da nota para serviços de SPA ainda não foi aprovado. Fale com os sócios antes de emitir.</p>'
+    : e === 'valor' ? '<p class="small muted">Você recebe um aviso no celular assim que o valor estiver aqui.</p>'
     : e === 'conferir' ? `<p class="small muted">Enviada em ${enviadoEm(nf)}${nf.numero ? ` · nº ${esc(nf.numero)}` : ''}. Você é avisado se precisar corrigir.</p><div><button class="btn sm" data-act="verDoc" data-v="${esc(nf.arquivo_path)}">Ver o arquivo enviado</button></div>`
     : e === 'ok' ? `<p class="small muted">Enviada em ${enviadoEm(nf)}${nf.numero ? ` · nº ${esc(nf.numero)}` : ''}.</p><div><button class="btn sm" data-act="verDoc" data-v="${esc(nf.arquivo_path)}">Ver o arquivo enviado</button></div>`
     : `${e === 'recusada' && nf?.obs ? `<p class="nf-motivo"><b>Motivo:</b> ${esc(nf.obs)}</p>` : ''}
