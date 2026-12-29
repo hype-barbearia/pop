@@ -36,6 +36,8 @@ drop trigger if exists proteger_toalhas on recursos;
 create trigger proteger_toalhas before update on recursos for each row execute function proteger_toalhas();
 
 /* ---------------- Padrão e itens da rotina ---------------- */
+-- A antiga rotina da bancada continua desativada: serve só para guardar a foto de referência
+update rotinas set titulo = 'Bancada no padrão HYPE' where id = 'BFE';
 do $$ begin
   if exists (select 1 from pops where id = 'POP-13') then raise exception 'POP-13 já está em uso. Use o próximo número livre nesta migração.'; end if;
 end $$;

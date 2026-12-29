@@ -165,6 +165,9 @@ async function testar(who){
       ver('spa-regras', `S.ui.view='gerente'`, 'Descrição do serviço de SPA');
       ver('copia', `S.ui.view='info'`, 'Baixar cópia dos dados');
       aceiteDosSocios();
+      ver('toalhas-config', `S.ui.view='gerente'; S.ui.pop=null; S.ui.selP=null`, 'Toalhas quentes');
+      ok(/id="tl-cap"/.test(html()) && html().includes('Ordem da fila'), `${who}/regras: faltou a configuração das toalhas`);
+      ver('ref-bancada', `S.ui.view='equipe'; S.ui.selP=null`, 'Foto de referência da bancada');
       ver('modo-tv', `S.ui.view='tv'`, 'Iniciar apresentação');
       // Todos os slides ligados, com dados de uma semana de exemplo
       ver('modo-tv-slides', `const c = tvCfg(); Object.keys(c.on).forEach(k => c.on[k] = true); c.nomes = true; c.recado = 'Boa semana!';
@@ -182,7 +185,9 @@ async function testar(who){
     ver('registrar', `S.ui.tab='${ger ? 'agora' : 'hoje'}'`, 'Falta material ou produto');
     ver('privacidade-perfil', `S.ui.tab='perfil'`, 'Privacidade');
     if (who === 'magda') ver('perfil-cultura', `S.ui.tab='perfil'`, 'Acalmou o cliente que esperava');
-    if (who === 'breno') { await aceiteDoParceiro(); await parceiro(); }
+    if (who === 'breno') { await aceiteDoParceiro(); await parceiro(); bancada(); }
+    if (who === 'robson') bancada();
+    await toalhas();
     if (who === 'robson') {
       ver('socio-hoje', `S.ui.tab='hoje'; S.ui.open=null`, 'Foto da estação');
       ok(html().includes('Reunião de técnicas') && !html().includes('Bancada limpa antes de sair') && !PROIBIDO.test(html()), 'robson/hoje: faltou a reunião que conduz ou sobrou controle de rotina');
@@ -272,6 +277,47 @@ async function testar(who){
     h = pag(`S.ui.view='ocorrencias'; S.ui.selP=null; S.ui.f.oc='todas'`);
     ok(h.indexOf('Registros de clientes') > 0 && h.indexOf('Esperou além do combinado') > h.indexOf('Registros de clientes'), `${who}/ocorrencias: registro de cliente fora da seção própria`);
     if (r('canEdit()')) { h = pag(`S.ui.view='pops'; S.ui.pop='POP-05'; S.ui.popEdit='POP-05'`); ok(h.includes('Propor aos parceiros') && h.includes('Publicar para a equipe CLT') && h.includes('id="ep-vig"'), `${who}/editor: faltou separar publicação e proposta`); r(`S.ui.popEdit=null; S.ui.pop=null`); }
+  }
+
+  /* Entrega 4: referência da bancada e máquinas de toalha */
+  function painelToalhas(extra = {}){ return {maquinas:[{id:1, nome:'Máquina 1', estado:'no_minimo', pronta_em:null, versao:4}, {id:2, nome:'Máquina 2', estado:'em_uso', pronta_em:null, versao:2}],
+    proximo:{id:'breno', nome:'Breno'}, sou_proximo:false, participo:true, posso_participar:false, chamar_recepcao:false, carga:3, ...extra}; }
+  async function toalhas(){
+    const mostrar = (painel, aba = 'hoje') => { ctx.__t = painel; r(`S.toalhas = __t; S.ui.tab='${aba}'; S.ui.open=null; S.ui.pop=null; S.ui.lote=false; render()`); return html(); };
+    const aba = r(`me().role === 'gerente'`) ? 'agora' : 'hoje';
+    r(`S.recursos = S.recursos.filter(x => x.chave !== 'toalhas')`);
+    let h;
+    if (who === 'breno') {
+      h = mostrar(painelToalhas({sou_proximo:true, posso_participar:true}), aba);
+      for (const t of ['Máquina 1', 'No mínimo', 'Em uso', 'É a sua vez', 'Carregada', 'Agora não posso', 'Falta ou defeito']) ok(h.includes(t), `breno/toalhas: faltou "${t}"`);
+      T.CHAMADAS.length = 0; r(`A.toalha({f:'carregada', m:'1'})`); await espera();
+      ok(JSON.stringify(chamou('toalha_carregada')[0]?.[1]) === JSON.stringify({m:1, versao:4}), 'breno: "Carregada" não enviou a máquina e a versão vista');
+      mostrar(painelToalhas({sou_proximo:true, posso_participar:true}), aba); ctx.navigator.onLine = false; T.CHAMADAS.length = 0; r(`A.toalha({f:'agora_nao'})`); await espera();
+      ok(!chamou('toalha_agora_nao').length && r('fila().length') === 0 && ctx.document.querySelector('#toast').innerHTML.includes('Precisa de internet para atualizar as máquinas.'), 'breno: sem internet a ação das toalhas não pode ir para a fila');
+      ctx.navigator.onLine = true;
+      ok(!mostrar(painelToalhas(), aba).includes('Máquina 1'), 'breno: sem o padrão aceito, as toalhas não aparecem');
+    }
+    if (who === 'robson') { h = mostrar(painelToalhas({posso_participar:true}), aba); ok(h.replace(/<[^>]+>/g, '').includes('Próximo: Breno') && !h.includes('É a sua vez') && !h.includes('Agora não posso'), 'robson/toalhas: faltou o próximo da vez'); }
+    if (who === 'suellen') { h = mostrar(painelToalhas({proximo:null, chamar_recepcao:true}), aba); ok(h.includes('Recepção: carregar a máquina 1'), 'suellen/toalhas: faltou o chamado da recepção'); }
+    if (['breno', 'robson', 'suellen', 'magda', 'jessica'].includes(who)) {
+      h = mostrar(painelToalhas({posso_participar:true}), aba).split('class="card stack gap8 toalhas"')[1]?.split('</section>')[0] || '';
+      ok(h && !/\d+ cargas?\b|esperando há|Daniel|Durval|Heberth/.test(h), `${who}/toalhas: mostrou contagem, espera ou a ordem da fila`);
+      r(`S.recursos.push({chave:'toalhas', estado:'desligado'})`); ok(!mostrar(painelToalhas({posso_participar:true}), aba).includes('class="card stack gap8 toalhas"'), `${who}: recurso desligado continuou na tela`);
+      r(`S.recursos = S.recursos.filter(x => x.chave !== 'toalhas')`);
+    }
+    r(`S.toalhas = null`);
+  }
+  function bancada(){
+    r(`S.allTpls.find(t => t.id === 'BFE').allItems[0].foto_ref = 'ref/BFE.i1.jpg'; PHOTO_URL['ref/BFE.i1.jpg'] = 'https://exemplo.invalid/ref.jpg'`);
+    const cartao = () => { r(`S.ui.tab='hoje'; S.ui.open=null; S.ui.pop=null; render()`); return html().split('class="card estacao"')[1]?.split('</section>')[0] || ''; };
+    ok(cartao().includes('Como deve ficar') && cartao().includes('exemplo.invalid/ref.jpg'), `${who}: faltou a referência da bancada`);
+    ok(!cartao().includes('Só produtos da linha HYPE sobre a bancada'), `${who}: a regra nova apareceu sem estar vigente`);
+    if (who === 'breno') r(`pop('POP-05').steps.push({t:'Só produtos da linha HYPE sobre a bancada.'})`);
+    else r(`S.propostas = [{id:9, pop_id:'POP-05', versao:9, cancelada:false, vigencia:TODAY_ISO, novo:{passos:[{t:'Só produtos da linha HYPE sobre a bancada.'}]}}]`);
+    ok(cartao().includes('Só produtos da linha HYPE sobre a bancada'), `${who}: faltou a regra vigente do que fica à vista`);
+    ok(!/refazer|prazo|\d\d:\d\d/i.test(cartao()), `${who}: o cartão da bancada fala em hora, prazo ou refazer`);
+    r(`PHOTO_URL['ref/BFE.i1.jpg'] = undefined; S.allTpls.find(t => t.id === 'BFE').allItems[0].foto_ref = null`);
+    ok(!cartao().includes('Como deve ficar'), `${who}: espaço vazio de referência`);
   }
 
   /* E-mail fictício que entra sem código: só no site de teste */

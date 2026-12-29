@@ -924,3 +924,5 @@ body.devon .tvp{top:0}
 .mail-c{flex:0 1 240px;min-width:0} .mail-c .inp{width:100%}
 /* Proposta de padrão */
 .dif{margin:0 0 6px;padding-left:18px} .dif li{margin:2px 0} .dif-saiu{text-decoration:line-through;color:var(--muted)} .dif-entrou{font-weight:700}
+/* Toalhas e referência da bancada */
+.maq{flex-wrap:wrap} .toalhas .btn{min-height:44px} .toalhas .linkbtn{min-height:44px} .ref-banca figure{margin:0} .ref-banca img{width:100%;max-width:320px;border-radius:12px}

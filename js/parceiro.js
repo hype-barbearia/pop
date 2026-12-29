@@ -10,10 +10,19 @@ const fotoEstacao = f => photo(f.tipo === 'sala' ? 'sala' : 'estação', null, f
 const regsCliente = pid => S.occ.filter(o => o.who === pid && ehRegCliente(o));
 
 /* ---------- Foto da estação ---------- */
+/* Como a bancada deve ficar: a foto de referência e, só quando já vale para a pessoa, o que pode ficar à vista */
+const refEstacao = tipo => tipo === 'bancada' ? PHOTO_URL[S.allTpls.find(t => t.id === 'BFE')?.allItems.find(i => i.id === 'BFE.i1')?.foto_ref] || null : null;
+function regraBancada(p){
+  // o parceiro já recebe em pop() só o que aceitou; o sócio que atende segue a proposta a partir da vigência
+  const prop = p.vinculo === 'socio' ? S.propostas.filter(x => x.pop_id === 'POP-05' && !x.cancelada && x.vigencia <= TODAY_ISO).sort((a, b) => b.versao - a.versao)[0] : null;
+  return (prop ? prop.novo.passos : pop('POP-05')?.steps || []).map(x => x.t).filter(t => /sobre a bancada/i.test(t));
+}
 function cartaoEstacao(p){
   if (!temFoto(p)) return '';
   const f = fotosDe(p.id).find(x => x.data === TODAY_ISO), sala = ehSpa(p);
   return `<section class="card estacao"><h2>${sala ? 'Foto da sala' : 'Foto da estação'}</h2><p class="muted">Quando terminar o último atendimento, fotografe ${sala ? 'a sala' : 'só a bancada'}, sem clientes.</p>
+    ${sala ? '' : regraBancada(p).map(t => `<p class="small">${esc(t)}</p>`).join('')}
+    ${refEstacao(tipoFoto(p)) ? `<div class="photos sm ref-banca"><figure><img src="${esc(refEstacao('bancada'))}" alt="Como deve ficar a bancada" loading="lazy"><figcaption class="small muted">Como deve ficar</figcaption></figure></div>` : ''}
     ${f ? fotoEstacao(f) : ''}<button class="btn ${f ? '' : 'primary'} big" data-act="fotoEstacao">${icon('camera', 'ni xs')}${f ? 'Trocar foto' : 'Tirar a foto'}</button></section>`;
 }
 
@@ -24,7 +33,7 @@ function pHoje(p){
   return `${heroBand(p, `<p class="hb-eb">${greet()}</p><h1 class="hb-h">${esc(first(p))}</h1>`)}
     <main class="sheet-c">${cardPrivacidade(p)}
       ${p.vinculo === 'a_confirmar' ? `<div class="callout"><b>Seu tipo de contrato ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs${ehSpa(p) ? '' : ' e pode registrar avisos'}.</div>` : ''}
-      ${blocoPropostas(p)}${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
+      ${blocoPropostas(p)}${blocoToalhas(p)}${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
       ${reunioes.length ? `<section class="tl"><h2 class="sec-h">Reuniões que você conduz</h2>${reunioes.map(i => tlItem(i)).join('')}</section>` : ''}
       ${ehSpa(p) ? '' : blocoRegistrar(false)}
     </main>`;

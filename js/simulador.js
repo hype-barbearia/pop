@@ -8,7 +8,7 @@
 let SIM = null;
 const SIM_CONFIG = ['pessoas', 'pops', 'pop_versoes', 'rotinas', 'rotina_janelas', 'rotina_itens', 'rodizio_escala', 'lembretes', 'regras', 'config_textos', 'definicoes', 'recursos', 'cultura_padroes'];
 const SIM_VAZIAS = ['execucoes', 'execucao_itens', 'cobrancas', 'ocorrencias', 'ocorrencia_acoes', 'lembretes_feitos', 'pop_leituras', 'ausencias', 'dias_fechados',
-  'resumos', 'documentos_fiscais', 'nf_valores', 'rotina_agendamentos', 'reposicao', 'privacidade_aceite', 'dev_acessos', 'cultura_registros', 'fotos_estacao', 'pop_propostas', 'pop_respostas', 'casos_padrao', 'caso_eventos', 'disponibilidade_propostas'];
+  'resumos', 'documentos_fiscais', 'nf_valores', 'rotina_agendamentos', 'reposicao', 'privacidade_aceite', 'dev_acessos', 'cultura_registros', 'fotos_estacao', 'pop_propostas', 'pop_respostas', 'casos_padrao', 'caso_eventos', 'disponibilidade_propostas', 'toalha_maquinas'];
 const SIM_PK = {rodizio_escala:['rotina_id', 'dow'], config_textos:['chave'], recursos:['chave'], privacidade_aceite:['pessoa_id', 'versao'], nf_valores:['pessoa_id', 'periodo'],
   execucao_itens:['execucao_id', 'item_id'], pop_leituras:['pop_id', 'pessoa_id', 'versao'], lembretes_feitos:['lembrete_id', 'data']};
 
