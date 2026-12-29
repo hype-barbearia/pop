@@ -58,6 +58,11 @@ function eHist(p){
     <section class="card"><h3>Ocorrências com você ou registradas por você</h3>${occ.length ? occ.map(o => occCard(o)).join('') : '<p class="small muted">Nenhuma. Continue assim.</p>'}</section>`;
 }
 
+/* ---------- Notas (só o profissional-parceiro) ---------- */
+const mNotas = p => `<div><p class="eyebrow">Salão-Parceiro</p><h1 class="p-title">Notas</h1></div>${perfilNotas(p)}`;
+/* As abas de quem não tem rotina; o parceiro ganha a de Notas antes do Perfil */
+const abasAtende = p => ehParceiro(p) ? [...TABS.atende.slice(0, -1), ['notas','Notas','nota'], TABS.atende.at(-1)] : TABS.atende;
+
 /* ---------- Perfil (todos) ---------- */
 const pendNF = pid => { const p = perAtual(); return valorNF(pid, p) != null && !docOk(docDe(pid, p, 'nfse')) ? 1 : 0; };
 const docOk = d => d && d.status !== 'recusada';
@@ -74,7 +79,6 @@ function mPerfil(p){
       ${aus.length ? `<p class="small">Ausência registrada: ${aus.map(a => `${dLabelISO(a.inicio)}${a.fim !== a.inicio ? ` a ${dLabelISO(a.fim)}` : ''}${a.motivo ? ` (${esc(a.motivo)})` : ''}`).join(', ')}</p>` : ''}
       <p class="small muted">Para corrigir algum dado, fale com ${clt ? 'a Jessica' : 'os sócios'}.</p></section>
     ${blocoDisponibilidade(p)}
-    ${ehParceiro(p) ? perfilNotas(p) : ''}
     ${clt ? perfilCultura(p) : ''}
     <section class="card soft stack gap8"><h2 class="sec-h">Aparência</h2>${seletorTema()}<p class="small muted">Automático segue o modo claro ou escuro do celular.</p></section>
     ${blocoPrivacidadePerfil(p)}

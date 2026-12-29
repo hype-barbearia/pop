@@ -135,7 +135,7 @@ document.addEventListener('submit', e => {
 });
 
 /* =========================================================
-   Visão do barbeiro parceiro (Perfil): a nota da quinzena em três passos
+   Visão do profissional-parceiro (aba Notas): a nota da quinzena em três passos
    ========================================================= */
 function perfilNotas(p){
   const opts = periodos(4), per = opts.includes(S.ui.f.perP) ? S.ui.f.perP : opts[0], ld = dasEnviados(p.id);

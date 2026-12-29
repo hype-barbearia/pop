@@ -34,19 +34,19 @@ function instCard(i, o = {}){ return tlItem(i, {who:o.who !== false}); }
 
 /* ---------- Casca do app no celular ---------- */
 function renderPhone(p){
-  const isG = p.role === 'gerente', livre = semControle(p), tabs = TABS[isG ? 'gerente' : livre ? 'atende' : 'equipe'];
+  const isG = p.role === 'gerente', livre = semControle(p), tabs = isG ? TABS.gerente : livre ? abasAtende(p) : TABS.equipe;
   let body;
   if (S.ui.open && inst(S.ui.open)) body = scInst(p);
   else if (S.ui.lote && isG) body = scLote(p);
   else if (S.ui.pop && pop(S.ui.pop)) body = scPop(p);
   else {
-    const fn = ({agora:gAgora, equipe:gEquipe, ocorrencias:gOcc, pops:mPops, hoje:livre ? pHoje : eHoje, hist:livre ? pRegistros : eHist, perfil:mPerfil}[S.ui.tab] || (isG ? gAgora : livre ? pHoje : eHoje));
+    const fn = ({agora:gAgora, equipe:gEquipe, ocorrencias:gOcc, pops:mPops, hoje:livre ? pHoje : eHoje, hist:livre ? pRegistros : eHist, notas:ehParceiro(p) ? mNotas : null, perfil:mPerfil}[S.ui.tab] || (isG ? gAgora : livre ? pHoje : eHoje));
     body = [gAgora, eHoje, pHoje].includes(fn) ? fn(p) : paginaSimples(p, fn(p));
   }
   const feedN = isG ? gerenteFeed().filter(f => f.k === 'bad' || f.k === 'warn').length : 0, myReads = pendingReads(p.id).length;
   const foco = !!(S.ui.open && inst(S.ui.open));
   return `<div class="app ${foco ? 'focus' : ''}">${body}
-    ${foco ? '' : `<nav class="tabbar2" aria-label="Abas">${tabs.map(([k, l, ic]) => { const n = k === 'agora' ? feedN : k === 'pops' ? myReads : k === 'perfil' && ehParceiro(p) ? pendNF(p.id) : 0;
+    ${foco ? '' : `<nav class="tabbar2" aria-label="Abas">${tabs.map(([k, l, ic]) => { const n = k === 'agora' ? feedN : k === 'pops' ? myReads : k === 'notas' ? pendNF(p.id) : 0;
       return `<button class="${S.ui.tab === k && !S.ui.open && !S.ui.pop ? 'on' : ''}" data-act="tab" data-v="${k}" aria-label="${l}"><span class="tab-ic">${icon(ic)}${n ? `<span class="count bad">${n}</span>` : ''}</span><span class="tab-l">${l}</span></button>`; }).join('')}</nav>`}</div>`;
 }
 /* Páginas secundárias: o título sobe para a faixa escura */

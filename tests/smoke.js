@@ -195,6 +195,7 @@ async function testar(who){
       ver('socio-hoje', `S.ui.tab='hoje'; S.ui.open=null`, 'Foto da estação');
       ok(html().includes('Reunião de técnicas') && !html().includes('Bancada limpa antes de sair') && !PROIBIDO.test(html()), 'robson/hoje: faltou a reunião que conduz ou sobrou controle de rotina');
       ver('socio-registros', `S.ui.tab='hist'`, 'Registros de clientes');
+      ok(!/>Notas</.test(html().split('class="tabbar2"')[1] || ''), 'robson: a aba Notas é só de parceiro');
     }
     if (who === 'suellen') {
       ver('cobrir', `S.ui.tab='hoje'; S.ui.open=null`, 'Assumir');
@@ -346,7 +347,7 @@ async function testar(who){
     r(`DIA_GARANTIDO = null`); await r('carregar()'); ok(!/"posicao"|"filaAtend"/.test(ls[chave] || ''), `${who}: a cópia local guardou a fila`);
     if (who === 'breno') {
       r(`S.docs.push({id:50, pessoa_id:'breno', competencia:'2026-12-01', tipo:'das', origem:'gestao', status:'disponivel', arquivo_path:'breno/das/x.pdf'}, {id:51, pessoa_id:'breno', competencia:'2026-09-01', tipo:'das', origem:'gestao', status:'retirada', arquivo_path:'breno/das/y.pdf'})`);
-      const h = abrir('perfil'), d = h.slice(h.indexOf('Comprovantes do DAS'));
+      const h = abrir('notas'), d = h.slice(h.indexOf('Comprovantes do DAS'));
       ok(d.includes('dezembro de 2026') && d.includes('>Abrir<') && !d.includes('setembro de 2026') && !/data-form="das-gestao"|vence|pendente/i.test(d.split('Suas últimas')[0]), 'breno/perfil: comprovante do DAS errado, retirado visível ou com envio');
     }
   }
@@ -383,7 +384,7 @@ async function testar(who){
     const VEDADO = /Abertura da barbearia|Barbeiros: posturas gerais|comanda|Falta material|Um problema na casa|Cliente elogiou/i;
     T.DB.ocorrencias.push({id:90, data:r('TODAY_ISO'), em:new Date().toISOString(), pessoa_id:'spa1', origem:'Cliente · reclamação', titulo:'Reclamação de cliente', descricao:'Sala fria', criado_por:'jessica', status:'aberta'});
     await r('recarregar(true)');
-    for (const t of ['hoje', 'pops', 'hist', 'perfil']) { r(`S.ui.tab='${t}'; S.ui.open=null; S.ui.pop=null; render()`); telas.push(`${t}:${html().length}`);
+    for (const t of ['hoje', 'pops', 'hist', 'notas', 'perfil']) { r(`S.ui.tab='${t}'; S.ui.open=null; S.ui.pop=null; render()`); telas.push(`${t}:${html().length}`);
       ok(html().length > 200, `spa1/${t}: tela vazia`);
       ok(!PROIBIDO.test(html()) && !VEDADO.test(html()), `spa1/${t}: apareceu o que é de outra função (${(PROIBIDO.exec(html()) || VEDADO.exec(html()))?.[0]})`); }
     ver('spa-hoje', `S.ui.tab='hoje'`, 'Foto da sala');
@@ -396,7 +397,7 @@ async function testar(who){
     ok(chamou('registrar_foto_estacao')[0]?.[1].tipo === 'sala', 'spa1: a foto não foi registrada como sala');
     // Texto fiscal: nunca o de barbearia; sem texto aprovado, não há envio
     const per = r('periodos(4)[0]');
-    r(`S.nfValores.push({pessoa_id:'spa1', periodo:'${per}', valor:100}); S.ui.tab='perfil'; render()`);
+    r(`S.nfValores.push({pessoa_id:'spa1', periodo:'${per}', valor:100}); S.ui.tab='notas'; render()`);
     ok(r(`descricaoNF(person('spa1'), '${per}')`) === null, 'spa1: descrição fiscal deveria ser nula sem texto aprovado');
     ok(html().includes('O texto da nota para serviços de SPA ainda não foi aprovado. Fale com os sócios antes de emitir.') && !/barbearia prestados|data-tipo="nfse"/.test(html()), 'spa1/perfil: faltou o aviso do texto fiscal, ou sobrou o texto de barbearia ou o envio');
     r(`S.rules.nfDescSpa = 'Texto SPA {periodo}'; render()`);
@@ -422,8 +423,14 @@ async function testar(who){
     ver('parceiro-registros', `S.ui.tab='hist'`, 'Registros de clientes');
     ok(html().includes('Responder') && html().includes('Esperou além do combinado') && html().includes('Melhor corte que já fiz') && !html().includes('não feito'), 'breno/hist: faltou registro ou resposta, ou apareceu ocorrência de checklist');
     ok(!/\d\d:\d\d/.test(html().split('<main')[1]), 'breno/hist: apareceu horário');
+    // A nota fiscal e o DAS têm aba própria; o Perfil fica só com os dados da pessoa
+    const barra = () => (html().split('class="tabbar2"')[1] || '');
+    ver('parceiro-notas', `S.ui.tab='notas'`, 'Nota fiscal · Salão-Parceiro');
+    ok(/Hoje[\s\S]*POPs[\s\S]*Registros[\s\S]*Notas[\s\S]*Perfil/.test(barra()), 'breno: faltou a aba Notas, na ordem certa');
+    r(`S.ui.tab='perfil'; render()`); ok(!html().includes('Nota fiscal · Salão-Parceiro') && !html().includes('Comprovantes do DAS'), 'breno/perfil: as notas continuaram no Perfil');
     ver('parceiro-perfil', `S.ui.tab='perfil'`, 'Disponibilidade acordada');
-    ok(!/Turno|Folga|Enviar comprovante|Termo de ciência|Ausência/.test(html()) && html().includes('Comprovantes do DAS') && html().includes('Nota fiscal'), 'breno/perfil: sobrou turno, folga, termo ou envio do DAS, ou faltou nota fiscal ou comprovante');
+    ok(!/Turno|Folga|Enviar comprovante|Termo de ciência|Ausência/.test(html()) , 'breno/perfil: sobrou turno, folga, termo ou envio do DAS');
+    r(`S.ui.tab='notas'; render()`); ok(html().includes('Comprovantes do DAS') && !/Enviar comprovante/.test(html()), 'breno/notas: faltou o comprovante do DAS ou sobrou o envio'); r(`S.ui.tab='perfil'; render()`);
     for (const id of ['POP-00', 'POP-05']) { ver('parceiro-' + id, `S.ui.pop='${id}'`, 'Passo a passo');
       ok(!/ciência|Assinar|assinou|Checklists ligados|ronda/i.test(html()), `breno/${id}: o POP pede ciência ou mostra checklist`); }
     r(`S.ui.pop=null; S.ui.tab='hoje'`);
