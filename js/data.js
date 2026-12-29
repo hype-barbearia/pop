@@ -31,8 +31,8 @@ async function carregar(){
     const c = lerCache();
     if (semRede(e) && c && c.dia === TODAY_ISO) { rows = c.rows; OFFLINE = c.em; } else throw e;
   }
-  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp] = rows;
-  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp);
+  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm] = rows;
+  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm);
   await assinarFotos().catch(() => {});
 }
 
@@ -101,6 +101,9 @@ async function buscar(d30){
     [0, () => sb.from('casos_padrao').select('*').order('id')],
     [0, () => sb.from('caso_eventos').select('*').order('id')],
     [0, () => sb.from('disponibilidade_propostas').select('*').order('id')],
+    // Desligado ou fora do acesso, o banco recusa: não é erro de carregamento
+    [0, async () => { const r = await sb.rpc('toalha_painel'); return r.error ? {data:null, error:null} : r; }],
+    [1, () => sb.from('toalha_maquinas').select('*').order('id')],
   ];
   const fixosOk = real && FIXOS && FIXOS.dia === TODAY_ISO && Date.now() - FIXOS.em < FIXOS_TTL;
   const histOk = real && HIST_DIA && HIST_DIA.dia === TODAY_ISO;
@@ -114,7 +117,7 @@ async function buscar(d30){
   return q;
 }
 
-function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp){
+function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm){
   aplicarTextos(cfg);
 
   // Turno e folga só existem para a equipe CLT; os demais têm a disponibilidade combinada
@@ -165,13 +168,13 @@ function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, 
   const ui = S?.ui || {...{view:'painel', tab:'hoje', f:{}, mode:'app'}, ...uiLoad(), open:null, pop:null, nao:null, more:false, selP:null};
   S = {people, pops, tpls, allTpls, inst, occ, occ30:{}, reminders, remDone, nudges, rules, hist:semParceiros(hi, people), histDays:null, ui,
     allReminders, docs:dfis, nfValores:nfv, agenda:ags, defs:defs || [], repo:repo || [], statusEq:Object.fromEntries((steq || []).map(x => [x.pessoa_id, x])), falhas7:semDesc(f7), falhas14:semDesc(f14), priv:priv || [], recursos:rec || [], devAcessos:dacc || [], culturaPadroes:cpad || [], culturaReg:(creg || []).filter(c => ehCLT(pessoa(c.pessoa_id))), fotosEstacao:fest || [], cfgTextos:cfg, ausencias:au.filter(a => !deParceiro(a.pessoa_id)), fechados:df, resumos:rs, fechadoHoje:df.find(x => x.data === TODAY_ISO) || null};
-  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || []});
+  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || [], toalhas:tl?.maquinas ? tl : null, toalhaMaquinas:tlm || []});
   S.ui.now = horaAgora();
 }
 
 /* Fotos: links temporários para exibir */
 async function assinarFotos(){
-  const refs = S.tpls.flatMap(t => t.items.map(x => x.ref));
+  const refs = [...S.tpls.flatMap(t => t.items.map(x => x.ref)), ...S.allTpls.filter(t => t.id === 'BFE').flatMap(t => t.allItems.map(i => i.foto_ref))];
   const paths = [...S.inst.flatMap(i => Object.values(i.checks).map(c => c.photo)), ...S.occ.map(o => o.foto), ...S.fotosEstacao.map(f => f.foto_path), ...refs].filter(Boolean).filter(p => !PHOTO_URL[p] && p !== 'treino');
   if (!paths.length) return;
   const {data} = await sb.storage.from('fotos').createSignedUrls(paths, 6 * 3600);
@@ -209,7 +212,7 @@ let RT_TIMER, RT_CH;
 function tempoReal(){
   if (RT_CH) return;
   RT_CH = sb.channel('hype-pop');
-  ['execucoes','execucao_itens','cobrancas','ocorrencias','ocorrencia_acoes','lembretes_feitos','pop_leituras','ausencias','dias_fechados','documentos_fiscais','nf_valores'].forEach(t =>
+  ['execucoes','execucao_itens','cobrancas','ocorrencias','ocorrencia_acoes','lembretes_feitos','pop_leituras','ausencias','dias_fechados','documentos_fiscais','nf_valores','toalha_maquinas'].forEach(t =>
     RT_CH.on('postgres_changes', {event:'*', schema:'public', table:t}, () => { clearTimeout(RT_TIMER); RT_TIMER = setTimeout(recarregar, 700); }));
   RT_CH.subscribe();
 }

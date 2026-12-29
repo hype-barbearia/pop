@@ -195,6 +195,8 @@ function pgEquipe(){
     ${outros.length ? `<section class="panel"><div class="panel-h"><h2>Parceiros e sócio que atende</h2><p>sem checklist, prazo ou comparação</p></div>
       <div class="stack gap6">${outros.map(x => `<div class="rem"><button class="who-cell linkrow grow" data-act="selP" data-v="${x.id}">${av(x)}<span><b>${esc(x.name)}</b><span class="small muted block">${esc(roleL(x))}</span></span></button>${chip(VINCULO[x.vinculo] || x.vinculo, x.vinculo === 'a_confirmar' ? 'warn' : '')}<span class="mail-c">${mailIn(x)}</span></div>`).join('')}</div>
       ${outros.some(x => x.vinculo === 'a_confirmar') ? '<p class="small warn-t">Quem está com o tipo de contrato a confirmar não recebe checklist. Defina na ficha da pessoa.</p>' : ''}</section>` : ''}
+    ${canEdit() ? `<section class="panel stack gap8"><div class="panel-h"><h2>Foto de referência da bancada</h2><p>aparece ao lado da foto de quem atende</p></div>
+      ${refEditor({id:'BFE.i1', t:'Bancada', ref:S.allTpls.find(t => t.id === 'BFE')?.allItems.find(i => i.id === 'BFE.i1')?.foto_ref || null})}</section>` : ''}
     ${p ? fichaPessoa(p) + (ehCLT(p) && !ehSpa(p) ? fichaCultura(p) : '') : ''}
     ${blocoAusencias()}
     ${blocoAcessosDev()}
@@ -274,7 +276,8 @@ function pgGerente(){
             <label class="toggle sm" title="Ativo"><input type="checkbox" id="rem-${x.id}" data-rem="${x.id}" ${x.on ? 'checked' : ''} ${d}><span class="sr">Ativo</span></label></div>`).join('')}</div>`}
           ${canEdit() ? `<form class="row gap6 add-rem" data-form="rem"><label class="sr" for="nr-at">Hora</label><input class="inp w-auto" type="time" id="nr-at" value="16:00" required><label class="sr" for="nr-t">Lembrete</label><input class="inp grow" id="nr-t" placeholder="Ex.: Conferir o estoque de lâminas" required><button class="btn sm primary">Adicionar</button></form>` : ''}</section>
       </div>
-    </div>`;
+    </div>
+    ${configToalhas()}`;
 }
 
 /* ---------- Biblioteca de POPs ---------- */
