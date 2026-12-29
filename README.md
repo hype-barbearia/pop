@@ -7,6 +7,7 @@ Sistema de Procedimentos Operacionais Padrão da Hype Barbearia. Reúne os POPs 
 - **Sócios** (Victor, e Robson pelo botão "Painel dos sócios"): painel do dia, linha do tempo, ocorrências, equipe, gerente, biblioteca de POPs e rotina.
 - **Gerente** (Jessica): lembretes do momento, cobrança de atrasos, conferência dos checklists, rondas dos 10 inegociáveis e ocorrências.
 - **Equipe CLT**: checklists do dia com foto quando exigido, cobertura ("Assumir"), POPs do cargo com termo de ciência e histórico pessoal.
+- **Profissional de SPA**: os padrões do SPA, a foto da sala, registros de clientes e notas fiscais. Não vê caixa, checklists nem padrões dos barbeiros.
 - **Parceiros** (e Robson, quando atende): foto da estação só com a data, POPs para consulta e registros de clientes com direito de resposta; o parceiro também tem as notas fiscais. Sem checklist, horário, atraso, cobrança ou comparação.
 
 Cargo, vínculo e acesso de gestão são coisas separadas: o vínculo fica em `pessoas.vinculo`, é definido pelos sócios e não se deduz do cargo. A decisão está em [docs/decisoes/2026-12-27-vinculos.md](docs/decisoes/2026-12-27-vinculos.md).

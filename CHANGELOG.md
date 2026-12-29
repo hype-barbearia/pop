@@ -4,6 +4,12 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v1.10 · 28/12/2026 · Profissional de SPA (migração 031)
+- Novo cargo Profissional de SPA: vê os padrões do SPA (POP-12), tira a foto da sala, recebe e responde registros de clientes e cuida das próprias notas fiscais.
+- Caixa, rotinas das atendentes e padrões dos barbeiros ficam fechados para esse cargo no banco, não só na tela. Ele não recebe checklist.
+- A conta só entra no app com o vínculo confirmado.
+- Nota fiscal do SPA tem texto próprio, preenchido em Gerência e regras. Enquanto não for aprovado, o app avisa e não mostra o texto de barbearia.
+
 ## v1.9 · 27/12/2026 · Vínculos: parceiros sem controle de rotina (migrações 026 a 030)
 - Cada pessoa tem um vínculo (equipe CLT, parceiro, sócio, a confirmar), definido pelos sócios na ficha. Só a equipe CLT recebe checklist; sócio, só reunião.
 - Parceiros: saem chegada, grades, bancada com horário, atraso, cobrança, refazer, desvio de cultura, termo de ciência e qualquer número ou comparação. O histórico continua gravado no banco e não aparece mais no app.

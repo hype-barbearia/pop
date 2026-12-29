@@ -19,6 +19,8 @@ Dois ambientes ativos: **Hype Barbearia** (`fwecscsvfxocgjspdsis`, produção) e
 
 - **Vínculo:** só a equipe CLT recebe rotina; sócio, só reunião (`pode_receber_rotina`, aplicada por gatilho em `execucoes`). O que era de parceiro fica gravado com `acompanha = false` (execuções) ou `historico_parceiro` (ocorrências) e não é lido pelo app. Ação que saiu do app volta com o código `HP001`. Turnos e responsáveis antigos ficam em `privado.arquivo_turnos` e `privado.arquivo_responsaveis`.
 
+- **Profissional de SPA** (`papel = 'spa'`): não lê rotinas, execuções, reposição, ausências nem os POPs de outros cargos (`ve_operacao()`), e não recebe checklist com vínculo nenhum.
+
 ## Tarefas automáticas (pg_cron, horário UTC; Recife = UTC−3)
 
 | Tarefa | Quando | O que faz |
@@ -42,6 +44,7 @@ Cada mudança no banco é um arquivo novo e numerado em `migrations/`, aplicado 
 | 006, 011 | Dados (primeiro sócio, CNPJ), aplicados direto pelo SQL Editor |
 | 026, 027, 028 | Só acrescentam: compatíveis com o app v1.8 no ar |
 | 029, 030 | **Corte** da entrega 1 (v1.9). Antes delas, rodar `cortes/entrega-1.sql` com os vínculos e responsáveis do ambiente; a 029 para e diz o que falta. A 030 para se a gestão tiver editado um passo que ela troca. Publicar o app v1.9 em seguida, de preferência num domingo |
+| 031 | Cargo Profissional de SPA (v1.10): leitura fechada por `ve_operacao()`. Depois dela, o Victor preenche o texto fiscal do SPA e só então cadastra a conta |
 | 010b, 012b | Correções pequenas aplicadas só no banco; o efeito está consolidado na 018 |
 | 018 | **Referência**, não precisa rodar: guarda a versão final, inteira, das funções alteradas por troca de texto nas 008, 010, 014, 016 e 017. Rodar de novo não muda nada |
 
