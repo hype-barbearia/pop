@@ -164,7 +164,7 @@ function scLote(p){
 /* ---------- Cópia dos dados (sócios) ---------- */
 const TABELAS_BACKUP = ['pessoas','pops','pop_versoes','pop_leituras','rotinas','rotina_janelas','rotina_itens','rodizio_escala','rotina_agendamentos','execucoes','execucao_itens',
   'cobrancas','ocorrencias','ocorrencia_acoes','lembretes','lembretes_feitos','regras','ausencias','dias_fechados','resumos','documentos_fiscais','nf_valores','config_textos',
-  'definicoes','reposicao','privacidade_aceite','fotos_estacao','pop_base_parceiro','pop_propostas','pop_respostas','casos_padrao','caso_eventos','disponibilidade_propostas','toalha_maquinas'];
+  'definicoes','reposicao','privacidade_aceite','fotos_estacao','pop_base_parceiro','pop_propostas','pop_respostas','casos_padrao','caso_eventos','disponibilidade_propostas'];
 async function baixarCopia(){
   const out = {gerado_em:new Date().toISOString(), tabelas:{}};
   for (const t of TABELAS_BACKUP) {

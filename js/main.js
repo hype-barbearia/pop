@@ -102,8 +102,6 @@ function tick(){
   const d = recife().toISOString().slice(0, 10);
   if (d !== TODAY_ISO) { recarregar(); return; }
   S.ui.now = horaAgora();
-  // terminou o aquecimento: relê o painel para a máquina aparecer pronta
-  if (S.toalhas?.maquinas.some(m => m.estado === 'aquecendo' && Date.parse(m.pronta_em) <= Date.now())) { recarregar(true); return; }
   if (algoAberto()) { PENDING = true; return; }
   render();
 }

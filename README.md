@@ -12,7 +12,7 @@ Sistema de Procedimentos Operacionais Padrão da Hype Barbearia. Reúne os POPs 
 
 Um padrão novo só vale para o parceiro depois do aceite (mínimo de 15 dias). Padrão descumprido é tratado com os sócios, em um caso com direito de resposta.
 
-As toalhas quentes mostram o estado das máquinas e o próximo da vez, sem medir pessoas.
+Nas toalhas, vale um padrão simples: quem usa a última ou a penúltima repõe, ou pede a um colega mais livre.
 
 Quem atende toca em "Estou disponível" para entrar na fila da recepção, que não guarda histórico. O comprovante do DAS é publicado pela gestão; o parceiro não envia mais.
 

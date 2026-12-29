@@ -4,6 +4,11 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v1.15 · 29/12/2026 · Toalhas mais simples (migrações 037 a 039)
+- Sai o controle de máquinas e fila de toalhas. Fica um padrão: quem usa a última ou a penúltima toalha repõe, ou pede a um barbeiro mais livre.
+- Grades fora da rotina; limpeza com a Magda, lounge e copa interna com a Suellen.
+- Head Spa e lavatório nos Padrões do SPA.
+
 ## v1.14 · 28/12/2026 · Aba Notas (migração 036)
 - O profissional-parceiro tem uma aba Notas, com a nota da quinzena, as anteriores e os comprovantes do DAS. O Perfil fica só com os dados pessoais.
 - O número de pendência e os avisos passam a apontar para Notas.

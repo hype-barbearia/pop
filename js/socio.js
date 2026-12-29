@@ -276,8 +276,7 @@ function pgGerente(){
             <label class="toggle sm" title="Ativo"><input type="checkbox" id="rem-${x.id}" data-rem="${x.id}" ${x.on ? 'checked' : ''} ${d}><span class="sr">Ativo</span></label></div>`).join('')}</div>`}
           ${canEdit() ? `<form class="row gap6 add-rem" data-form="rem"><label class="sr" for="nr-at">Hora</label><input class="inp w-auto" type="time" id="nr-at" value="16:00" required><label class="sr" for="nr-t">Lembrete</label><input class="inp grow" id="nr-t" placeholder="Ex.: Conferir o estoque de lâminas" required><button class="btn sm primary">Adicionar</button></form>` : ''}</section>
       </div>
-    </div>
-    ${configToalhas()}`;
+    </div>`;
 }
 
 /* ---------- Biblioteca de POPs ---------- */

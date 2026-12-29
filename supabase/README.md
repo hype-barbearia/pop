@@ -52,6 +52,7 @@ Cada mudança no banco é um arquivo novo e numerado em `migrations/`, aplicado 
 | 036 | Texto dos avisos de nota apontando para a aba Notas (v1.14) |
 | 037 | Grades fora da rotina; limpeza com a Magda, lounge e copa interna com a Suellen |
 | 038 | Head Spa e lavatório nos Padrões do SPA. **Não aplicar em produção sem o ok da profissional de SPA** |
+| 039 | Toalhas viram só um padrão no POP-13 (substitui o uso da 034: não ligar o recurso). Parceiro recebe por aceite |
 | 010b, 012b | Correções pequenas aplicadas só no banco; o efeito está consolidado na 018 |
 | 018 | **Referência**, não precisa rodar: guarda a versão final, inteira, das funções alteradas por troca de texto nas 008, 010, 014, 016 e 017. Rodar de novo não muda nada |
 
