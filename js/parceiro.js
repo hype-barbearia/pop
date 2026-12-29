@@ -33,7 +33,7 @@ function pHoje(p){
   return `${heroBand(p, `<p class="hb-eb">${greet()}</p><h1 class="hb-h">${esc(first(p))}</h1>`)}
     <main class="sheet-c">${cardPrivacidade(p)}
       ${p.vinculo === 'a_confirmar' ? `<div class="callout"><b>Seu tipo de contrato ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs${ehSpa(p) ? '' : ' e pode registrar avisos'}.</div>` : ''}
-      ${blocoPropostas(p)}${blocoToalhas(p)}${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
+      ${blocoPropostas(p)}${cartaoDisponivel(p)}${blocoToalhas(p)}${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
       ${reunioes.length ? `<section class="tl"><h2 class="sec-h">Reuniões que você conduz</h2>${reunioes.map(i => tlItem(i)).join('')}</section>` : ''}
       ${ehSpa(p) ? '' : blocoRegistrar(false)}
     </main>`;

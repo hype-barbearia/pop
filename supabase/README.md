@@ -27,6 +27,7 @@ Dois ambientes ativos: **Hype Barbearia** (`fwecscsvfxocgjspdsis`, produção) e
 |---|---|---|
 | `hype_pop_gerar_dia` | 03:05 (00:05 Recife) | Cria os checklists do dia a partir da rotina |
 | `hype_pop_notificar` | a cada 2 min | Avisos do momento (hora, atraso, cobrança, conferência) e envio pela função `notificar` |
+| `hype_pop_fila` | 03:05 (00:05 Recife) | Apaga a fila de disponibilidade do dia anterior |
 | `hype_pop_fiscal` | 13:05 (10:05 Recife) | Lembretes das notas fiscais |
 | `hype_pop_limpeza` | 06:30 (03:30 Recife) | Apaga fotos com mais de 90 dias (exceto fotos de referência) |
 | `hype_pop_saude` | 09:10, 15:10, 20:10 Recife | Alerta de saúde do sistema aos sócios |
@@ -47,6 +48,7 @@ Cada mudança no banco é um arquivo novo e numerado em `migrations/`, aplicado 
 | 031 | Cargo Profissional de SPA (v1.10): leitura fechada por `ve_operacao()`. Depois dela, o Victor preenche o texto fiscal do SPA e só então cadastra a conta |
 | 032, 033 | Aceite de padrões, casos e disponibilidade (v1.11). A 032 congela em `pop_base_parceiro` o texto que os parceiros veem no momento em que roda. **Retenção:** ainda sem definição da gestão e do jurídico para propostas, respostas, casos e notificações de casos; nada disso é apagado automaticamente |
 | 034 | Toalhas (v1.12), com o recurso `toalhas` desligado. Para ligar: medidas em Gerência e regras, ordem da fila, POP-13 proposto e aceito, itens `ABR.i9` e `LIM.i6` ativados, e o DEV muda o recurso para liberado |
+| 035 | Fila de disponibilidade e DAS publicado pela gestão (v1.13). Cria a tarefa `hype_pop_fila` (00:05 Recife), que na homologação deve ficar desativada |
 | 010b, 012b | Correções pequenas aplicadas só no banco; o efeito está consolidado na 018 |
 | 018 | **Referência**, não precisa rodar: guarda a versão final, inteira, das funções alteradas por troca de texto nas 008, 010, 014, 016 e 017. Rodar de novo não muda nada |
 

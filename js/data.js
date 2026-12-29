@@ -25,17 +25,18 @@ async function carregar(){
   setToday();
   const d30 = isoMinus(30);
   let rows;
-  try { rows = await buscar(d30); salvarCache(rows); OFFLINE = null; }
+  try { rows = await buscar(d30); salvarCache(rows.slice(0, -SEM_COPIA)); OFFLINE = null; }
   catch (e) {
     // Sem internet: abre com a última cópia do dia guardada no aparelho (as marcações vão para a fila)
     const c = lerCache();
     if (semRede(e) && c && c.dia === TODAY_ISO) { rows = c.rows; OFFLINE = c.em; } else throw e;
   }
-  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm] = rows;
-  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm);
+  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm, fat, disponivel] = rows;
+  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm, fat, disponivel);
   await assinarFotos().catch(() => {});
 }
 
+const SEM_COPIA = 2;   // fila de disponibilidade
 /* Cópia local do último carregamento do dia (para abrir sem internet) */
 let OFFLINE = null;
 const CACHE_KEY = 'hype-pop-cache-v2' + SUFIXO_OFFLINE;
@@ -80,7 +81,7 @@ async function buscar(d30){
     [1, () => sb.from('rodizio_escala').select('*')],
     [1, () => sb.from('pop_versoes').select('pop_id,versao,publicado_em,por,conteudo').order('versao', {ascending:false})],
     [0, () => sb.from('resumos').select('*').order('data', {ascending:false}).limit(7)],
-    [0, () => sb.from('documentos_fiscais').select('*').gte('competencia', compMenos(7)).order('enviado_em', {ascending:false})],
+    [0, () => sb.from('documentos_fiscais').select('*').or(`tipo.eq.das,competencia.gte.${compMenos(7)}`).order('enviado_em', {ascending:false})],
     [0, () => sb.from('nf_valores').select('*').gte('periodo', compMenos(4))],
     [1, () => sb.from('config_textos').select('*')],
     [0, () => sb.from('rotina_agendamentos').select('*').gte('data', isoMinus(1)).order('data').order('inicio')],
@@ -104,6 +105,9 @@ async function buscar(d30){
     // Desligado ou fora do acesso, o banco recusa: não é erro de carregamento
     [0, async () => { const r = await sb.rpc('toalha_painel'); return r.error ? {data:null, error:null} : r; }],
     [1, () => sb.from('toalha_maquinas').select('*').order('id')],
+    // As duas últimas são a fila de agora: não vão para a cópia local (ver SEM_COPIA)
+    [0, async () => { const r = await sb.rpc('ver_fila'); return r.error ? {data:null, error:null} : r; }],
+    [0, async () => { const r = await sb.rpc('minha_disponibilidade'); return r.error ? {data:null, error:null} : r; }],
   ];
   const fixosOk = real && FIXOS && FIXOS.dia === TODAY_ISO && Date.now() - FIXOS.em < FIXOS_TTL;
   const histOk = real && HIST_DIA && HIST_DIA.dia === TODAY_ISO;
@@ -117,7 +121,7 @@ async function buscar(d30){
   return q;
 }
 
-function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm){
+function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm, fat, disponivel){
   aplicarTextos(cfg);
 
   // Turno e folga só existem para a equipe CLT; os demais têm a disponibilidade combinada
@@ -168,7 +172,7 @@ function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, 
   const ui = S?.ui || {...{view:'painel', tab:'hoje', f:{}, mode:'app'}, ...uiLoad(), open:null, pop:null, nao:null, more:false, selP:null};
   S = {people, pops, tpls, allTpls, inst, occ, occ30:{}, reminders, remDone, nudges, rules, hist:semParceiros(hi, people), histDays:null, ui,
     allReminders, docs:dfis, nfValores:nfv, agenda:ags, defs:defs || [], repo:repo || [], statusEq:Object.fromEntries((steq || []).map(x => [x.pessoa_id, x])), falhas7:semDesc(f7), falhas14:semDesc(f14), priv:priv || [], recursos:rec || [], devAcessos:dacc || [], culturaPadroes:cpad || [], culturaReg:(creg || []).filter(c => ehCLT(pessoa(c.pessoa_id))), fotosEstacao:fest || [], cfgTextos:cfg, ausencias:au.filter(a => !deParceiro(a.pessoa_id)), fechados:df, resumos:rs, fechadoHoje:df.find(x => x.data === TODAY_ISO) || null};
-  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || [], toalhas:tl?.maquinas ? tl : null, toalhaMaquinas:tlm || []});
+  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || [], toalhas:tl?.maquinas ? tl : null, toalhaMaquinas:tlm || [], filaAtend:Array.isArray(fat) ? fat : null, disponivel:disponivel === true});
   S.ui.now = horaAgora();
 }
 
@@ -212,7 +216,7 @@ let RT_TIMER, RT_CH;
 function tempoReal(){
   if (RT_CH) return;
   RT_CH = sb.channel('hype-pop');
-  ['execucoes','execucao_itens','cobrancas','ocorrencias','ocorrencia_acoes','lembretes_feitos','pop_leituras','ausencias','dias_fechados','documentos_fiscais','nf_valores','toalha_maquinas'].forEach(t =>
+  ['execucoes','execucao_itens','cobrancas','ocorrencias','ocorrencia_acoes','lembretes_feitos','pop_leituras','ausencias','dias_fechados','documentos_fiscais','nf_valores','toalha_maquinas','fila_sinal'].forEach(t =>
     RT_CH.on('postgres_changes', {event:'*', schema:'public', table:t}, () => { clearTimeout(RT_TIMER); RT_TIMER = setTimeout(recarregar, 700); }));
   RT_CH.subscribe();
 }
@@ -285,6 +289,12 @@ const perLabel = p => `${dLabelISO(p)} a ${dLabelISO(perFim(p))}`;
 const periodos = n => { const out = [perAtual()]; while (out.length < n) out.push(perAnterior(out[out.length - 1])); return out; };
 const valorNF = (pid, p) => S.nfValores.find(v => v.pessoa_id === pid && v.periodo === p)?.valor;
 const docDe = (pid, comp, tipo) => S.docs.find(d => d.pessoa_id === pid && d.competencia === comp && d.tipo === tipo);   // o mais recente
+/* Comprovante do DAS publicado pela gestão, na pasta do profissional */
+async function publicarDas(pessoa, comp, file){
+  const ext = (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, ''), path = `${pessoa}/das/${comp}-${crypto.randomUUID()}.${ext}`;
+  check(await sb.storage.from('documentos').upload(path, file, {contentType:file.type || undefined}));
+  check(await sb.rpc('publicar_das', {pessoa, competencia:comp + '-01', arquivo:path}));
+}
 async function enviarDocumento(comp, tipo, numero, valor, file){
   const ext = (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
   const path = `${S.ui.user}/${comp.slice(0, 7)}-${tipo}-${Date.now()}.${ext}`;

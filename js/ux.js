@@ -83,7 +83,7 @@ function eHoje(p){
       ${tambem.length ? `<section class="tl"><h2 class="sec-h">Também para agora</h2>${tambem.map(i => tlItem(i)).join('')}</section>` : ''}
       ${depois.length ? `<section class="tl"><h2 class="sec-h">Depois</h2>${depois.map(i => tlItem(i)).join('')}</section>` : ''}
       ${done.length ? `<details class="tl" id="det-feitos"><summary class="sec-h">Feitos hoje (${done.length})</summary>${done.map(i => tlItem(i)).join('')}</details>` : ''}
-      ${blocoToalhas(p)}${blocoCobrir(p)}${blocoRegistrar(false)}
+      ${blocoFila()}${blocoToalhas(p)}${blocoCobrir(p)}${blocoRegistrar(false)}
     </main>`;
 }
 
@@ -155,7 +155,7 @@ function gAgora(p){
       ${TODAY_WD === 1 ? blocoPauta(false) : ''}
       ${!urg.length && !conf.length ? `<div class="now done"><span class="now-l">Fila vazia</span><b class="now-t">Casa no padrão agora.</b><span class="now-m">Nenhum atraso e nada para conferir.</span></div>` : ''}
       ${grupo('Resolver agora', urg)}${conf.length > 1 && recurso('lote') ? `<button class="btn big lote-b" data-act="lote">Conferir em lote (${conf.length}) · fotos lado a lado</button>` : ''}${grupo('Conferir', conf)}${grupo('Lembretes e avisos', resto)}
-      ${blocoToalhas(p)}${blocoReposicao(true)}
+      ${blocoFila()}${blocoToalhas(p)}${blocoReposicao(true)}
       ${mine_.length ? `<section class="tl"><h2 class="sec-h">Seus checklists</h2>${mine_.map(i => tlItem(i)).join('')}</section>` : ''}${blocoCobrir(p)}
       ${fixos.length ? `<section class="card soft"><h2 class="sec-h">Lembretes do dia</h2>${fixos.map(r => { const ok = vis(S.remDone[r.id]), due = toMin(r.at) <= NOW();
         return `<div class="rem"><span class="num"><b>${r.at}</b></span><span class="grow">${esc(r.text)}</span>${ok ? chip('feito ' + hm(S.remDone[r.id]), 'good') : due ? `<button class="btn sm primary" data-act="remDone" data-id="${r.id}">Feito</button>` : chip('mais tarde')}</div>`; }).join('')}</section>` : ''}

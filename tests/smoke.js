@@ -165,6 +165,7 @@ async function testar(who){
       ver('spa-regras', `S.ui.view='gerente'`, 'Descrição do serviço de SPA');
       ver('copia', `S.ui.view='info'`, 'Baixar cópia dos dados');
       aceiteDosSocios();
+      await das_gestao();
       ver('toalhas-config', `S.ui.view='gerente'; S.ui.pop=null; S.ui.selP=null`, 'Toalhas quentes');
       ok(/id="tl-cap"/.test(html()) && html().includes('Ordem da fila'), `${who}/regras: faltou a configuração das toalhas`);
       ver('ref-bancada', `S.ui.view='equipe'; S.ui.selP=null`, 'Foto de referência da bancada');
@@ -188,6 +189,8 @@ async function testar(who){
     if (who === 'breno') { await aceiteDoParceiro(); await parceiro(); bancada(); }
     if (who === 'robson') bancada();
     await toalhas();
+    await fila_e_das();
+    if (who === 'jessica') await das_gestao();
     if (who === 'robson') {
       ver('socio-hoje', `S.ui.tab='hoje'; S.ui.open=null`, 'Foto da estação');
       ok(html().includes('Reunião de técnicas') && !html().includes('Bancada limpa antes de sair') && !PROIBIDO.test(html()), 'robson/hoje: faltou a reunião que conduz ou sobrou controle de rotina');
@@ -318,6 +321,46 @@ async function testar(who){
     ok(!/refazer|prazo|\d\d:\d\d/i.test(cartao()), `${who}: o cartão da bancada fala em hora, prazo ou refazer`);
     r(`PHOTO_URL['ref/BFE.i1.jpg'] = undefined; S.allTpls.find(t => t.id === 'BFE').allItems[0].foto_ref = null`);
     ok(!cartao().includes('Como deve ficar'), `${who}: espaço vazio de referência`);
+  }
+
+  /* Entrega 5: "Estou disponível" e DAS publicado pela gestão */
+  async function fila_e_das(){
+    const abrir = aba => { r(`S.ui.tab='${aba}'; S.ui.open=null; S.ui.pop=null; S.ui.lote=false; render()`); return html(); };
+    const bloco = classe => (html().split(`class="card stack gap8 ${classe}"`)[1] || '').split('</section>')[0];
+    if (who === 'breno' || who === 'robson') {
+      r(`S.disponivel = false`); let h = abrir('hoje'); ok(bloco('disp').includes('Estou disponível'), `${who}: faltou "Estou disponível"`);
+      T.CHAMADAS.length = 0; r(`A.disponivel()`); await espera(); ok(chamou('declarar_disponivel').length === 1, `${who}: não declarou`);
+      r(`S.disponivel = true`); abrir('hoje'); ok(bloco('disp').includes('Você está na fila') && bloco('disp').includes('Pausar') && !/\d\d:\d\d|há \d|\d min/.test(bloco('disp')), `${who}: faltou "Pausar", ou apareceu hora`);
+      T.CHAMADAS.length = 0; r(`A.pausar()`); await espera(); ok(chamou('pausar_disponibilidade').length === 1, `${who}: não pausou`);
+      ctx.navigator.onLine = false; T.CHAMADAS.length = 0; r(`A.disponivel()`); await espera();
+      ok(!chamou('declarar_disponivel').length && r('fila().length') === 0 && ctx.document.querySelector('#toast').innerHTML.includes('Precisa de internet para entrar na fila.'), `${who}: sem internet a declaração não pode ficar guardada`);
+      ctx.navigator.onLine = true;
+    }
+    if (who === 'jessica' || who === 'suellen') {
+      r(`S.filaAtend = [{posicao:1, pessoa_id:'daniel', nome:'Daniel'}, {posicao:2, pessoa_id:'breno', nome:'Breno'}]`); abrir(who === 'jessica' ? 'agora' : 'hoje');
+      const b = bloco('fila-atend'); ok(b.includes('Fila de atendimento') && b.indexOf('Daniel') < b.indexOf('Breno'), `${who}: faltou a fila na ordem`);
+      ok(!/\d\d:\d\d|data-act/.test(b), `${who}: a fila mostra hora ou botão de mover`);
+      r(`S.filaAtend = null`);
+    }
+    const chave = r('CACHE_KEY'); r(`salvarCache([[], {segredo:'na-fila'}])`);
+    r(`DIA_GARANTIDO = null`); await r('carregar()'); ok(!/"posicao"|"filaAtend"/.test(ls[chave] || ''), `${who}: a cópia local guardou a fila`);
+    if (who === 'breno') {
+      r(`S.docs.push({id:50, pessoa_id:'breno', competencia:'2026-12-01', tipo:'das', origem:'gestao', status:'disponivel', arquivo_path:'breno/das/x.pdf'}, {id:51, pessoa_id:'breno', competencia:'2026-09-01', tipo:'das', origem:'gestao', status:'retirada', arquivo_path:'breno/das/y.pdf'})`);
+      const h = abrir('perfil'), d = h.slice(h.indexOf('Comprovantes do DAS'));
+      ok(d.includes('dezembro de 2026') && d.includes('>Abrir<') && !d.includes('setembro de 2026') && !/data-form="das-gestao"|vence|pendente/i.test(d.split('Suas últimas')[0]), 'breno/perfil: comprovante do DAS errado, retirado visível ou com envio');
+    }
+  }
+  async function das_gestao(){
+    r(`S.ui.view='notas'; S.ui.tab='equipe'; S.ui.open=null; S.ui.pop=null; render()`); let h = html();
+    ok(h.includes('Publicar comprovante do DAS') && /data-form="das-gestao" data-p="breno"/.test(h), `${who}/notas: faltou publicar o DAS`);
+    T.CHAMADAS.length = 0; r(`$('#dg-mes-breno').value='2026-12'; $('#dg-arq-breno').files=[{name:'das.pdf', size:100, type:'application/pdf'}]`);
+    await enviarForm('das-gestao', {p:'breno'});
+    ok(!chamou('upload').length && ctx.document.querySelector('#toast').innerHTML.includes('Este comprovante vai para Breno Teste, 12/2026'), `${who}: publicou o DAS sem confirmar o destinatário`);
+    await enviarForm('das-gestao', {p:'breno'}); await espera();
+    ok(/^breno\/das\/2026-12-[0-9a-f-]+\.pdf$/.test(chamou('upload')[0]?.[1] || '') && chamou('publicar_das')[0]?.[1].pessoa === 'breno', `${who}: publicação do DAS errada`);
+    r(`S.docs.push({id:60, pessoa_id:'breno', competencia:'2026-11-01', tipo:'das', origem:'gestao', status:'disponivel', arquivo_path:'breno/das/z.pdf'}); render()`);
+    T.CHAMADAS.length = 0; r(`A.retirarDas({id:'60'})`); await espera(); ok(!chamou('retirar_das').length, `${who}: retirou sem motivo`);
+    r(`$('#rt-60').value='Pessoa errada'; A.retirarDas({id:'60'})`); await espera(); ok(chamou('retirar_das')[0]?.[1].motivo === 'Pessoa errada', `${who}: retirada do DAS errada`);
   }
 
   /* E-mail fictício que entra sem código: só no site de teste */
