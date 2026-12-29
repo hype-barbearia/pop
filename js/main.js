@@ -318,6 +318,12 @@ document.addEventListener('submit', async e => {
     const vtxt = ($('#dv-' + tipo)?.value || '').replace(/\s|R\$/g, '').replace(/\./g, '').replace(',', '.'), valor = vtxt === '' || isNaN(+vtxt) ? null : +vtxt;
     const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Enviando…';
     run(() => enviarDocumento(comp, tipo, tipo === 'nfse' ? $('#dn-' + tipo).value.trim() : null, valor, file), 'Nota fiscal enviada. A gestão foi avisada.'); }
+  if (f === 'das-gestao') { const pid = e.target.dataset.p, comp = $('#dg-mes-' + pid).value, file = $('#dg-arq-' + pid).files?.[0];
+    if (!comp || !file) { toast('Escolha o mês e o arquivo.'); return; }
+    if (file.size > 10 * 1024 * 1024) { toast('O arquivo passa de 10 MB.'); return; }
+    const quem = person(pid);
+    if (!confirmar(null, `das-${pid}-${comp}-${file.name}`, `Este comprovante vai para ${esc(quem.fullName || quem.name)}, ${comp.slice(5)}/${comp.slice(0, 4)}. Toque de novo para publicar.`)) return;
+    run(() => publicarDas(pid, comp, file), 'Comprovante publicado.'); return; }
   if (f === 'aus') { const de = $('#au-i').value, ate = $('#au-f').value; if (ate < de) { toast('A data final precisa ser igual ou depois da inicial.'); return; }
     run(() => rpc('registrar_ausencia', {pessoa:$('#au-p').value, de, ate, motivo:$('#au-m').value.trim() || null, substituto:$('#au-s').value || null}), 'Ausência registrada.'); }
   if (f === 'fechar') { run(() => rpc('fechar_dia', {d:$('#fd-d').value, motivo:$('#fd-m').value.trim() || null}), 'Dia marcado como sem expediente.'); }

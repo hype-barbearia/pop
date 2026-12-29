@@ -4,6 +4,11 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v1.13 · 28/12/2026 · Estou disponível e comprovante do DAS (migração 035)
+- "Estou disponível" e "Pausar": a recepção vê a ordem de quem está livre. Guarda só a ordem de agora, sem hora nem histórico, apagada no fim do dia. Ninguém reordena.
+- A gestão publica o comprovante do DAS para o profissional certo, com confirmação do nome, e pode retirar com motivo. O profissional consulta só os próprios.
+- O acesso DEV deixa de ler documentos fiscais.
+
 ## v1.12 · 28/12/2026 · Bancada e toalhas quentes (migração 034)
 - Foto da estação com a referência "Como deve ficar" ao lado; a regra do que fica à vista só aparece para quem já aceitou.
 - Toalhas quentes: estado das duas máquinas e fila por carga feita, com "Agora não posso" e chamado da recepção. Sem contagem por pessoa, atraso ou ranking.

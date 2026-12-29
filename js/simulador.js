@@ -90,6 +90,8 @@ function simRpc(f, a = {}){
   switch (f) {
     case 'garantir_dia': case 'registrar_erro': case 'inscrever_push': case 'remover_push': case 'dev_registrar_acesso': return ok(null);
     case 'meus_padroes': return ok([]);
+    case 'ver_fila': return ok([]);
+    case 'minha_disponibilidade': return ok(false);
     case 'historico': case 'relatorio': case 'falhas_itens': case 'falhas_periodo': return ok([]);
     case 'status_equipe': return ok(db.pessoas.filter(p => p.ativo && p.papel !== 'dev').map(p => ({pessoa_id:p.id, avisos:1, ultimo_acesso:p.vinculo === 'parceiro' ? null : agora, privacidade:agora})));
     case 'marcar_item': {

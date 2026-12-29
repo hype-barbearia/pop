@@ -35,9 +35,9 @@ function nfProximo(r, per){
   return `Aguardando ${r.total - r.recebidas} ${r.total - r.recebidas === 1 ? 'nota' : 'notas'} · ${prazoTxt(perPrazo(per))}.`;
 }
 
-/* Comprovantes do DAS que já estavam no app: só consulta. O parceiro não envia mais DAS. */
-const dasEnviados = pid => S.docs.filter(d => d.pessoa_id === pid && d.tipo === 'das');
-const listaDas = l => l.map(d => `<div class="nf-das"><span>DAS de ${compLabel(d.competencia)}</span><button class="btn sm" data-act="verDoc" data-v="${esc(d.arquivo_path)}">Ver arquivo</button></div>`).join('');
+/* Comprovantes do DAS: publicados pela gestão ou antigos, enviados pelo próprio. O parceiro não envia mais. */
+const dasEnviados = pid => S.docs.filter(d => d.pessoa_id === pid && d.tipo === 'das' && d.status !== 'retirada').sort((a, b) => a.competencia < b.competencia ? 1 : -1);
+const listaDas = l => l.map(d => `<div class="nf-das"><span>DAS de ${compLabel(d.competencia)}</span><button class="btn sm" data-act="verDoc" data-v="${esc(d.arquivo_path)}">Abrir</button></div>`).join('');
 
 /* Descrição do serviço na nota, por cargo. O SPA tem texto próprio: sem aprovação, não se usa o de barbearia */
 function descricaoNF(p, per){
@@ -57,6 +57,16 @@ function nfDocAcoes(d, gestor){
       <div class="nf-btns"><button class="btn sm no" data-act="revDoc" data-id="${d.id}" data-v="recusada">Recusar com este motivo</button><button class="btn sm" data-act="nfRecusar" data-id="">Cancelar</button></div></div>` : ''}`;
 }
 
+/* Na gestão: publicar e retirar o comprovante de um profissional */
+function dasGestao(p){
+  if (!canManage()) return '';
+  const l = dasEnviados(p.id);
+  return `<details class="nf-das-d" id="det-dg-${p.id}"><summary class="small">Publicar comprovante do DAS</summary><div class="stack gap8">
+    <form class="stack gap6" data-form="das-gestao" data-p="${p.id}"><div class="row gap6"><label class="small" for="dg-mes-${p.id}">Mês</label><input class="inp w-auto" type="month" id="dg-mes-${p.id}" value="${compMenos(1).slice(0, 7)}" required></div>
+      <input class="inp" type="file" id="dg-arq-${p.id}" accept="application/pdf,.pdf,image/*" aria-label="Arquivo do comprovante" required><div><button class="btn sm primary">Publicar</button></div></form>
+    ${l.map(d => `<div class="nf-das"><span>DAS de ${compLabel(d.competencia)}</span><button class="btn sm" data-act="verDoc" data-v="${esc(d.arquivo_path)}">Abrir</button>${d.origem === 'gestao' ? `<input class="inp w-auto" id="rt-${d.id}" placeholder="Motivo" aria-label="Motivo para retirar"><button class="btn sm no" data-act="retirarDas" data-id="${d.id}">Retirar</button>` : ''}</div>`).join('')}</div></details>`;
+}
+
 /* ---------- Cartão de um barbeiro ---------- */
 function nfCartao(p, per, gestor){
   const e = nfEtapa(p.id, per), v = valorNF(p.id, per), d = docDe(p.id, per, 'nfse'), [rot, tom] = NF_ROT[e], passo = NF_PASSO[e];
@@ -71,7 +81,7 @@ function nfCartao(p, per, gestor){
       ${editando ? formValor('Salvar valor') : ''}` : ''}`;
   else acao = nfDocAcoes(d, gestor) + (e === 'ok' && d.revisado_por ? `<p class="small muted">Conferida por ${esc(first(person(d.revisado_por)))}${d.revisado_em ? ` em ${dLabelISO(String(d.revisado_em).slice(0, 10))}` : ''}.</p>` : '');
   const difer = d && d.valor != null && v != null && Math.abs(+d.valor - +v) > .005;
-  const ld = dasEnviados(p.id), das = ld.length ? `<details class="nf-das-d" id="det-das-${p.id}"><summary class="small">Comprovantes do DAS (${ld.length})</summary>${listaDas(ld)}</details>` : '';
+  const das = dasGestao(p);
   return `<article class="nf-c st-${e}">
     <header class="nf-h">${av(p)}<div class="grow"><b>${esc(p.fullName || p.name)}</b>${chip(rot, tom)}</div><div class="nf-v"><span>valor</span><b class="num">${v != null ? brlTxt(v) : '—'}</b></div></header>
     <ol class="nf-steps" aria-label="Passos da nota de ${esc(p.name)}">${['Valor informado', 'Nota enviada', 'Conferida'].map((t, k) => `<li class="${k < passo ? 'feito' : k === passo ? (e === 'atrasada' || e === 'recusada' ? 'agora bad' : 'agora') : ''}"><i>${k < passo ? '✓' : k + 1}</i><span>${t}</span></li>`).join('')}</ol>
@@ -110,6 +120,8 @@ function pgNotas(){
 
 /* ---------- Ações ---------- */
 Object.assign(A, {
+  retirarDas(d){ const el = $('#rt-' + d.id), motivo = (el?.value || '').trim(); if (!motivo) { toast('Escreva o motivo da retirada.'); el?.focus?.(); return; }
+    run(() => rpc('retirar_das', {doc:+d.id, motivo}), 'Comprovante retirado.'); },
   nfRecusar(d){ S.ui.nfRec = d.id ? +d.id : null; render(); setTimeout(() => $('#rev-' + d.id)?.focus(), 0); },
   nfEditar(d){ S.ui.nfEdit = d.id || null; render(); setTimeout(() => $('#nv-' + d.id)?.focus(), 0); },
   nfLembrar(d){ run(() => rpc('lembrar_nf', {pessoa:d.id, periodo:d.v}), `Lembrete enviado para ${first(person(d.id))}.`); },
