@@ -116,7 +116,8 @@ function pgOcc(){
     ${blocoReposicao(canManage())}
     ${canManage() ? formOcorrencia(true) : ''}
     <div class="row between">${segUi('oc', [['abertas','Em aberto'], ['resolvidas','Resolvidas'], ['todas','Todas']], f)}</div>
-    <div class="stack gap8">${list.length ? list.map(o => occCard(o, {edit:canManage()})).join('') : '<p class="muted">Nenhuma ocorrência aqui.</p>'}</div>`;
+    <div class="stack gap8">${list.filter(o => !ehRegCliente(o)).map(o => occCard(o, {edit:canManage()})).join('') || '<p class="muted">Nenhuma ocorrência aqui.</p>'}</div>
+    ${blocoRegClientes(list.filter(ehRegCliente), canManage())}`;
 }
 
 /* ---------- Relatórios ---------- */
@@ -223,7 +224,7 @@ function fichaPessoa(p){
       ${campoVinculo('fp', p.vinculo)}
       <div class="field" data-so="fp-clt" ${clt ? '' : 'hidden'}><label for="fp-turno">Turno</label><input class="inp" id="fp-turno" value="${esc(p.turno)}"></div>
       <div class="field" data-so="fp-clt" ${clt ? '' : 'hidden'}><label for="fp-folga">Folga</label><select class="inp" id="fp-folga"><option value="">Não definida</option>${DOW.map(d => `<option value="${d}" ${p.folga === d ? 'selected' : ''}>${WEEK_FULL[d]}</option>`).join('')}</select></div>
-      <div class="field" data-so="fp-outro" ${clt ? 'hidden' : ''}><label for="fp-disp">Disponibilidade acordada</label><input class="inp" id="fp-disp" value="${esc(p.disponibilidade)}" placeholder="Ex.: terça a sábado"></div>
+      <div class="field" data-so="fp-outro" ${clt ? 'hidden' : ''}><label for="fp-disp">Disponibilidade acordada</label><input class="inp" id="fp-disp" value="${esc(p.dispCadastrada)}" ${ehParceiro(p) && p.dispCadastrada ? 'readonly title="Para mudar, envie uma proposta"' : ''} placeholder="Ex.: terça a sábado"></div>
       <div class="field row gap6 ficha-acts"><button class="btn sm primary">Salvar</button><button type="button" class="btn sm no" data-act="desligar" data-id="${p.id}">Desligar</button></div></form>` : ''}
     ${rotina ? `<div class="grid cols-eq"><div class="stack gap6"><p class="day-h">Checklists de hoje</p>${S.inst.filter(i => i.who === p.id).sort((a, b) => a.start - b.start).map(i => instCard(i, {who:false})).join('') || '<p class="small muted">Nenhum hoje.</p>'}</div>
     <div class="stack gap6"><p class="day-h">Ocorrências</p>${S.occ.filter(o => o.who === p.id && occVis(o)).map(o => occCard(o)).join('') || '<p class="muted small">Nenhuma ocorrência recente.</p>'}
@@ -290,8 +291,8 @@ function editorPop(p){
     <div class="field"><label for="ep-s">Passo a passo, um por linha. Comece com ! os passos críticos.</label><textarea class="inp" id="ep-s" rows="9">${esc(linhas(p.steps))}</textarea></div>
     <div class="field"><label for="ep-qa">Padrão de qualidade, um por linha</label><textarea class="inp" id="ep-qa" rows="3">${esc(linhas(p.quality))}</textarea></div>
     <div class="field"><label for="ep-e">O que não pode acontecer, um por linha</label><textarea class="inp" id="ep-e" rows="3">${esc(linhas(p.errors))}</textarea></div>
-    <div class="row gap6"><button class="btn primary" name="modo" value="versao">Publicar versão ${p.version + 1}</button><button class="btn" name="modo" value="correcao">Salvar só uma correção</button><button type="button" class="btn" data-act="popEditar" data-v="">Cancelar</button></div>
-    <p class="small muted">Nova versão pede que a equipe CLT do cargo assine o termo de ciência de novo. Correção (erro de digitação, por exemplo) mantém a versão e as assinaturas.</p></form>`;
+    <div class="row gap6"><button class="btn primary" name="modo" value="versao">Publicar para a equipe CLT (versão ${p.version + 1})</button><button class="btn" name="modo" value="correcao">Salvar só uma correção</button><button type="button" class="btn" data-act="popEditar" data-v="">Cancelar</button></div>
+    <p class="small muted">Nova versão pede que a equipe CLT do cargo assine o termo de ciência de novo. Correção (erro de digitação, por exemplo) mantém a versão e as assinaturas.</p>${campoProposta(p)}</form>`;
 }
 function pgPops(){
   if (S.ui.pop && pop(S.ui.pop)) {
@@ -299,6 +300,7 @@ function pgPops(){
     return `<div class="row"><button class="btn sm" data-act="popClose">${icon('voltar', 'ni xs')}Biblioteca</button></div>
       ${ph(eyebrow(), `${p.id} · ${esc(p.title)}`, '', canEdit() && !editando ? `<button class="btn primary" data-act="popEditar" data-v="${p.id}">Editar POP</button>` : '')}
       <section class="panel">${editando ? editorPop(p) : popBody(p, me())}</section>
+      ${editando ? '' : blocoAceite(p)}
       ${p.versions.length ? `<section class="panel"><div class="panel-h"><h2>Versões anteriores</h2><p>guardadas a cada nova publicação</p></div><div class="stack gap6">${p.versions.map(v => `<details class="ver"><summary><b>Versão ${v.versao}</b> <span class="small muted">substituída em ${dLabelISO(recife(Date.parse(v.publicado_em)).toISOString().slice(0, 10))}${v.por ? ` por ${esc(first(person(v.por)))}` : ''}</span></summary><ol class="steps sm">${(v.conteudo.passos || []).map(s => `<li><span>${esc(s.t)}</span>${s.crit ? '<span class="tag crit">crítico</span>' : ''}</li>`).join('')}</ol></details>`).join('')}</div></section>` : ''}`;
   }
   return `${ph(eyebrow(), 'Biblioteca de POPs', `POP HYPE e as versões publicadas aqui. ${S.pops.length} seções, do abrir ao fechar. A equipe CLT assina o termo de ciência de cada versão no app; os parceiros consultam.`)}

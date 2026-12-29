@@ -4,6 +4,14 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v1.11 · 28/12/2026 · Aceite de padrões e casos (migrações 032 e 033)
+- Padrão novo só vale para o parceiro depois de aceito e vigente, com no mínimo 15 dias de antecedência. Sem aceite, o texto atual continua valendo. A equipe CLT segue o texto publicado.
+- No editor de POP, "Publicar para a equipe CLT" e "Propor aos parceiros" são ações separadas; os sócios veem quem aceitou, quem não aceitou e quem não respondeu.
+- Casos de padrão: conversa, notificação com 10 dias para corrigir e decisão dos sócios, sempre com resposta do profissional. A gerência não vê. Sem multa, suspensão ou desconto.
+- Disponibilidade do parceiro muda por proposta, com 7 dias de antecedência e aceite da outra parte.
+- Registros de clientes em seção própria, separados das ocorrências.
+- Aviso de privacidade atualizado: todos confirmam a leitura de novo.
+
 ## v1.10 · 28/12/2026 · Profissional de SPA (migração 031)
 - Novo cargo Profissional de SPA: vê os padrões do SPA (POP-12), tira a foto da sala, recebe e responde registros de clientes e cuida das próprias notas fiscais.
 - Caixa, rotinas das atendentes e padrões dos barbeiros ficam fechados para esse cargo no banco, não só na tela. Ele não recebe checklist.

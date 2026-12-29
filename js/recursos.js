@@ -12,7 +12,7 @@ const avisoAprendizado = () => !aprendendo() ? '' : `<div class="callout learn">
 const avisoOffline = () => OFFLINE == null ? '' : `<div class="callout warn"><b>Sem internet.</b> Mostrando os dados das ${hm(OFFLINE)}. ${semControle(me()) ? '' : 'Pode marcar normalmente: as marcações saem sozinhas quando a conexão voltar.'}</div>`;
 
 /* ---------- Status de acesso, avisos e privacidade ---------- */
-const PRIV_VERSAO = 2;
+const PRIV_VERSAO = 3;
 const st = pid => ehParceiro(person(pid)) ? null : S.statusEq?.[pid] || null;   // acesso de parceiro não é mostrado
 function statusChips(pid){
   const s = st(pid); if (!s) return '';
@@ -31,7 +31,7 @@ function avisoAdesao(){
 /* ---------- Aviso de privacidade (LGPD) ---------- */
 /* Quem não tem rotina lê o próprio aviso: o que é registrado e, com a mesma clareza, o que não é */
 const privAtende = p => ({
-  oque:`O app registra a foto da sua ${ehSpa(p) ? 'sala' : 'estação'}, só com a data; elogios e reclamações de clientes sobre você, com direito de resposta; e ${ehParceiro(p) || ehSpa(p) ? 'as suas notas fiscais' : 'as reuniões que você conduz'}. Não registra chegada, saída, presença nem desempenho.`,
+  oque:`O app registra a foto da sua ${ehSpa(p) ? 'sala' : 'estação'}, só com a data; elogios e reclamações de clientes sobre você, com direito de resposta; e ${ehParceiro(p) || ehSpa(p) ? 'as suas notas fiscais' : 'as reuniões que você conduz'}. Também guarda as suas respostas a propostas de padrão, a disponibilidade combinada e, se houver, o registro de um padrão descumprido, com as suas respostas. Não registra chegada, saída, presença nem desempenho.`,
   quem:'A foto: você e os sócios. Registros de clientes: você, a gerência e os sócios.'});
 function textoPrivacidade(p){
   if (atende(p) || ehSpa(p)) { const t = privAtende(p); return `<div class="priv-tx stack gap8">
@@ -164,7 +164,7 @@ function scLote(p){
 /* ---------- Cópia dos dados (sócios) ---------- */
 const TABELAS_BACKUP = ['pessoas','pops','pop_versoes','pop_leituras','rotinas','rotina_janelas','rotina_itens','rodizio_escala','rotina_agendamentos','execucoes','execucao_itens',
   'cobrancas','ocorrencias','ocorrencia_acoes','lembretes','lembretes_feitos','regras','ausencias','dias_fechados','resumos','documentos_fiscais','nf_valores','config_textos',
-  'definicoes','reposicao','privacidade_aceite','fotos_estacao'];
+  'definicoes','reposicao','privacidade_aceite','fotos_estacao','pop_base_parceiro','pop_propostas','pop_respostas','casos_padrao','caso_eventos','disponibilidade_propostas'];
 async function baixarCopia(){
   const out = {gerado_em:new Date().toISOString(), tabelas:{}};
   for (const t of TABELAS_BACKUP) {

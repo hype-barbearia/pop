@@ -8,7 +8,7 @@
 let SIM = null;
 const SIM_CONFIG = ['pessoas', 'pops', 'pop_versoes', 'rotinas', 'rotina_janelas', 'rotina_itens', 'rodizio_escala', 'lembretes', 'regras', 'config_textos', 'definicoes', 'recursos', 'cultura_padroes'];
 const SIM_VAZIAS = ['execucoes', 'execucao_itens', 'cobrancas', 'ocorrencias', 'ocorrencia_acoes', 'lembretes_feitos', 'pop_leituras', 'ausencias', 'dias_fechados',
-  'resumos', 'documentos_fiscais', 'nf_valores', 'rotina_agendamentos', 'reposicao', 'privacidade_aceite', 'dev_acessos', 'cultura_registros', 'fotos_estacao'];
+  'resumos', 'documentos_fiscais', 'nf_valores', 'rotina_agendamentos', 'reposicao', 'privacidade_aceite', 'dev_acessos', 'cultura_registros', 'fotos_estacao', 'pop_propostas', 'pop_respostas', 'casos_padrao', 'caso_eventos', 'disponibilidade_propostas'];
 const SIM_PK = {rodizio_escala:['rotina_id', 'dow'], config_textos:['chave'], recursos:['chave'], privacidade_aceite:['pessoa_id', 'versao'], nf_valores:['pessoa_id', 'periodo'],
   execucao_itens:['execucao_id', 'item_id'], pop_leituras:['pop_id', 'pessoa_id', 'versao'], lembretes_feitos:['lembrete_id', 'data']};
 
@@ -89,6 +89,7 @@ function simRpc(f, a = {}){
   const ocorrencia = o => db.ocorrencias.push({id:simId(), data:TODAY_ISO, em, execucao_id:null, pop_id:null, descricao:null, status:'aberta', criado_por:U, responsavel_id:null, prazo:null, foto_path:null, pessoa_id:null, ...o});
   switch (f) {
     case 'garantir_dia': case 'registrar_erro': case 'inscrever_push': case 'remover_push': case 'dev_registrar_acesso': return ok(null);
+    case 'meus_padroes': return ok([]);
     case 'historico': case 'relatorio': case 'falhas_itens': case 'falhas_periodo': return ok([]);
     case 'status_equipe': return ok(db.pessoas.filter(p => p.ativo && p.papel !== 'dev').map(p => ({pessoa_id:p.id, avisos:1, ultimo_acesso:p.vinculo === 'parceiro' ? null : agora, privacidade:agora})));
     case 'marcar_item': {

@@ -31,8 +31,8 @@ async function carregar(){
     const c = lerCache();
     if (semRede(e) && c && c.dia === TODAY_ISO) { rows = c.rows; OFFLINE = c.em; } else throw e;
   }
-  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest] = rows;
-  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest);
+  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp] = rows;
+  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp);
   await assinarFotos().catch(() => {});
 }
 
@@ -95,6 +95,12 @@ async function buscar(d30){
     [1, () => sb.from('cultura_padroes').select('*').order('ordem')],
     [0, () => sb.from('cultura_registros').select('*').gte('data', d30).order('em', {ascending:false})],
     [0, () => sb.from('fotos_estacao').select('*').gte('data', d30).order('data', {ascending:false})],
+    [0, () => sb.from('pop_propostas').select('*').order('id')],
+    [0, () => sb.from('pop_respostas').select('*').order('id')],
+    [1, () => sb.rpc('meus_padroes')],
+    [0, () => sb.from('casos_padrao').select('*').order('id')],
+    [0, () => sb.from('caso_eventos').select('*').order('id')],
+    [0, () => sb.from('disponibilidade_propostas').select('*').order('id')],
   ];
   const fixosOk = real && FIXOS && FIXOS.dia === TODAY_ISO && Date.now() - FIXOS.em < FIXOS_TTL;
   const histOk = real && HIST_DIA && HIST_DIA.dia === TODAY_ISO;
@@ -108,14 +114,17 @@ async function buscar(d30){
   return q;
 }
 
-function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest){
+function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp){
   aplicarTextos(cfg);
 
   // Turno e folga só existem para a equipe CLT; os demais têm a disponibilidade combinada
-  const people = pe.map(p => ({id:p.id, name:p.nome, role:p.papel, label:p.rotulo, vinculo:p.vinculo || 'a_confirmar', disponibilidade:p.disponibilidade || '',
+  const people = pe.map(p => ({id:p.id, name:p.nome, role:p.papel, label:p.rotulo, vinculo:p.vinculo || 'a_confirmar', dispCadastrada:p.disponibilidade || '', disponibilidade:dispVigente(p.id, p.disponibilidade || '', disp),
     turno:p.vinculo === 'clt' ? p.turno || '' : '', folga:p.vinculo === 'clt' ? p.folga : null, socio:p.socio, hue:p.cor, email:p.email || '', active:p.ativo, ordem:p.ordem, fullName:p.nome_completo || p.nome}));
   const pessoa = id => people.find(p => p.id === id), deParceiro = id => ehParceiro(pessoa(id));
   ex = ex.filter(x => acompanhada(x, people));
+  // Parceiro: a regra é o texto que ele aceitou (meus_padroes só responde a parceiro); os demais não vêm
+  if (Array.isArray(mp) && mp.length) po = po.filter(p => mp.some(m => m.pop_id === p.id)).map(p => { const m = mp.find(x => x.pop_id === p.id).conteudo;
+    return {...p, ...m, id:p.id, ativo:p.ativo, ordem:p.ordem}; });
   const pops = po.map(p => {
     const reads = {}; le.filter(r => r.pop_id === p.id).forEach(r => reads[r.pessoa_id] = Math.max(reads[r.pessoa_id] || 0, r.versao));
     return {id:p.id, title:p.titulo, area:p.area, roles:p.cargos, who:p.quem, owner:p.dono, freq:p.frequencia, objective:p.objetivo, materials:p.materiais || [], steps:p.passos || [],
@@ -156,6 +165,7 @@ function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, 
   const ui = S?.ui || {...{view:'painel', tab:'hoje', f:{}, mode:'app'}, ...uiLoad(), open:null, pop:null, nao:null, more:false, selP:null};
   S = {people, pops, tpls, allTpls, inst, occ, occ30:{}, reminders, remDone, nudges, rules, hist:semParceiros(hi, people), histDays:null, ui,
     allReminders, docs:dfis, nfValores:nfv, agenda:ags, defs:defs || [], repo:repo || [], statusEq:Object.fromEntries((steq || []).map(x => [x.pessoa_id, x])), falhas7:semDesc(f7), falhas14:semDesc(f14), priv:priv || [], recursos:rec || [], devAcessos:dacc || [], culturaPadroes:cpad || [], culturaReg:(creg || []).filter(c => ehCLT(pessoa(c.pessoa_id))), fotosEstacao:fest || [], cfgTextos:cfg, ausencias:au.filter(a => !deParceiro(a.pessoa_id)), fechados:df, resumos:rs, fechadoHoje:df.find(x => x.data === TODAY_ISO) || null};
+  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || []});
   S.ui.now = horaAgora();
 }
 

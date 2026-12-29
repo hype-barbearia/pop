@@ -24,7 +24,7 @@ function pHoje(p){
   return `${heroBand(p, `<p class="hb-eb">${greet()}</p><h1 class="hb-h">${esc(first(p))}</h1>`)}
     <main class="sheet-c">${cardPrivacidade(p)}
       ${p.vinculo === 'a_confirmar' ? `<div class="callout"><b>Seu tipo de contrato ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs${ehSpa(p) ? '' : ' e pode registrar avisos'}.</div>` : ''}
-      ${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
+      ${blocoPropostas(p)}${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
       ${reunioes.length ? `<section class="tl"><h2 class="sec-h">Reuniões que você conduz</h2>${reunioes.map(i => tlItem(i)).join('')}</section>` : ''}
       ${ehSpa(p) ? '' : blocoRegistrar(false)}
     </main>`;
@@ -42,6 +42,7 @@ function regCliente(o, responde){
 function pRegistros(p){
   const regs = regsCliente(p.id), meus = S.occ.filter(o => o.by === p.id && o.who !== p.id);
   return `<div><p class="eyebrow">O que os clientes disseram sobre você</p><h1 class="p-title">Registros de clientes</h1></div>
+    ${meusCasos(p)}
     ${regs.length ? regs.map(o => regCliente(o, true)).join('') : '<section class="card"><p class="muted">Nenhum elogio ou reclamação nos últimos 30 dias.</p></section>'}
     ${meus.length ? `<section class="card"><h3>Avisos que você registrou</h3><div class="feed">${meus.map(o => `<div class="feed-i"><div><b>${esc(o.title)}</b><span>${esc(o.desc)}</span></div><div class="r"><span class="small muted">${dLabelISO(o.data)}</span></div></div>`).join('')}</div></section>` : ''}`;
 }
@@ -51,6 +52,7 @@ function fichaAtende(p){
   const fotos = fotosDe(p.id), regs = regsCliente(p.id);
   return `<div class="stack gap14">${!canEdit() ? `<dl class="meta-grid"><div><dt>Tipo de contrato</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar')}</dd></div></dl>` : ''}
     ${fotos.length ? `<div><p class="day-h">${ehSpa(p) ? 'Foto da sala' : 'Foto da estação'}</p><div class="photos sm">${fotos.slice(0, 12).map(fotoEstacao).join('')}</div></div>` : ''}
+    ${blocoCasos(p)}${blocoDisponibilidade(p)}
     <div class="stack gap6"><p class="day-h">Registros de clientes</p>${regs.map(o => regCliente(o, false)).join('') || '<p class="small muted">Nenhum registro nos últimos 30 dias.</p>'}</div></div>`;
 }
 
