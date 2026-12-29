@@ -13,14 +13,8 @@ O cartão da foto da estação mostra o passo que cita "sobre a bancada", para q
 
 ## POP-13, Reposição de toalhas
 
-O POP já é criado pela migração 034 com os passos abaixo. Abra-o e use **Propor aos parceiros** sem mudar o texto.
+A migração 039 já deixa o texto no POP. Abra-o e use **Propor aos parceiros** sem mudar nada.
 
-1. Pegar toalha só da máquina “Em uso”.
-2. Ao deixar a máquina na marca mínima, tocar em “Chegou no mínimo”.
-3. Na sua vez, recarregar com as mãos limpas e só com toalha limpa, úmida, torcida e enrolada, sem passar da capacidade.
-4. Se estiver com cliente, tocar em “Agora não posso”.
-5. Toalha usada vai para o cesto da lavanderia e nunca volta para a máquina.
-
-## Antes de ligar o recurso
-
-Medir na loja a capacidade, a marca mínima e o tempo de aquecimento; incluir o texto no Anexo II; combinar a ordem inicial.
+1. Quem usar a última ou a penúltima toalha repõe a máquina ou pede a um barbeiro mais livre que reponha.
+2. Repor com as mãos limpas e só com toalha limpa, úmida, torcida e enrolada.
+3. Toalha usada vai para o cesto da lavanderia e nunca volta para a máquina.

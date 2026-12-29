@@ -31,8 +31,8 @@ async function carregar(){
     const c = lerCache();
     if (semRede(e) && c && c.dia === TODAY_ISO) { rows = c.rows; OFFLINE = c.em; } else throw e;
   }
-  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm, fat, disponivel] = rows;
-  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm, fat, disponivel);
+  const [pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, fat, disponivel] = rows;
+  montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, fat, disponivel);
   await assinarFotos().catch(() => {});
 }
 
@@ -102,9 +102,6 @@ async function buscar(d30){
     [0, () => sb.from('casos_padrao').select('*').order('id')],
     [0, () => sb.from('caso_eventos').select('*').order('id')],
     [0, () => sb.from('disponibilidade_propostas').select('*').order('id')],
-    // Desligado ou fora do acesso, o banco recusa: não é erro de carregamento
-    [0, async () => { const r = await sb.rpc('toalha_painel'); return r.error ? {data:null, error:null} : r; }],
-    [1, () => sb.from('toalha_maquinas').select('*').order('id')],
     // As duas últimas são a fila de agora: não vão para a cópia local (ver SEM_COPIA)
     [0, async () => { const r = await sb.rpc('ver_fila'); return r.error ? {data:null, error:null} : r; }],
     [0, async () => { const r = await sb.rpc('minha_disponibilidade'); return r.error ? {data:null, error:null} : r; }],
@@ -121,7 +118,7 @@ async function buscar(d30){
   return q;
 }
 
-function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, tl, tlm, fat, disponivel){
+function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, df, re, pv, rs, dfis, nfv, cfg, ags, defs, repo, steq, f7, f14, priv, rec, dacc, cpad, creg, fest, props, resps, mp, casos, cev, disp, fat, disponivel){
   aplicarTextos(cfg);
 
   // Turno e folga só existem para a equipe CLT; os demais têm a disponibilidade combinada
@@ -172,7 +169,7 @@ function montar(pe, po, le, ro, ja, it, ex, ei, co, oc, oa, lb, lf, rg, hi, au, 
   const ui = S?.ui || {...{view:'painel', tab:'hoje', f:{}, mode:'app'}, ...uiLoad(), open:null, pop:null, nao:null, more:false, selP:null};
   S = {people, pops, tpls, allTpls, inst, occ, occ30:{}, reminders, remDone, nudges, rules, hist:semParceiros(hi, people), histDays:null, ui,
     allReminders, docs:dfis, nfValores:nfv, agenda:ags, defs:defs || [], repo:repo || [], statusEq:Object.fromEntries((steq || []).map(x => [x.pessoa_id, x])), falhas7:semDesc(f7), falhas14:semDesc(f14), priv:priv || [], recursos:rec || [], devAcessos:dacc || [], culturaPadroes:cpad || [], culturaReg:(creg || []).filter(c => ehCLT(pessoa(c.pessoa_id))), fotosEstacao:fest || [], cfgTextos:cfg, ausencias:au.filter(a => !deParceiro(a.pessoa_id)), fechados:df, resumos:rs, fechadoHoje:df.find(x => x.data === TODAY_ISO) || null};
-  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || [], toalhas:tl?.maquinas ? tl : null, toalhaMaquinas:tlm || [], filaAtend:Array.isArray(fat) ? fat : null, disponivel:disponivel === true});
+  Object.assign(S, {propostas:props || [], respostas:resps || [], casos:casos || [], casoEventos:cev || [], dispPropostas:disp || [], filaAtend:Array.isArray(fat) ? fat : null, disponivel:disponivel === true});
   S.ui.now = horaAgora();
 }
 
@@ -216,7 +213,7 @@ let RT_TIMER, RT_CH;
 function tempoReal(){
   if (RT_CH) return;
   RT_CH = sb.channel('hype-pop');
-  ['execucoes','execucao_itens','cobrancas','ocorrencias','ocorrencia_acoes','lembretes_feitos','pop_leituras','ausencias','dias_fechados','documentos_fiscais','nf_valores','toalha_maquinas','fila_sinal'].forEach(t =>
+  ['execucoes','execucao_itens','cobrancas','ocorrencias','ocorrencia_acoes','lembretes_feitos','pop_leituras','ausencias','dias_fechados','documentos_fiscais','nf_valores','fila_sinal'].forEach(t =>
     RT_CH.on('postgres_changes', {event:'*', schema:'public', table:t}, () => { clearTimeout(RT_TIMER); RT_TIMER = setTimeout(recarregar, 700); }));
   RT_CH.subscribe();
 }
