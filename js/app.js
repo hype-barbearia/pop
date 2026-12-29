@@ -27,7 +27,8 @@ function gOcc(p){
   const list = S.occ.filter(occVis).sort((a, b) => (a.status === 'resolvida') - (b.status === 'resolvida'));
   return `<div><p class="eyebrow">Ocorrências</p><h1 class="p-title">O que saiu do padrão</h1></div>
     ${formOcorrencia(true)}
-    ${list.map(o => occCard(o, {edit:canManage()})).join('') || '<p class="muted small">Nenhuma ocorrência nos últimos 30 dias.</p>'}`;
+    ${list.filter(o => !ehRegCliente(o)).map(o => occCard(o, {edit:canManage()})).join('') || '<p class="muted small">Nenhuma ocorrência nos últimos 30 dias.</p>'}
+    ${blocoRegClientes(list.filter(ehRegCliente), canManage())}`;
 }
 
 /* ---------- POPs (todos) ---------- */
@@ -37,6 +38,7 @@ function mPops(p){
   const card = x => { const pend = popPeople(x).some(y => y.id === p.id) && (x.reads[p.id] || 0) < x.version;
     return `<button class="pop-row" data-act="pop" data-id="${x.id}"><span class="cid">${x.id}</span><span class="grow"><b>${esc(x.title)}</b><span class="sub">${esc(x.freq)}</span></span>${pend ? chip('ler v' + x.version, 'warn') : chip('v' + x.version)}</button>`; };
   return `<div><p class="eyebrow">Procedimentos</p><h1 class="p-title">POPs da Hype</h1></div>
+    ${blocoPropostas(p)}
     <section class="stack gap6"><h2 class="sec-h">Do seu cargo</h2>${mine.map(card).join('')}</section>
     ${other.length ? `<section class="stack gap6"><h2 class="sec-h">Outros cargos</h2>${other.map(card).join('')}</section>` : ''}`;
 }
@@ -71,6 +73,7 @@ function mPerfil(p){
         <div><dt>Notificações</dt><dd>${S.ui.push ? 'ativas neste aparelho' : `<button class="btn sm primary" data-act="push">Ativar neste aparelho</button>`}</dd></div></dl>
       ${aus.length ? `<p class="small">Ausência registrada: ${aus.map(a => `${dLabelISO(a.inicio)}${a.fim !== a.inicio ? ` a ${dLabelISO(a.fim)}` : ''}${a.motivo ? ` (${esc(a.motivo)})` : ''}`).join(', ')}</p>` : ''}
       <p class="small muted">Para corrigir algum dado, fale com ${clt ? 'a Jessica' : 'os sócios'}.</p></section>
+    ${blocoDisponibilidade(p)}
     ${ehParceiro(p) ? perfilNotas(p) : ''}
     ${clt ? perfilCultura(p) : ''}
     <section class="card soft stack gap8"><h2 class="sec-h">Aparência</h2>${seletorTema()}<p class="small muted">Automático segue o modo claro ou escuro do celular.</p></section>

@@ -10,6 +10,8 @@ Sistema de Procedimentos Operacionais Padrão da Hype Barbearia. Reúne os POPs 
 - **Profissional de SPA**: os padrões do SPA, a foto da sala, registros de clientes e notas fiscais. Não vê caixa, checklists nem padrões dos barbeiros.
 - **Parceiros** (e Robson, quando atende): foto da estação só com a data, POPs para consulta e registros de clientes com direito de resposta; o parceiro também tem as notas fiscais. Sem checklist, horário, atraso, cobrança ou comparação.
 
+Um padrão novo só vale para o parceiro depois do aceite (mínimo de 15 dias). Padrão descumprido é tratado com os sócios, em um caso com direito de resposta.
+
 Cargo, vínculo e acesso de gestão são coisas separadas: o vínculo fica em `pessoas.vinculo`, é definido pelos sócios e não se deduz do cargo. A decisão está em [docs/decisoes/2026-12-27-vinculos.md](docs/decisoes/2026-12-27-vinculos.md).
 
 A base dos POPs é o documento "HYPE Cultura e POP" v1.0 (outubro de 2026). A concepção completa está em [docs/CONCEITO.md](docs/CONCEITO.md).

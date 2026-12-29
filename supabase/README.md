@@ -45,6 +45,7 @@ Cada mudança no banco é um arquivo novo e numerado em `migrations/`, aplicado 
 | 026, 027, 028 | Só acrescentam: compatíveis com o app v1.8 no ar |
 | 029, 030 | **Corte** da entrega 1 (v1.9). Antes delas, rodar `cortes/entrega-1.sql` com os vínculos e responsáveis do ambiente; a 029 para e diz o que falta. A 030 para se a gestão tiver editado um passo que ela troca. Publicar o app v1.9 em seguida, de preferência num domingo |
 | 031 | Cargo Profissional de SPA (v1.10): leitura fechada por `ve_operacao()`. Depois dela, o Victor preenche o texto fiscal do SPA e só então cadastra a conta |
+| 032, 033 | Aceite de padrões, casos e disponibilidade (v1.11). A 032 congela em `pop_base_parceiro` o texto que os parceiros veem no momento em que roda. **Retenção:** ainda sem definição da gestão e do jurídico para propostas, respostas, casos e notificações de casos; nada disso é apagado automaticamente |
 | 010b, 012b | Correções pequenas aplicadas só no banco; o efeito está consolidado na 018 |
 | 018 | **Referência**, não precisa rodar: guarda a versão final, inteira, das funções alteradas por troca de texto nas 008, 010, 014, 016 e 017. Rodar de novo não muda nada |
 

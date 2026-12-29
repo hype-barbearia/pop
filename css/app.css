@@ -922,3 +922,5 @@ body.devon .tvp{top:0}
 .cobrir .btn{min-height:44px;flex:none}
 .estacao h2{font-size:20px;font-weight:800;line-height:1.2} .estacao .photo{width:100%;max-width:320px;margin-top:0}
 .mail-c{flex:0 1 240px;min-width:0} .mail-c .inp{width:100%}
+/* Proposta de padrão */
+.dif{margin:0 0 6px;padding-left:18px} .dif li{margin:2px 0} .dif-saiu{text-decoration:line-through;color:var(--muted)} .dif-entrou{font-weight:700}

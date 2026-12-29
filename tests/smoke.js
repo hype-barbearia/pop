@@ -40,6 +40,7 @@ async function testar(who){
   const enviarForm = async (form, dataset = {}) => { (ouvintes.submit || []).forEach(f => f({target:{dataset:{form, ...dataset}, querySelector:() => null}, preventDefault(){}})); await espera(); };
   const chamou = nome => T.CHAMADAS.filter(c => c[0] === nome);
 
+  prepararAceite();
   await r('iniciar_()'); await espera();
   ok(ls['hype-pop-cache'] === undefined, `${who}: a cópia local antiga continuou no aparelho`);
   ok(r(`S.inst.every(i => i.who !== 'breno')`), `${who}: uma execução antiga do parceiro entrou nos dados do app`);
@@ -163,6 +164,7 @@ async function testar(who){
       ok(!r(`equipeCLT().some(p => p.role === 'spa')`) && !r(`elegiveis({kind:'check'}).some(p => p.role === 'spa')`), `${who}: o SPA entrou nos seletores de rotina`);
       ver('spa-regras', `S.ui.view='gerente'`, 'Descrição do serviço de SPA');
       ver('copia', `S.ui.view='info'`, 'Baixar cópia dos dados');
+      aceiteDosSocios();
       ver('modo-tv', `S.ui.view='tv'`, 'Iniciar apresentação');
       // Todos os slides ligados, com dados de uma semana de exemplo
       ver('modo-tv-slides', `const c = tvCfg(); Object.keys(c.on).forEach(k => c.on[k] = true); c.nomes = true; c.recado = 'Boa semana!';
@@ -180,7 +182,7 @@ async function testar(who){
     ver('registrar', `S.ui.tab='${ger ? 'agora' : 'hoje'}'`, 'Falta material ou produto');
     ver('privacidade-perfil', `S.ui.tab='perfil'`, 'Privacidade');
     if (who === 'magda') ver('perfil-cultura', `S.ui.tab='perfil'`, 'Acalmou o cliente que esperava');
-    if (who === 'breno') await parceiro();
+    if (who === 'breno') { await aceiteDoParceiro(); await parceiro(); }
     if (who === 'robson') {
       ver('socio-hoje', `S.ui.tab='hoje'; S.ui.open=null`, 'Foto da estação');
       ok(html().includes('Reunião de técnicas') && !html().includes('Bancada limpa antes de sair') && !PROIBIDO.test(html()), 'robson/hoje: faltou a reunião que conduz ou sobrou controle de rotina');
@@ -205,6 +207,8 @@ async function testar(who){
       ok(!sem(html(), REG_CLIENTE, PEDIDO).includes('Breno'), 'jessica/agora: o parceiro apareceu fora do registro de cliente e do pedido de material');
       r(`S.ui.tab='equipe'; render()`); ok(!sem(html(), NOTAS).includes('Breno'), 'jessica/equipe: o parceiro apareceu fora das notas fiscais');
       r(`S.ui.tab='ocorrencias'; render()`); ok(html().includes('Esperou além do combinado') && !sem(html(), OCC_CLIENTE).replace(/registrada por Breno/g, '').includes('Breno'), 'jessica/ocorrencias: o parceiro apareceu fora do registro de cliente');
+      for (const t of ['agora', 'equipe', 'ocorrencias', 'pops', 'perfil']) { r(`S.ui.tab='${t}'; S.ui.open=null; S.ui.pop=null; render()`); ok(!/\bcasos?\b|Aceite dos parceiros/i.test(html()), `jessica/${t}: a gerente viu caso ou aceite`); }
+      r(`S.ui.tab='ocorrencias'; render()`);
       ok(r(`S.nudges.every(x => inst(x.inst)) && Array.isArray(gerenteLog())`), 'jessica: cobrança antiga do parceiro ficou nos números da gerência');
       // Assumida pela Suellen, a recepção deixa de ser atraso da Jessica
       ok(r(`dayStats(i => i.who === 'jessica').atrasado`) === 1, 'jessica: a recepção de exemplo deveria estar atrasada antes da cobertura');
@@ -229,6 +233,45 @@ async function testar(who){
     ver('treino-fim', `TREINO.checks.T2={at:NOW(),ok:true}; TREINO.checks.T3={at:NOW(),ok:false,note:'teste'}; A.finish({id:'TREINO'})`);
     ok(r(`TREINO === null && S.inst.every(i => i.id !== 'TREINO')`), `${who}/treino: deixou rastro nos números`);
     }
+  }
+
+  /* Entrega 3: proposta e aceite, casos de padrão e disponibilidade */
+  function prepararAceite(){
+    const hojeIso = r('TODAY_ISO'), mais = n => r(`isoMais(TODAY_ISO, ${n})`), pop5 = T.DB.pops.find(p => p.id === 'POP-05');
+    T.DB.pop_propostas = [{id:1, pop_id:'POP-05', versao:1, anterior:{...pop5, passos:[{t:'Passo que sai'}, {t:'Passo igual'}]}, novo:{...pop5, passos:[{t:'Passo igual'}, {t:'Passo que entra'}]}, publicada_em:hojeIso, vigencia:mais(15), publicada_por:'victor', cancelada:false}];
+    T.DB.pop_respostas = [{id:1, proposta_id:1, pessoa_id:'daniel', resposta:'nao_aceito', em:new Date().toISOString()}];
+    T.DB.casos_padrao = [{id:7, pessoa_id:'breno', pop_id:'POP-05', descricao:'Bancada fora do padrão', etapa:'notificacao', aberto_em:mais(-3), notificado_em:mais(-2), corrigir_ate:mais(8), encerrado_em:null, repeticao_de:null}];
+    T.DB.caso_eventos = [{id:1, caso_id:7, por:'victor', tipo:'conversa', texto:'Conversamos sobre a bancada', em:mais(-3)}, {id:2, caso_id:7, por:'victor', tipo:'notificacao', texto:'Notificação escrita', em:mais(-2)}];
+    T.DB.disponibilidade_propostas = [{id:3, pessoa_id:'breno', anterior:'Segunda', novo:'Quinta a sábado', vigencia:mais(9), proposta_por:'victor', resposta:null, respondida_por:null, respondida_em:null}];
+    if (who === 'breno') T.DB._rpc.meus_padroes = T.DB.pops.filter(p => p.cargos.includes('barbeiro') || p.cargos.includes('todos'))
+      .map(p => ({pop_id:p.id, conteudo:p.id === 'POP-05' ? {...p, passos:[{t:'Passo que sai'}, {t:'Passo igual'}]} : p}));
+  }
+  async function aceiteDoParceiro(){
+    ok(r(`JSON.stringify(diferencas([{t:'A'}, {t:'B'}], [{t:'A'}, {t:'C'}]).map(x => x.tipo + x.texto))`) === '["igualA","saiuB","entrouC"]', 'diferencas: resultado errado');
+    r(`S.ui.tab='perfil'; render()`); ok(html().includes('respostas a propostas de padrão'), 'breno: o aviso de privacidade não cita as propostas e os casos');
+    ver('proposta', `S.ui.tab='pops'; S.ui.open=null; S.ui.pop=null`, 'Texto proposto');
+    for (const t of ['Texto atual', 'Vale a partir de', 'Aceitar', 'Não aceitar', 'Sem aceite, o texto atual continua valendo para você.', 'Passo que entra']) ok(html().includes(t), `breno/proposta: faltou "${t}"`);
+    r(`S.ui.pop='POP-05'; render()`); ok(!html().split('Há uma proposta')[0].includes('Passo que entra') && html().includes('Passo que sai'), 'breno/POP-05: a proposta futura apareceu como regra');
+    r(`S.ui.pop=null; S.ui.tab='pops'; render()`); T.CHAMADAS.length = 0; r(`A.responderProposta({id:'1', v:'aceito'})`); await espera();
+    ok(!chamou('responder_proposta').length, 'breno: aceitou com um toque só'); r(`A.responderProposta({id:'1', v:'aceito'})`); await espera();
+    ok(JSON.stringify(chamou('responder_proposta')[0]?.[1]) === JSON.stringify({p:1, resposta:'aceito'}), 'breno: o aceite não chamou responder_proposta({p, resposta})');
+    ver('caso-parceiro', `S.ui.tab='hist'`, 'Notificação escrita'); ok(html().includes('data-act="responderCaso"'), 'breno/registros: faltou responder ao caso');
+    T.CHAMADAS.length = 0; r(`$('#rc-7').value='Vou ajustar'; A.responderCaso({id:'7'})`); await espera();
+    ok(chamou('responder_caso')[0]?.[1].texto === 'Vou ajustar', 'breno: a resposta ao caso não foi enviada');
+    ver('disp-parceiro', `S.ui.tab='perfil'`, 'proposta para'); ok(html().includes('Em vigor') && html().includes('Quinta a sábado') && html().includes('data-act="responderDisp"'), 'breno/perfil: faltou a disponibilidade em vigor, a proposta ou a resposta');
+  }
+  function aceiteDosSocios(){
+    const pag = fn => { r(fn); r('render()'); return html(); };
+    let h = pag(`S.ui.view='pops'; S.ui.pop='POP-05'; S.ui.popEdit=null; S.ui.selP=null`);
+    for (const t of ['Aceite dos parceiros', 'Não aceitou', 'Sem resposta']) ok(h.includes(t), `${who}/pop: faltou "${t}"`);
+    ok(!/atrasad|cobrar/i.test(h.slice(h.indexOf('Aceite dos parceiros'))), `${who}/pop: o aceite fala em atraso ou cobrança`);
+    h = pag(`S.ui.view='equipe'; S.ui.pop=null; S.ui.selP='breno'`);
+    for (const t of ['Abrir caso de padrão', 'Bancada fora do padrão', 'Decisão a partir de', 'Em vigor', 'proposta para']) ok(h.includes(t), `${who}/ficha: faltou "${t}"`);
+    ok(!h.includes('data-v="decidir"') && !/multa|suspens|desconto/i.test(h), `${who}/ficha: liberou a decisão antes do prazo ou oferece punição`);
+    r(`S.casos.find(c => c.id === 7).corrigir_ate = isoMais(TODAY_ISO, -1)`); ok(pag('').includes('data-v="decidir"'), `${who}/ficha: não liberou a decisão depois do prazo`);
+    h = pag(`S.ui.view='ocorrencias'; S.ui.selP=null; S.ui.f.oc='todas'`);
+    ok(h.indexOf('Registros de clientes') > 0 && h.indexOf('Esperou além do combinado') > h.indexOf('Registros de clientes'), `${who}/ocorrencias: registro de cliente fora da seção própria`);
+    if (r('canEdit()')) { h = pag(`S.ui.view='pops'; S.ui.pop='POP-05'; S.ui.popEdit='POP-05'`); ok(h.includes('Propor aos parceiros') && h.includes('Publicar para a equipe CLT') && h.includes('id="ep-vig"'), `${who}/editor: faltou separar publicação e proposta`); r(`S.ui.popEdit=null; S.ui.pop=null`); }
   }
 
   /* E-mail fictício que entra sem código: só no site de teste */

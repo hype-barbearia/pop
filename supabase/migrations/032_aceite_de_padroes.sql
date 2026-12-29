@@ -55,11 +55,11 @@ end $$;
 create or replace function padrao_vigente(pop text, pessoa text) returns boolean language sql stable security definer set search_path = public as
 $$ select texto_vigente(pop, pessoa, hoje()) is not null $$;
 
--- O que o app mostra como regra para quem não é CLT
+-- O que o app mostra como regra para o parceiro (para os demais, vem vazio e vale o texto de pops)
 create or replace function meus_padroes() returns table(pop_id text, conteudo jsonb) language sql stable security definer set search_path = public as $$
   select p.id, t.c from pops p join pessoas q on q.id = eu()
   cross join lateral (select texto_vigente(p.id, q.id, hoje()) c) t
-  where p.ativo and t.c is not null and pop_do_parceiro(array(select jsonb_array_elements_text(t.c -> 'cargos')), q.papel)
+  where q.vinculo = 'parceiro' and p.ativo and t.c is not null and pop_do_parceiro(array(select jsonb_array_elements_text(t.c -> 'cargos')), q.papel)
 $$;
 
 create or replace function propor_padrao(pop text, novo jsonb, vigencia date) returns int language plpgsql security definer set search_path = public as $$
