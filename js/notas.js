@@ -27,7 +27,7 @@ function nfResumo(per){
     soma:sum(ps, p => +(valorNF(p.id, per) || 0))};
 }
 function nfProximo(r, per){
-  if (!r.total) return 'Ninguém com vínculo de parceiro.';
+  if (!r.total) return 'Nenhum profissional-parceiro.';
   if (r.semValor) return `Informe o valor de ${r.semValor} ${r.semValor === 1 ? 'profissional' : 'profissionais'} para poderem emitir.`;
   if (r.aconferir) return `Confira ${r.aconferir} ${r.aconferir === 1 ? 'nota enviada' : 'notas enviadas'}.`;
   if (r.atrasadas) return `${r.atrasadas} ${r.atrasadas === 1 ? 'nota está atrasada' : 'notas estão atrasadas'}. Mande um lembrete pelo app.`;
@@ -89,7 +89,7 @@ function blocoNotas(per, phone){
     <div class="nf-top"><div><p class="eyebrow">Quinzena de ${perLabel(per)}</p><h3 class="h-sm">${esc(nfProximo(r, per))}</h3><p class="small muted">Prazo da nota: ${prazoTxt(perPrazo(per))} · total da quinzena <b>${brlTxt(r.soma)}</b></p></div></div>
     <div class="nf-funil">${[['Valores informados', r.valores, ''], ['Notas recebidas', r.recebidas, r.atrasadas ? 'bad' : ''], ['Conferidas', r.conferidas, r.conferidas === r.total && r.total ? 'good' : '']].map(([t, n, k]) =>
       `<div class="nf-f ${k}"><span>${t}</span><b class="num">${n}<small>/${r.total}</small></b><div class="bar"><i style="width:${pc(n, r.total)}%"></i></div></div>`).join('')}</div>
-    ${r.total ? `<div class="nf-grid">${r.ps.map(p => nfCartao(p, per, gestor)).join('')}</div>` : '<p class="muted small">Nenhum profissional-parceiro. O vínculo é definido em Equipe, na ficha da pessoa.</p>'}
+    ${r.total ? `<div class="nf-grid">${r.ps.map(p => nfCartao(p, per, gestor)).join('')}</div>` : '<p class="muted small">Nenhum profissional-parceiro. O tipo de contrato é definido em Equipe, na ficha da pessoa.</p>'}
   </section>`;
 }
 

@@ -148,13 +148,17 @@ async function testar(who){
       ok(!/id="jr-4"[\s\S]*?<option value="robson"[\s\S]*?<\/select>/.test(html().split('id="js-4"')[0].slice(html().indexOf('id="jr-4"'))), `${who}/rotina-substituto: o sócio pode receber rotina que não é reunião`);
       ver('rotina-reuniao', `S.ui.rotEdit='GES'`, '<option value="robson"');
       r(`S.ui.rotEdit=null`);
+      // PJ não tem vínculo empregatício: na gestão o campo se chama "Tipo de contrato"
+      for (const v of ['equipe', 'notas', 'info', 'gerente']) { r(`S.ui.view='${v}'; S.ui.selP=${v === 'equipe' ? "'breno'" : null}; render()`); ok(!/[Vv]ínculo/.test(html()), `${who}/${v}: ainda fala em vínculo`); }
+      r(`S.ui.view='equipe'; S.ui.selP='breno'; render()`);
+      ok(html().includes('Tipo de contrato') && html().includes('Parceiro (PJ)') && />CLT<\/option>/.test(html()), `${who}/ficha: faltou "Tipo de contrato" com CLT e Parceiro (PJ)`);
       // SPA: cargo na inclusão, texto fiscal próprio nas regras e conta só com vínculo confirmado
       ver('spa-inclusao', `S.ui.view='equipe'; S.ui.selP=null`, '<option value="spa">Profissional de SPA</option>');
       for (const [form, dados_] of [['pessoa', {}], ['ficha', {id:'spa1'}]]) {
         T.CHAMADAS.length = 0;
         r(`$('#np-nome').value='Nova'; $('#np-papel').value='spa'; $('#np-vinc').value='a_confirmar'; $('#np-email').value='n@exemplo.invalid'; $('#fp-papel').value='spa'; $('#fp-vinc').value='a_confirmar'; $('#fp-nome').value='Tuila'`);
         await enviarForm(form, dados_);
-        ok(!chamou('insert:pessoas').length && !chamou('update:pessoas').length && ctx.document.querySelector('#toast').innerHTML.includes('Confirme o vínculo antes de liberar o acesso.'), `${who}/${form}: conta de SPA sem vínculo foi enviada`);
+        ok(!chamou('insert:pessoas').length && !chamou('update:pessoas').length && ctx.document.querySelector('#toast').innerHTML.includes('Defina o tipo de contrato antes de liberar o acesso.'), `${who}/${form}: conta de SPA sem vínculo foi enviada`);
       }
       ok(!r(`equipeCLT().some(p => p.role === 'spa')`) && !r(`elegiveis({kind:'check'}).some(p => p.role === 'spa')`), `${who}: o SPA entrou nos seletores de rotina`);
       ver('spa-regras', `S.ui.view='gerente'`, 'Descrição do serviço de SPA');
@@ -276,6 +280,7 @@ async function testar(who){
       r(`S.ui.tab='${t}'; S.ui.open=null; S.ui.pop=null; render()`);
       ok(!PROIBIDO.test(html()), `breno/${t}: apareceu controle vedado (${PROIBIDO.exec(html())?.[0]})`);
     }
+    for (const t of ['hoje', 'pops', 'hist', 'perfil']) { r(`S.ui.tab='${t}'; render()`); ok(!/v[íi]nculo</i.test(html()) && !/[Vv]ínculo/.test(html()), `breno/${t}: parceiro PJ não deve ler "vínculo"`); }
     ver('parceiro-hoje', `S.ui.tab='hoje'`, 'Foto da estação');
     ok(html().includes('Receba os avisos'), 'breno/hoje: faltou o convite das notificações');
     ctx.navigator.standalone = true; r('render()'); ok(html().includes('Os avisos da sua nota fiscal chegam como notificação.'), 'breno/hoje: o convite promete aviso que o app não envia'); ctx.navigator.standalone = false;

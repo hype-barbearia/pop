@@ -7,7 +7,8 @@ Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · 
 ## v1.10 · 28/12/2026 · Profissional de SPA (migração 031)
 - Novo cargo Profissional de SPA: vê os padrões do SPA (POP-12), tira a foto da sala, recebe e responde registros de clientes e cuida das próprias notas fiscais.
 - Caixa, rotinas das atendentes e padrões dos barbeiros ficam fechados para esse cargo no banco, não só na tela. Ele não recebe checklist.
-- A conta só entra no app com o vínculo confirmado.
+- A conta só entra no app com o tipo de contrato confirmado.
+- Nas telas, "vínculo" passa a se chamar "Tipo de contrato" (CLT, Parceiro PJ, Sócio), e o campo sai do perfil do parceiro.
 - Nota fiscal do SPA tem texto próprio, preenchido em Gerência e regras. Enquanto não for aprovado, o app avisa e não mostra o texto de barbearia.
 
 ## v1.9 · 27/12/2026 · Vínculos: parceiros sem controle de rotina (migrações 026 a 030)

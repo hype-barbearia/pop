@@ -67,7 +67,7 @@ function mPerfil(p){
       <dl class="meta-grid"><div><dt>E-mail de acesso</dt><dd>${esc(p.email || 'não cadastrado')}</dd></div><div><dt>Cargo</dt><dd>${ROLE[p.role]}</dd></div>
         ${clt ? `<div><dt>Turno</dt><dd>${esc(p.turno || 'a definir')}</dd></div><div><dt>Folga</dt><dd>${p.folga != null ? WEEK_FULL[p.folga] : 'a definir'}</dd></div>
         <div><dt>Termo de ciência</dt><dd>${ok} de ${assin.length} POPs assinados</dd></div>`
-        : `<div><dt>Vínculo</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar com os sócios')}</dd></div>`}
+        : `<div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar com os sócios')}</dd></div>`}
         <div><dt>Notificações</dt><dd>${S.ui.push ? 'ativas neste aparelho' : `<button class="btn sm primary" data-act="push">Ativar neste aparelho</button>`}</dd></div></dl>
       ${aus.length ? `<p class="small">Ausência registrada: ${aus.map(a => `${dLabelISO(a.inicio)}${a.fim !== a.inicio ? ` a ${dLabelISO(a.fim)}` : ''}${a.motivo ? ` (${esc(a.motivo)})` : ''}`).join(', ')}</p>` : ''}
       <p class="small muted">Para corrigir algum dado, fale com ${clt ? 'a Jessica' : 'os sócios'}.</p></section>

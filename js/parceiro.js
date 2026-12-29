@@ -23,7 +23,7 @@ function pHoje(p){
   const reunioes = ehParceiro(p) ? [] : S.inst.filter(i => mine(i, p.id) && ehReuniao(tpl(i.tpl))).sort((a, b) => a.start - b.start);
   return `${heroBand(p, `<p class="hb-eb">${greet()}</p><h1 class="hb-h">${esc(first(p))}</h1>`)}
     <main class="sheet-c">${cardPrivacidade(p)}
-      ${p.vinculo === 'a_confirmar' ? `<div class="callout"><b>Seu vínculo ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs${ehSpa(p) ? '' : ' e pode registrar avisos'}.</div>` : ''}
+      ${p.vinculo === 'a_confirmar' ? `<div class="callout"><b>Seu tipo de contrato ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs${ehSpa(p) ? '' : ' e pode registrar avisos'}.</div>` : ''}
       ${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
       ${reunioes.length ? `<section class="tl"><h2 class="sec-h">Reuniões que você conduz</h2>${reunioes.map(i => tlItem(i)).join('')}</section>` : ''}
       ${ehSpa(p) ? '' : blocoRegistrar(false)}
@@ -49,7 +49,7 @@ function pRegistros(p){
 /* ---------- Ficha na tela Equipe dos sócios ---------- */
 function fichaAtende(p){
   const fotos = fotosDe(p.id), regs = regsCliente(p.id);
-  return `<div class="stack gap14">${!canEdit() ? `<dl class="meta-grid"><div><dt>Vínculo</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar')}</dd></div></dl>` : ''}
+  return `<div class="stack gap14">${!canEdit() ? `<dl class="meta-grid"><div><dt>Tipo de contrato</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar')}</dd></div></dl>` : ''}
     ${fotos.length ? `<div><p class="day-h">${ehSpa(p) ? 'Foto da sala' : 'Foto da estação'}</p><div class="photos sm">${fotos.slice(0, 12).map(fotoEstacao).join('')}</div></div>` : ''}
     <div class="stack gap6"><p class="day-h">Registros de clientes</p>${regs.map(o => regCliente(o, false)).join('') || '<p class="small muted">Nenhum registro nos últimos 30 dias.</p>'}</div></div>`;
 }
