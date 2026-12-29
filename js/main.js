@@ -83,7 +83,7 @@ async function iniciar_(){
   if (p.role === 'dev') { S.ui.dev = p.id; const alvo = S.ui.verComo && person(S.ui.verComo); if (alvo && alvo.id !== p.id) S.ui.user = alvo.id; }
   if (p.role === 'dev' && S.ui.user === p.id) { S.ui.push = await pushAtivo().catch(() => false); render(); tempoReal(); clearInterval(TICK); TICK = setInterval(tick, 30000); return; }
   if (me().role === 'gerente' && !['agora','equipe','ocorrencias','pops','perfil'].includes(S.ui.tab)) S.ui.tab = 'agora';
-  if (me().role !== 'gerente' && !['hoje','pops','hist','perfil'].includes(S.ui.tab)) S.ui.tab = 'hoje';
+  if (me().role !== 'gerente' && !['hoje','pops','hist','notas','perfil'].includes(S.ui.tab)) S.ui.tab = 'hoje';
   S.ui.push = await pushAtivo().catch(() => false);
   esvaziarFila().then(depoisDaFila);
   render(); tempoReal();

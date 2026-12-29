@@ -49,6 +49,7 @@ Cada mudança no banco é um arquivo novo e numerado em `migrations/`, aplicado 
 | 032, 033 | Aceite de padrões, casos e disponibilidade (v1.11). A 032 congela em `pop_base_parceiro` o texto que os parceiros veem no momento em que roda. **Retenção:** ainda sem definição da gestão e do jurídico para propostas, respostas, casos e notificações de casos; nada disso é apagado automaticamente |
 | 034 | Toalhas (v1.12), com o recurso `toalhas` desligado. Para ligar: medidas em Gerência e regras, ordem da fila, POP-13 proposto e aceito, itens `ABR.i9` e `LIM.i6` ativados, e o DEV muda o recurso para liberado |
 | 035 | Fila de disponibilidade e DAS publicado pela gestão (v1.13). Cria a tarefa `hype_pop_fila` (00:05 Recife), que na homologação deve ficar desativada |
+| 036 | Texto dos avisos de nota apontando para a aba Notas (v1.14) |
 | 010b, 012b | Correções pequenas aplicadas só no banco; o efeito está consolidado na 018 |
 | 018 | **Referência**, não precisa rodar: guarda a versão final, inteira, das funções alteradas por troca de texto nas 008, 010, 014, 016 e 017. Rodar de novo não muda nada |
 

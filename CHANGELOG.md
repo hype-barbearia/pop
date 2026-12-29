@@ -4,6 +4,10 @@ Cada versão tem um número (v1.0, v1.1...). Ela entra primeiro no **teste** (br
 
 Formato de cada versão (a página lê este arquivo): `## vX.Y · DD/MM/AAAA · título (migração NNN)`, seguido das melhorias em linhas começando com `- `. Mudanças no banco ficam em `supabase/migrations/`, com o número indicado.
 
+## v1.14 · 28/12/2026 · Aba Notas (migração 036)
+- O profissional-parceiro tem uma aba Notas, com a nota da quinzena, as anteriores e os comprovantes do DAS. O Perfil fica só com os dados pessoais.
+- O número de pendência e os avisos passam a apontar para Notas.
+
 ## v1.13 · 28/12/2026 · Estou disponível e comprovante do DAS (migração 035)
 - "Estou disponível" e "Pausar": a recepção vê a ordem de quem está livre. Guarda só a ordem de agora, sem hora nem histórico, apagada no fim do dia. Ninguém reordena.
 - A gestão publica o comprovante do DAS para o profissional certo, com confirmação do nome, e pode retirar com motivo. O profissional consulta só os próprios.

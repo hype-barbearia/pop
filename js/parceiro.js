@@ -1,7 +1,7 @@
 /* =========================================================
    Hype POP · app de quem não tem rotina (parceiro e sócio que atende)
    Uma foto da estação por dia, os POPs para consulta, os registros de clientes com direito
-   de resposta e, no Perfil, as notas fiscais. Sem checklist, prazo, atraso ou comparação.
+   de resposta e, para o parceiro, a aba Notas. Sem checklist, prazo, atraso ou comparação.
    Nada aqui mostra hora: a foto e o que o parceiro registra têm só a data. A gestão não é
    informada de quem ainda não enviou a foto.
    ========================================================= */
