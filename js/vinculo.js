@@ -9,11 +9,14 @@ const VINCULO = {clt:'Equipe CLT', parceiro:'Parceiro', socio:'Sócio', tecnico:
 const ehCLT = p => p?.vinculo === 'clt';
 const ehParceiro = p => p?.vinculo === 'parceiro';
 const atende = p => p?.role === 'barbeiro' && ['parceiro', 'socio'].includes(p.vinculo);   // barbeiro parceiro ou sócio que atende
-const equipeCLT = () => team().filter(ehCLT);
+const ehSpa = p => p?.role === 'spa';   // cargo próprio: não entra em rotina nem em lista de barbeiros, qualquer que seja o vínculo
+const temFoto = p => atende(p) || (ehSpa(p) && p.vinculo !== 'a_confirmar');
+const tipoFoto = p => ehSpa(p) ? 'sala' : 'bancada';
+const equipeCLT = () => team().filter(p => ehCLT(p) && !ehSpa(p));
 const naoParceiros = () => team().filter(p => !ehParceiro(p));
 
 /* Quem pode receber um checklist: a equipe CLT; reunião aceita também os sócios */
-const podeReceber = (p, t) => !!p && p.active !== false && (ehCLT(p) || (p.vinculo === 'socio' && t?.kind === 'reuniao'));
+const podeReceber = (p, t) => !!p && p.active !== false && !ehSpa(p) && (ehCLT(p) || (p.vinculo === 'socio' && t?.kind === 'reuniao'));
 const elegiveis = t => S.people.filter(p => podeReceber(p, t));
 
 /* Execução que o app acompanha: o banco decide (acompanha) e parceiro fica sempre de fora */
@@ -30,4 +33,4 @@ const podeAssumir = (i, pid) => i.who !== pid && ['aberto', 'atrasado'].includes
   tpl(i.tpl).slots.some(s => s[3] === i.janela && s[5] === pid);
 
 /* No celular, só a gerente e a equipe CLT têm tela de rotina; os demais usam js/parceiro.js */
-const semControle = p => !!p && !socioView() && p.role !== 'gerente' && !ehCLT(p);
+const semControle = p => !!p && !socioView() && p.role !== 'gerente' && (!ehCLT(p) || ehSpa(p));

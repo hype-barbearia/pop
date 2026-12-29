@@ -178,8 +178,9 @@
 "folga": null,
 "vinculo": "tecnico",
 "disponibilidade": null
-}
-],
+},
+  {"id": "spa1", "nome": "Tuila", "email": "t.spa1@exemplo.invalid", "papel": "spa", "rotulo": "Profissional de SPA", "turno": null, "folga": null, "socio": false, "cor": 200, "ativo": true, "ordem": 20, "criado_em": "2026-11-13T22:32:37.007519+00:00", "parceiro": true, "nome_completo": "Tuila Teste", "vinculo": "parceiro", "disponibilidade": "A combinar"}
+ ],
 "pops": [
 {
 "id": "POP-00",
@@ -975,8 +976,9 @@
 "aprovado_por": "Jessica e Victor",
 "ordem": 11,
 "ativo": true
-}
-],
+},
+  {"id": "POP-12", "titulo": "Padrões do SPA", "area": "atendimento", "cargos": ["spa"], "quem": "Profissional de SPA", "dono": "Jessica", "frequencia": "Sempre", "objetivo": "Se você lembrar de apenas uma página do POP, que seja esta. É o que a gerência acompanha de perto.", "materiais": [], "passos": [{"t": "Preparar a sala antes do primeiro atendimento."}, {"t": "Trocar o lençol e a toalha a cada cliente.", "crit": true}], "qualidade": [], "erros": [], "tabelas": null, "guia": null, "versao": 1, "atualizado": "out/2026", "aprovado_por": "Jessica e Victor", "ordem": 12, "ativo": true}
+ ],
 "rotinas": [
 {
 "id": "ABR",

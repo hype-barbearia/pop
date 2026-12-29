@@ -5,15 +5,15 @@
    Nada aqui mostra hora: a foto e o que o parceiro registra têm só a data. A gestão não é
    informada de quem ainda não enviou a foto.
    ========================================================= */
-const fotosDe = pid => (S.fotosEstacao || []).filter(f => f.pessoa_id === pid && f.tipo === 'bancada').sort((a, b) => a.data < b.data ? 1 : -1);
-const fotoEstacao = f => photo('estação', null, f.foto_path, f.data === TODAY_ISO ? 'hoje' : dLabelISO(f.data));
+const fotosDe = pid => (S.fotosEstacao || []).filter(f => f.pessoa_id === pid && f.tipo === tipoFoto(person(pid))).sort((a, b) => a.data < b.data ? 1 : -1);
+const fotoEstacao = f => photo(f.tipo === 'sala' ? 'sala' : 'estação', null, f.foto_path, f.data === TODAY_ISO ? 'hoje' : dLabelISO(f.data));
 const regsCliente = pid => S.occ.filter(o => o.who === pid && ehRegCliente(o));
 
 /* ---------- Foto da estação ---------- */
 function cartaoEstacao(p){
-  if (!atende(p)) return '';
-  const f = fotosDe(p.id).find(x => x.data === TODAY_ISO);
-  return `<section class="card estacao"><h2>Foto da estação</h2><p class="muted">Quando terminar o último atendimento, fotografe só a bancada, sem clientes.</p>
+  if (!temFoto(p)) return '';
+  const f = fotosDe(p.id).find(x => x.data === TODAY_ISO), sala = ehSpa(p);
+  return `<section class="card estacao"><h2>${sala ? 'Foto da sala' : 'Foto da estação'}</h2><p class="muted">Quando terminar o último atendimento, fotografe ${sala ? 'a sala' : 'só a bancada'}, sem clientes.</p>
     ${f ? fotoEstacao(f) : ''}<button class="btn ${f ? '' : 'primary'} big" data-act="fotoEstacao">${icon('camera', 'ni xs')}${f ? 'Trocar foto' : 'Tirar a foto'}</button></section>`;
 }
 
@@ -23,10 +23,10 @@ function pHoje(p){
   const reunioes = ehParceiro(p) ? [] : S.inst.filter(i => mine(i, p.id) && ehReuniao(tpl(i.tpl))).sort((a, b) => a.start - b.start);
   return `${heroBand(p, `<p class="hb-eb">${greet()}</p><h1 class="hb-h">${esc(first(p))}</h1>`)}
     <main class="sheet-c">${cardPrivacidade(p)}
-      ${p.vinculo === 'a_confirmar' ? '<div class="callout"><b>Seu vínculo ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs e pode registrar avisos.</div>' : ''}
+      ${p.vinculo === 'a_confirmar' ? `<div class="callout"><b>Seu vínculo ainda está a confirmar.</b> Os sócios definem na tela Equipe. Até lá você consulta os POPs${ehSpa(p) ? '' : ' e pode registrar avisos'}.</div>` : ''}
       ${cartaoEstacao(p)}${avisoPush()}${avisoOffline()}${S.fechadoHoje ? `<div class="callout"><b>Hoje é dia sem expediente${S.fechadoHoje.motivo ? `: ${esc(S.fechadoHoje.motivo)}` : ''}.</b></div>` : ''}
       ${reunioes.length ? `<section class="tl"><h2 class="sec-h">Reuniões que você conduz</h2>${reunioes.map(i => tlItem(i)).join('')}</section>` : ''}
-      ${blocoRegistrar(false)}
+      ${ehSpa(p) ? '' : blocoRegistrar(false)}
     </main>`;
 }
 
@@ -50,12 +50,12 @@ function pRegistros(p){
 function fichaAtende(p){
   const fotos = fotosDe(p.id), regs = regsCliente(p.id);
   return `<div class="stack gap14">${!canEdit() ? `<dl class="meta-grid"><div><dt>Vínculo</dt><dd>${VINCULO[p.vinculo] || ''}</dd></div><div><dt>Disponibilidade acordada</dt><dd>${esc(p.disponibilidade || 'a combinar')}</dd></div></dl>` : ''}
-    ${fotos.length ? `<div><p class="day-h">Foto da estação</p><div class="photos sm">${fotos.slice(0, 12).map(fotoEstacao).join('')}</div></div>` : ''}
+    ${fotos.length ? `<div><p class="day-h">${ehSpa(p) ? 'Foto da sala' : 'Foto da estação'}</p><div class="photos sm">${fotos.slice(0, 12).map(fotoEstacao).join('')}</div></div>` : ''}
     <div class="stack gap6"><p class="day-h">Registros de clientes</p>${regs.map(o => regCliente(o, false)).join('') || '<p class="small muted">Nenhum registro nos últimos 30 dias.</p>'}</div></div>`;
 }
 
 Object.assign(A, {
-  fotoEstacao(){ FOTO = {estacao:'bancada'}; const c = $('#cam'); c.value = ''; c.click(); },
+  fotoEstacao(){ FOTO = {estacao:tipoFoto(me())}; const c = $('#cam'); c.value = ''; c.click(); },
   responderRegistro(d){
     const o = S.occ.find(x => x.id === d.id), el = $('#rr-' + o?.num), texto = (el?.value || '').trim(); if (!o) return;
     if (!texto) { toast('Escreva a sua resposta.'); el?.focus(); return; }

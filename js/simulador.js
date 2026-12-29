@@ -22,7 +22,7 @@ function simGerarDia(db, hora){
   const wd = new Date(TODAY_ISO + 'T12:00:00Z').getUTCDay(), dow = wd === 0 ? 2 : wd;
   const pessoas = db.pessoas.filter(p => p.ativo && p.papel !== 'dev'), P = Object.fromEntries(pessoas.map(p => [p.id, p]));
   // As mesmas regras do banco: só a equipe CLT recebe rotina (e o sócio, reunião); na folga, vai para o substituto do horário
-  const recebe = (pid, r) => P[pid] && (P[pid].vinculo === 'clt' || (P[pid].vinculo === 'socio' && r.tipo === 'reuniao'));
+  const recebe = (pid, r) => P[pid] && P[pid].papel !== 'spa' && (P[pid].vinculo === 'clt' || (P[pid].vinculo === 'socio' && r.tipo === 'reuniao'));
   const livre = (pid, r) => recebe(pid, r) && (r.ignora_folga || P[pid].folga !== dow);
   let n = 0;
   db.rotinas.filter(r => r.ativo && (r.dias || []).includes(dow)).forEach(r => {
@@ -85,6 +85,7 @@ function simRpc(f, a = {}){
   const gestor = eu && (['socio', 'gerente'].includes(eu.papel));
   const vinc = pid => db.pessoas.find(p => p.id === pid)?.vinculo, parceiro = eu?.vinculo === 'parceiro', em = parceiro ? simTs(12 * 60) : agora;   // o que o parceiro registra não guarda a hora
   if (parceiro && ['marcar_item', 'desmarcar_item', 'concluir', 'conferir', 'cobrar', 'anotar_reuniao', 'assumir_rotina', 'assinar_pop', 'enviar_documento'].includes(f) && !(f === 'enviar_documento' && a.tipo !== 'das')) return erro('Esta ação saiu do app e não foi registrada.', 'HP001');
+  if (eu?.papel === 'spa' && ['abrir_ocorrencia', 'pedir_reposicao', 'registrar_cliente'].includes(f)) return erro('Esta ação não faz parte do acesso da Profissional de SPA.');
   const ocorrencia = o => db.ocorrencias.push({id:simId(), data:TODAY_ISO, em, execucao_id:null, pop_id:null, descricao:null, status:'aberta', criado_por:U, responsavel_id:null, prazo:null, foto_path:null, pessoa_id:null, ...o});
   switch (f) {
     case 'garantir_dia': case 'registrar_erro': case 'inscrever_push': case 'remover_push': case 'dev_registrar_acesso': return ok(null);
@@ -121,7 +122,7 @@ function simRpc(f, a = {}){
     case 'assumir_rotina': { if (!x) return erro('Checklist não encontrado.'); if (x.pessoa_id === U) return ok(null); if (x.concluida_em) return erro('Checklist já concluído.');
       if (vinc(U) !== 'clt' || db.rotina_janelas.find(j => j.id === x.janela_id)?.substituto !== U) return erro('Você não está autorizada a cobrir este checklist.');
       Object.assign(x, {titular_id:x.titular_id || x.pessoa_id, pessoa_id:U}); return ok(null); }
-    case 'registrar_foto_estacao': { if (eu?.papel !== 'barbeiro' || !['parceiro', 'socio'].includes(eu.vinculo)) return erro('A foto da estação é de quem atende.');
+    case 'registrar_foto_estacao': { if (a.tipo === 'sala' ? eu?.papel !== 'spa' || eu.vinculo === 'a_confirmar' : eu?.papel !== 'barbeiro' || !['parceiro', 'socio'].includes(eu.vinculo)) return erro('A foto da estação é de quem atende.');
       db.fotos_estacao = db.fotos_estacao.filter(x_ => !(x_.pessoa_id === U && x_.tipo === a.tipo && x_.data === TODAY_ISO)); db.fotos_estacao.push({id:simId(), pessoa_id:U, tipo:a.tipo, data:TODAY_ISO, foto_path:a.foto}); return ok(null); }
     case 'responder_registro': { const o = db.ocorrencias.find(o_ => o_.id === a.oc); if (!o || o.pessoa_id !== U || o.origem !== 'Cliente · reclamação') return erro('Registro não encontrado.');
       db.ocorrencia_acoes.push({id:simId(), ocorrencia_id:a.oc, por:U, texto:a.texto, em}); return ok(null); }

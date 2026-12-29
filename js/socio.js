@@ -178,7 +178,7 @@ function blocoAusencias(){
 }
 
 function pgEquipe(){
-  const sel = S.ui.selP, outros = team().filter(p => !ehCLT(p));
+  const sel = S.ui.selP, outros = team().filter(p => !ehCLT(p) || ehSpa(p));
   const rows = equipeCLT().map(p => {
     const d = dayStats(i => i.who === p.id), a = histAgg(x => x.byP[p.id]), pr = pendingReads(p.id).length;
     return `<tr class="${sel === p.id ? 'sel' : ''}"><td><button class="who-cell linkrow" data-act="selP" data-v="${p.id}">${av(p)}<span><b>${esc(p.name)}</b><span class="small muted block">${roleL(p)} · ${esc(p.turno)}${p.folga != null ? ` · folga ${WEEK[p.folga]}` : ''}</span>${statusChips(p.id)}</span></button></td>
@@ -194,13 +194,13 @@ function pgEquipe(){
     ${outros.length ? `<section class="panel"><div class="panel-h"><h2>Parceiros e sócio que atende</h2><p>sem checklist, prazo ou comparação</p></div>
       <div class="stack gap6">${outros.map(x => `<div class="rem"><button class="who-cell linkrow grow" data-act="selP" data-v="${x.id}">${av(x)}<span><b>${esc(x.name)}</b><span class="small muted block">${esc(roleL(x))}</span></span></button>${chip(VINCULO[x.vinculo] || x.vinculo, x.vinculo === 'a_confirmar' ? 'warn' : '')}<span class="mail-c">${mailIn(x)}</span></div>`).join('')}</div>
       ${outros.some(x => x.vinculo === 'a_confirmar') ? '<p class="small warn-t">Quem está com o vínculo a confirmar não recebe checklist. Defina na ficha da pessoa.</p>' : ''}</section>` : ''}
-    ${p ? fichaPessoa(p) + (ehCLT(p) ? fichaCultura(p) : '') : ''}
+    ${p ? fichaPessoa(p) + (ehCLT(p) && !ehSpa(p) ? fichaCultura(p) : '') : ''}
     ${blocoAusencias()}
     ${blocoAcessosDev()}
     ${canEdit() ? `<details class="panel" id="det-nova-pessoa"><summary class="sum">Incluir pessoa na equipe</summary>
       <form class="stack gap8" data-form="pessoa"><div class="form-grid">
         <div class="field"><label for="np-nome">Nome</label><input class="inp" id="np-nome" required></div>
-        <div class="field"><label for="np-papel">Cargo</label><select class="inp" id="np-papel"><option value="barbeiro">Barbeiro</option><option value="atendente">Atendente</option><option value="gerente">Gerente</option></select></div>
+        <div class="field"><label for="np-papel">Cargo</label><select class="inp" id="np-papel"><option value="barbeiro">Barbeiro</option><option value="atendente">Atendente</option><option value="gerente">Gerente</option><option value="spa">Profissional de SPA</option></select></div>
         <div class="field"><label for="np-rot">Função</label><input class="inp" id="np-rot" placeholder="Ex.: Atendente de abertura"></div>
         ${campoVinculo('np', 'a_confirmar')}
         <div class="field" data-so="np-clt" hidden><label for="np-turno">Turno</label><input class="inp" id="np-turno" placeholder="Ex.: abertura, 08:30"></div>
@@ -213,11 +213,11 @@ function pgEquipe(){
 /* Vínculo: decide se a pessoa tem turno e folga (CLT) ou disponibilidade combinada */
 const campoVinculo = (pre, cur) => `<div class="field"><label for="${pre}-vinc">Vínculo</label><select class="inp" id="${pre}-vinc" data-vinc="${pre}">${Object.entries(VINCULO).filter(([k]) => k !== 'tecnico' || cur === k).map(([k, l]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
 function fichaPessoa(p){
-  const ed = canEdit(), clt = ehCLT(p);
+  const ed = canEdit(), clt = ehCLT(p), rotina = clt && !ehSpa(p);
   return `<section class="panel" id="ficha-pessoa"><div class="panel-h"><div class="row nowrap gap8">${av(p, true)}<div><h2>${esc(p.name)}</h2><p>${esc(roleL(p))} · ${clt ? esc(p.turno || 'turno a definir') : VINCULO[p.vinculo] || ''}</p></div></div><button class="btn sm" data-act="selP" data-v="">Fechar</button></div>
     ${ed ? `<form class="form-grid ficha" data-form="ficha" data-id="${p.id}">
       <div class="field"><label for="fp-nome">Nome</label><input class="inp" id="fp-nome" value="${esc(p.name)}"></div>
-      <div class="field"><label for="fp-papel">Cargo</label><select class="inp" id="fp-papel">${['barbeiro','atendente','gerente'].map(x => `<option value="${x}" ${p.role === x ? 'selected' : ''}>${ROLE[x]}</option>`).join('')}</select></div>
+      <div class="field"><label for="fp-papel">Cargo</label><select class="inp" id="fp-papel">${['barbeiro','atendente','gerente','spa'].map(x => `<option value="${x}" ${p.role === x ? 'selected' : ''}>${ROLE[x]}</option>`).join('')}</select></div>
       <div class="field"><label for="fp-full">Nome completo</label><input class="inp" id="fp-full" value="${esc(p.fullName || '')}"></div>
       <div class="field"><label for="fp-rot">Função</label><input class="inp" id="fp-rot" value="${esc(p.label || '')}"></div>
       ${campoVinculo('fp', p.vinculo)}
@@ -225,7 +225,7 @@ function fichaPessoa(p){
       <div class="field" data-so="fp-clt" ${clt ? '' : 'hidden'}><label for="fp-folga">Folga</label><select class="inp" id="fp-folga"><option value="">Não definida</option>${DOW.map(d => `<option value="${d}" ${p.folga === d ? 'selected' : ''}>${WEEK_FULL[d]}</option>`).join('')}</select></div>
       <div class="field" data-so="fp-outro" ${clt ? 'hidden' : ''}><label for="fp-disp">Disponibilidade acordada</label><input class="inp" id="fp-disp" value="${esc(p.disponibilidade)}" placeholder="Ex.: terça a sábado"></div>
       <div class="field row gap6 ficha-acts"><button class="btn sm primary">Salvar</button><button type="button" class="btn sm no" data-act="desligar" data-id="${p.id}">Desligar</button></div></form>` : ''}
-    ${clt ? `<div class="grid cols-eq"><div class="stack gap6"><p class="day-h">Checklists de hoje</p>${S.inst.filter(i => i.who === p.id).sort((a, b) => a.start - b.start).map(i => instCard(i, {who:false})).join('') || '<p class="small muted">Nenhum hoje.</p>'}</div>
+    ${rotina ? `<div class="grid cols-eq"><div class="stack gap6"><p class="day-h">Checklists de hoje</p>${S.inst.filter(i => i.who === p.id).sort((a, b) => a.start - b.start).map(i => instCard(i, {who:false})).join('') || '<p class="small muted">Nenhum hoje.</p>'}</div>
     <div class="stack gap6"><p class="day-h">Ocorrências</p>${S.occ.filter(o => o.who === p.id && occVis(o)).map(o => occCard(o)).join('') || '<p class="muted small">Nenhuma ocorrência recente.</p>'}
     <p class="day-h">Termo de ciência dos POPs</p><div class="row gap6">${S.pops.filter(x => popPeople(x).some(y => y.id === p.id)).map(x => { const ok = (x.reads[p.id] || 0) >= x.version; return `<button class="chip ${ok ? 'good' : 'warn'} linkchip" data-act="pop" data-id="${x.id}">${x.id} ${ok ? 'assinado' : 'pendente'}</button>`; }).join('')}</div></div></div>` : fichaAtende(p)}</section>`;
 }
@@ -266,6 +266,7 @@ function pgGerente(){
             <div class="field"><label for="r-nfrazao">Razão social da Hype (tomador)</label><input class="inp" id="r-nfrazao" data-rule="nfRazao" data-kind="str" value="${esc(r.nfRazao)}" ${d}></div>
             <div class="field"><label for="r-nfcnpj">CNPJ da Hype</label><input class="inp" id="r-nfcnpj" data-rule="nfCnpj" data-kind="str" value="${esc(r.nfCnpj)}" inputmode="numeric" ${d}></div>
             <div class="field"><label for="r-nfdesc">Descrição sugerida do serviço ({periodo} vira o período da nota)</label><textarea class="inp" id="r-nfdesc" data-rule="nfDesc" data-kind="str" rows="3" ${d}>${esc(r.nfDesc)}</textarea></div>
+            <div class="field"><label for="r-nfdescspa">Descrição do serviço de SPA ({periodo} vira o período da nota)</label><textarea class="inp" id="r-nfdescspa" data-rule="nfDescSpa" data-kind="str" rows="3" placeholder="Só depois de aprovado pelo contador" ${d}>${esc(r.nfDescSpa)}</textarea></div>
           </div></section>
         <section class="panel"><div class="panel-h"><h2>Lembretes fixos</h2><p>chegam no celular da gerente</p></div>
           ${canEdit() ? editorLembretes() : `<div class="stack gap6">${S.reminders.map(x => `<div class="rem ${x.on ? '' : 'off'}"><span class="num"><b>${x.at}</b></span><span class="grow">${esc(x.text)}</span>${vis(S.remDone[x.id]) ? chip('feito ' + hm(S.remDone[x.id]), 'good') : toMin(x.at) <= NOW() && x.on ? chip('pendente', 'warn') : ''}
