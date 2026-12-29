@@ -57,7 +57,7 @@ Peças no Supabase: função `notificar` (Edge Function), seis tarefas automáti
 | Dados | configuração inicial do repositório, com perfis fictícios e sem registros de produção | reais |
 | Notificações | desativadas | equipe |
 
-O banco de homologação usa o esquema de produção. Para testar o login, cadastre um e-mail de teste em um perfil na homologação. Para ver as telas dos outros perfis, use o “Ver como” do DEV.
+O banco de homologação usa o esquema de produção. No site de teste, estes e-mails fictícios entram direto, sem código: `socio@teste.hype`, `barbeiro-socio@teste.hype`, `gerente@teste.hype`, `atendente1@teste.hype`, `atendente2@teste.hype`, `parceiro@teste.hype`, `spa@teste.hype` e `dev@teste.hype`. O site é público: quem souber um desses e-mails também entra, então lá só entram dados fictícios. Para testar o login por código, cadastre um e-mail real de teste em um perfil. Para ver as telas dos outros perfis, use o “Ver como” do DEV.
 
 ### Versões
 

@@ -16,6 +16,8 @@ const chaves = f => [...ler(f).match(/const HYPE_CONFIG = \{([\s\S]*?)\};/)[1].m
 if (chaves('js/config.js') !== chaves('ambientes/teste/config.js')) erros.push(`ambientes/teste/config.js tem chaves diferentes de js/config.js: ${chaves('ambientes/teste/config.js')} / ${chaves('js/config.js')}`);
 if (!/ambiente: 'teste'/.test(ler('ambientes/teste/config.js'))) erros.push('ambientes/teste/config.js precisa ter ambiente: \'teste\'');
 if (/fwecscsvfxocgjspdsis/.test(ler('ambientes/teste/config.js'))) erros.push('ambientes/teste/config.js aponta para o banco de PRODUÇÃO');
+// Entrar sem código é só do site de teste
+if (!/senhaTeste: '',/.test(ler('js/config.js'))) erros.push('js/config.js (PRODUÇÃO) não pode ter senhaTeste preenchida');
 // Histórico de versões: a página versoes.html e as etiquetas dependem deste formato
 const {lerHistorico, maior} = require('../ferramentas/versao.js');
 const hist = lerHistorico();
